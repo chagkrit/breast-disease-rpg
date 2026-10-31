@@ -179,3 +179,47 @@
 - **เจ้าของต้องทำ:** อ่าน `docs/deploy.md` เลือกโฮสต์; ตรวจสิทธิ์ใช้ textbook; ยืนยันอุปกรณ์นักศึกษา; ลองเล่นลิงก์ทดลอง v3; อนุมัติเอกสารตรวจ fibroadenoma (หลัง Task 11 เตรียมเสร็จ)
 - **คำถามค้างเจ้าของ:** เริ่ม Task 11 เลยไหม; ผลลองเล่นลิงก์ v3
 - ไม่มีเอเจนต์ที่กำลังรัน
+
+## รอบที่ 42 (2026-10-31) — เจ้าของสั่ง "เริ่ม Task 11"; Task 11a กำลังรัน
+- **เอเจนต์ผู้แก้เนื้อหา (opus) กำลังรัน:** แก้ร่าง fibroadenoma ตามการตัดสินของเจ้าของ (od_mammo → acceptable ฯลฯ) + การแก้ของผู้ตรวจ + scene_cue ทุกตัวเลือก + ค้น PDF หาตัวหลอกขั้นประวัติ/ตรวจ/imaging ที่มีหน้ารองรับ (ไม่มีหลักฐาน → acceptable หรือไม่ใส่) + แก้ dist.spec ข้อเล็กจาก Task 10 + `npm run review -- fibroadenoma --draft`
+- brief: `$ROOT/.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-11a-content-brief.md`; รายงานจะอยู่ `task-11a-report.md` โฟลเดอร์เดียวกัน; ไฟล์ที่แก้: `docs/drafts/cases/fibroadenoma.json`, `fibroadenoma.notes.md`, `docs/review/fibroadenoma.md`
+- **ขั้นถัดไป (Claude):** ผู้ตรวจอิสระ (opus) เทียบ PDF ทีละ source_page (ให้แค่ path ไม่ให้ข้อสรุป) → แก้ตามผล → ส่งเอกสารตรวจให้เจ้าของอนุมัติ (**blocker เจ้าของ**) → ย้ายเข้า public/data/cases + index.json
+- ถ้า session ตัด: ดู `git log` หลัง 5e644c8 หา commit `content: fibroadenoma draft rev 2` ถ้าไม่มีให้ dispatch ใหม่จาก brief
+
+## รอบที่ 43 (2026-10-31) — Task 11a ร่าง fibroadenoma rev 2 เสร็จ (ยังไม่ผ่านผู้ตรวจ PDF)
+- commits **6fb16f0** (ร่าง rev 2) + **21272ec** (dist.spec route `[]`); npm test 194 ผ่าน, tsc ผ่าน; `docs/review/fibroadenoma.md` สร้างใหม่แล้ว; เคสยังอยู่ใน `docs/drafts/cases/`
+- ตัวเลือก 21 ข้อ ทุกข้อมี scene_cue; od_mammo = acceptable; งบ 10 (จำเป็น 6 → เหลือ 4)
+- **ตัวหลอก not_indicated:** ประวัติ **0** (หาไม่เจอหน้าที่ห้ามชัด — เพิ่ม hx_metastatic เป็น acceptable p.823); ตรวจร่างกาย **1** (ex_sitting_only คลำท่านั่งอย่างเดียว p.825); imaging/สั่งตรวจ **2** (od_excisional_dx เดิม + od_staging_ct_bone CT+bone scan p.843 — **อนุมานจากประโยคเรื่อง staging มะเร็ง**)
+- ตัดทิ้งเพราะไม่มีหลักฐานชัด: tenderness, MRI, PET, FNA, CXR, blood test (เหตุผลใน `docs/drafts/cases/fibroadenoma.notes.md`)
+- **กำลังรัน:** ผู้ตรวจอิสระ (opus) เทียบ PDF ทุก source_page → รายงาน `$ROOT/.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/fibroadenoma-verification-rev2.md` (อ่านอย่างเดียว ไม่แก้ไฟล์)
+- **คำถามที่จะถามเจ้าของหลังผลตรวจ:** (1) CT+bone scan คง not_indicated / ลดเป็น acceptable / ตัด (2) ขั้นประวัติไม่มีตัวหลอกลด XP ได้ไหม (3) งบ 10 หรือ 11–12; (ข้อ "−20 + เสียโบนัส" เจ้าของตอบแล้ว = คงแบบเดิม)
+- **เจ้าของสั่ง (รอบ 43 ต่อ):** "อายุ 22 ปีทำ mammogram ถือว่าทำเกินจำเป็นตัด XP" → **od_mammo เปลี่ยนเป็น `not_indicated`** (แทนการตัดสินเดิม "acceptable") — Claude ส่งข้อความให้ผู้ตรวจ PDF หาหน้า/คำพูดที่รองรับ (เช่น US เป็นตัวแรกในหญิงอายุน้อย) แล้วจะแก้ไฟล์ในรอบแก้หลังผลตรวจ; ถ้า textbook ไม่มีหน้ารองรับตรง จะบันทึกใน notes ว่าเป็นการตัดสินทางคลินิกของเจ้าของ + หน้าที่ใกล้ที่สุด
+
+## รอบที่ 44 (2026-10-31) — ผลผู้ตรวจ PDF ร่าง rev 2
+- รายงาน: `$ROOT/.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/fibroadenoma-verification-rev2.md` — 22 ตัวเลือก: SUPPORTED 21, WRONG_PAGE 1 (od_cnb 835→829); vignette/เฉลย/summary/delay_outcomes ถูกต้อง; คำพูดยก ≤20 คำทั้ง 6 ข้อตรงต้นฉบับ; **od_staging_ct_bone (not_indicated) และ ex_sitting_only ผ่าน** ไม่มี TAG_QUESTIONABLE
+- **od_mammo → not_indicated:** textbook ไม่มีหน้าใดบอกว่าห้าม/ไม่ควรทำ mammogram ในหญิงอายุ <30 → เหตุผลเรื่องอายุ = **การตัดสินทางคลินิกของเจ้าของ** (บันทึกใน notes); หลักฐานใกล้สุด p835 (mammo ช่วยแยก cyst/fibroadenoma ได้น้อย, US แยกได้) + p826 (ความไวลดในเต้านมหนาแน่น)
+- **กำลังทำ:** เอเจนต์ผู้แก้เนื้อหาแก้ od_cnb หน้า, od_mammo tag+ข้อความ, dx_carcinoma "ขอบเขตไม่ชัดเท่า" → commit `content: fibroadenoma rev 2 fixes ...` + สร้าง `docs/review/fibroadenoma.md` ใหม่
+- **คำถามค้างเจ้าของ (ถามผ่านปุ่ม):** (1) ex_inspection ควรเป็น required ไหม (p824 การตรวจเริ่มด้วย inspection) (2) ขั้นประวัติไม่มีตัวหลอกลด XP — รับได้ไหม (3) งบการกระทำ 10 หรือ 11–12 (4) delay_outcomes ว่าง (โรคไม่ร้าย, บทไม่ระบุ) รับได้ไหม
+
+## รอบที่ 45 (2026-10-31) — เจ้าของตัดสินเนื้อหา fibroadenoma เพิ่ม
+- fix round 1 เสร็จ: commit **58d100d** (od_cnb p829, od_mammo → not_indicated ข้อความอ้าง p835/p826 ไม่อ้างกฎอายุกับ textbook, dx_carcinoma "ขอบเขตไม่ชัดเท่า"); npm test 194 ผ่าน
+- **เจ้าของตอบ (ปุ่ม):** ex_inspection → **required**; งบ **คง 10**; ขั้นประวัติไม่มีตัวหลอก + delay_outcomes ว่าง → **รับได้** (แต่ถูกแทนด้วยข้อถัดไปเรื่องประวัติ)
+- **เจ้าของสั่ง (ข้อความ):** "อาการแพร่กระจายเป็นตัวเลือกที่ยอมรับไม่ได้ อายุน้อยสงสัยมะเร็งน้อยมาก" → hx_metastatic → **not_indicated**; "excisional biopsy ใน fibroadenoma ไม่แนะนำ ถ้าผล CNB อ่าน fibroadenoma แล้ว triple assessment concordance สามารถ follow up ได้ ยกเว้นก้อนโตขึ้น หรือมีอาการ หรือผู้ป่วยต้องการเอาออก" → ปรับข้อความ tx_reassure/tx_excision/od_excisional_dx/summary ให้ตรง
+- od_staging_ct_bone คง not_indicated (ผู้ตรวจ PDF ยืนยันว่ารองรับ; เจ้าของไม่คัดค้าน)
+- **กำลังทำ:** fix round 2 โดยเอเจนต์ผู้แก้เนื้อหา → commit `content: fibroadenoma rev 2 owner rulings ...`; จากนั้น Claude ให้ผู้ตรวจ PDF ตรวจเฉพาะส่วนที่แก้ → ส่ง `docs/review/fibroadenoma.md` ให้เจ้าของอนุมัติขั้นสุดท้าย
+- ตัวหลอก not_indicated หลังแก้ (คาด): ประวัติ 1 / ตรวจ 1 / สั่งตรวจ 3; required 7 จากงบ 10
+- **เจ้าของยืนยัน (รอบ 45 ต่อ):** "ขั้นซักประวัติไม่มีตัวหลอกที่ลด XP — รับได้" (แต่ hx_metastatic เป็น not_indicated ตามที่สั่งไว้แล้ว — ไม่ขัดกัน); "ลด XP ถ้าสั่งตรวจ CT Bone scan" → od_staging_ct_bone = not_indicated **ยืนยันโดยเจ้าของ** — คำถาม CT/bone scan ปิดแล้ว
+
+## รอบที่ 46 (2026-10-31) — fix round 2 เสร็จ (commit 5662643)
+- hx_metastatic not_indicated (p823; อายุน้อย = การตัดสินเจ้าของ), ex_inspection required (p824), งบ 10 ทดลองเล่นทาง rules แล้ว: เดินทางถูก 7 ขั้นจบถูก +100 เหลืองบ 3
+- ข้อความการรักษา: follow-up เมื่อชิ้นเนื้อเข้ากันกับผลตรวจ/ภาพ; ผ่าตัดเมื่อ textbook ระบุ: มีอาการ / ผู้ป่วยต้องการ ("could be considered" p835), >3 cm หรือโตเร็ว หรือแยกทางพยาธิยาก ("warranted" p835), ชิ้นเนื้อไม่ตรงรอยโรค ("necessary" p829); summary ข้อ 5 ใหม่ (p829)
+- **การตัดสินของเจ้าของเท่านั้น (บันทึกใน notes):** "โตขึ้น" ทั่วไป (textbook บอก fibroadenoma อาจโตได้ในหลายเดือน ใช้ "โตเร็ว" แทนในส่วนที่อ้าง textbook), ระยะ follow-up, คำว่า "triple assessment" (ไม่มีในบท → ใช้ "สอดคล้องกับผลตรวจร่างกายและภาพ")
+- ตัวหลอก not_indicated: ประวัติ 1 / ตรวจ 1 / สั่งตรวจ 3 / วินิจฉัย 3 / รักษา 1
+- **กำลังรัน:** ผู้ตรวจ PDF ตรวจซ้ำเฉพาะส่วนที่แก้ → ต่อท้าย `fibroadenoma-verification-rev2.md`
+- ถัดไป: ถ้าผ่าน → ส่ง `$ROOT/docs/review/fibroadenoma.md` ให้เจ้าของอนุมัติ (blocker) → ย้ายเข้า public/data/cases + index.json + เล่นจริงเก็บภาพ
+
+## รอบที่ 47 (2026-10-31) — fibroadenoma rev 2 พร้อมให้เจ้าของอนุมัติ
+- ผู้ตรวจ PDF ตรวจซ้ำ (ส่วนต่อท้าย "Re-verification (5662643)" ใน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/fibroadenoma-verification-rev2.md`): ส่วนที่แก้ 10 ข้อรองรับครบ; fix round 3 commit **e392586** (notes hx_metastatic, "เมื่อ", quote summary 5 = 13 คำ p829); Claude รัน npm test ซ้ำผ่าน
+- **ไฟล์ให้เจ้าของอ่าน/อนุมัติ:** `$ROOT/docs/review/fibroadenoma.md` (เอกสารตรวจภาษาไทย สร้างจาก `npm run review -- fibroadenoma --draft`) + `$ROOT/docs/drafts/cases/fibroadenoma.notes.md` (§0.1/§0.2 = การตัดสินของเจ้าของที่ไม่ได้มาจาก textbook)
+- **blocker เจ้าของ:** อนุมัติเฉลย/ป้าย/รายละเอียดสมมติ → แล้ว Claude: `git mv` ไป `public/data/cases/fibroadenoma.json` + index.json `["fibroadenoma"]` + review ฉบับไม่ใช่ draft + commit `content: fibroadenoma case (owner-approved)` + เล่นจริงเก็บภาพ + e2e
+- ไม่มีเอเจนต์ที่กำลังรัน
