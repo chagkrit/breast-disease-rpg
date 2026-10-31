@@ -11,7 +11,8 @@
       "tag": "required",
       "result_th": "\"คลำเจอตอนอาบน้ำเมื่อประมาณ 2 เดือนก่อนค่ะ ไม่ได้โตเร็ว บางเดือนรู้สึกว่าใหญ่ขึ้นนิดหน่อยช่วงก่อนมีประจำเดือนแล้วก็เล็กลงค่ะ\"",
       "teammate": "",
-      "source_page": 823
+      "source_page": 835,
+      "scene_cue": "talk"
     },
     {
       "id": "hx_other_symptoms",
@@ -20,7 +21,8 @@
       "tag": "acceptable",
       "result_th": "\"ไม่เจ็บค่ะ ไม่มีน้ำออกจากหัวนม เต้านมไม่บวม ผิวก็ปกติค่ะ\"",
       "teammate": "",
-      "source_page": 823
+      "source_page": 823,
+      "scene_cue": "talk"
     },
     {
       "id": "hx_prior_breast",
@@ -29,7 +31,8 @@
       "tag": "acceptable",
       "result_th": "\"ไม่เคยเป็นโรคเต้านม ไม่เคยตรวจภาพหรือเจาะชิ้นเนื้อมาก่อนค่ะ\"",
       "teammate": "",
-      "source_page": 823
+      "source_page": 823,
+      "scene_cue": "talk"
     },
     {
       "id": "hx_reproductive",
@@ -38,7 +41,8 @@
       "tag": "acceptable",
       "result_th": "\"มีประจำเดือนครั้งแรกตอนอายุ 13 ปี รอบเดือนสม่ำเสมอ ไม่เคยตั้งครรภ์ ไม่ได้ใช้ยาคุมหรือฮอร์โมนค่ะ\"",
       "teammate": "",
-      "source_page": 823
+      "source_page": 823,
+      "scene_cue": "talk"
     },
     {
       "id": "hx_family",
@@ -47,7 +51,18 @@
       "tag": "acceptable",
       "result_th": "\"ไม่มีญาติเป็นมะเร็งเต้านมหรือมะเร็งรังไข่ค่ะ\"",
       "teammate": "",
-      "source_page": 824
+      "source_page": 824,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_metastatic",
+      "stage": "history",
+      "label_th": "ถามอาการที่อาจบ่งถึงการแพร่กระจายของมะเร็ง: อาการทั่วไป ปวดกระดูก ปวดศีรษะ น้ำหนักลด อาการทางการหายใจ",
+      "tag": "acceptable",
+      "result_th": "\"ไม่มีอาการพวกนี้เลยค่ะ\" (ตำราให้ถามกลุ่มอาการนี้เมื่อสงสัยว่าเป็นมะเร็ง เพื่อนำไปสู่การตรวจหาการแพร่กระจาย)",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
     },
     {
       "id": "ex_inspection",
@@ -56,7 +71,8 @@
       "tag": "acceptable",
       "result_th": "ไม่เห็นก้อนชัดจากการดู เต้านมสองข้างไม่ต่างกันชัดเจน ไม่มีผิวหนังบุ๋มหรือแผล หัวนมไม่บุ๋มและไม่มีผื่น ผิวไม่บวมแบบเปลือกส้ม (peau d'orange)",
       "teammate": "",
-      "source_page": 824
+      "source_page": 824,
+      "scene_cue": "inspect"
     },
     {
       "id": "ex_nodes",
@@ -65,16 +81,28 @@
       "tag": "acceptable",
       "result_th": "ไม่คลำพบต่อมน้ำเหลืองโตทั้งสองข้าง",
       "teammate": "",
-      "source_page": 825
+      "source_page": 825,
+      "scene_cue": "palpate_axilla"
     },
     {
       "id": "ex_palpation",
       "stage": "exam",
-      "label_th": "คลำเต้านมและลักษณะของก้อน",
+      "label_th": "คลำเต้านมในท่านอนหงาย ยกแขนเหนือศีรษะ และบรรยายลักษณะของก้อน",
       "tag": "required",
       "result_th": "เต้านมขวามีก้อนแข็ง (firm) ขนาดประมาณ 2 ซม. ผิวก้อนเรียบ เลื่อนไปมาได้ง่ายใต้นิ้วที่คลำ",
       "teammate": "",
-      "source_page": 835
+      "source_page": 835,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "ex_sitting_only",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านั่งอย่างเดียว ไม่ให้ผู้ป่วยนอนราบ",
+      "tag": "not_indicated",
+      "result_th": "ไม่ใช่วิธีที่ถูก: ตำราระบุว่าการคลำเต้านมทำในท่านอนหงายบนพื้นแข็งเสมอ โดยยกแขนเหนือศีรษะ และกดเนื้อเต้านมเข้าหาผนังทรวงอก คลำทีละส่วนอย่างเป็นระบบ",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
     },
     {
       "id": "od_us",
@@ -83,16 +111,18 @@
       "tag": "required",
       "result_th": "รังสีแพทย์: ก้อนเป็นเนื้อตัน (solid) ไม่ใช่ถุงน้ำ (cyst) ขนาดประมาณ 2 ซม.",
       "teammate": "radiologist",
-      "source_page": 835
+      "source_page": 835,
+      "scene_cue": "imaging"
     },
     {
       "id": "od_mammo",
       "stage": "order",
       "label_th": "ส่งตรวจ mammography",
-      "tag": "not_indicated",
+      "tag": "acceptable",
       "result_th": "รังสีแพทย์: mammography ช่วยแยกถุงน้ำ (cyst) กับ fibroadenoma ได้น้อย ส่วนอัลตราซาวนด์แยกสองอย่างนี้ได้ชัดเจน",
       "teammate": "radiologist",
-      "source_page": 835
+      "source_page": 835,
+      "scene_cue": "imaging"
     },
     {
       "id": "od_cnb",
@@ -101,7 +131,8 @@
       "tag": "required",
       "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อเข้าได้กับ fibroadenoma ไม่พบมะเร็ง",
       "teammate": "pathologist",
-      "source_page": 829
+      "source_page": 835,
+      "scene_cue": "biopsy"
     },
     {
       "id": "od_excisional_dx",
@@ -110,7 +141,18 @@
       "tag": "not_indicated",
       "result_th": "ยังไม่ควรทำ: วิธีรุกล้ำน้อยอย่าง CNB เป็นวิธีที่แนะนำสำหรับการวินิจฉัย การผ่าตัดเพื่อวินิจฉัยเพิ่มค่าใช้จ่าย และถ้าเป็นมะเร็งจะทำให้การผ่าตัดรักษาจริงล่าช้า",
       "teammate": "",
-      "source_page": 829
+      "source_page": 829,
+      "scene_cue": "biopsy"
+    },
+    {
+      "id": "od_staging_ct_bone",
+      "stage": "order",
+      "label_th": "ส่งตรวจ CT scan และ bone scan เพื่อหาการแพร่กระจาย",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่า CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยมะเร็งที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory ผู้ป่วยรายนี้ยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็งและไม่มีข้อใดเลย",
+      "teammate": "radiologist",
+      "source_page": 843,
+      "scene_cue": "imaging"
     },
     {
       "id": "dx_fibroadenoma",
@@ -119,7 +161,8 @@
       "tag": "required",
       "result_th": "Fibroadenoma เป็นเนื้องอกไม่ร้ายชนิดเนื้อตัน ประกอบด้วย stromal และ epithelial elements เป็นเนื้องอกที่พบบ่อยที่สุดในผู้หญิงอายุน้อยกว่า 30 ปี",
       "teammate": "",
-      "source_page": 835
+      "source_page": 835,
+      "scene_cue": "talk"
     },
     {
       "id": "dx_cyst",
@@ -128,7 +171,8 @@
       "tag": "not_indicated",
       "result_th": "ไม่เข้ากับข้อมูล: ถุงน้ำส่วนใหญ่พบในผู้หญิงอายุมากกว่า 35 ปี และอัลตราซาวนด์แยกถุงน้ำกับ fibroadenoma ได้ชัดเจน",
       "teammate": "",
-      "source_page": 835
+      "source_page": 835,
+      "scene_cue": "talk"
     },
     {
       "id": "dx_phyllodes",
@@ -137,7 +181,8 @@
       "tag": "not_indicated",
       "result_th": "ไม่เข้ากับข้อมูล: phyllodes tumor มักพบในผู้หญิงอายุ 40 กว่าปี และนึกถึงเมื่อก้อนใหญ่ (>3 ซม.) มีประวัติโตเร็ว หรือพบในผู้ป่วยอายุมาก",
       "teammate": "",
-      "source_page": 841
+      "source_page": 841,
+      "scene_cue": "talk"
     },
     {
       "id": "dx_carcinoma",
@@ -146,7 +191,8 @@
       "tag": "not_indicated",
       "result_th": "ไม่เข้ากับข้อมูล: มะเร็งมักแข็งแต่ขอบเขตไม่ชัด และเมื่อขยับก้อนจะดึงเนื้อเยื่อรอบข้างตามไปด้วย ส่วนเนื้องอกไม่ร้ายมักแยกเป็นก้อนชัด ขอบเขตชัด และขยับได้",
       "teammate": "",
-      "source_page": 825
+      "source_page": 825,
+      "scene_cue": "talk"
     },
     {
       "id": "tx_reassure",
@@ -155,16 +201,18 @@
       "tag": "required",
       "result_th": "เมื่อผลชิ้นเนื้อยืนยันว่าเป็น fibroadenoma ผู้ป่วยมั่นใจได้ว่าไม่จำเป็นต้องผ่าตัดออก คุณแก้วตาโล่งใจ",
       "teammate": "",
-      "source_page": 835
+      "source_page": 835,
+      "scene_cue": "talk"
     },
     {
       "id": "tx_excision",
       "stage": "treatment",
       "label_th": "ผ่าตัดเอาก้อนออก (surgical excision)",
       "tag": "not_indicated",
-      "result_th": "ไม่จำเป็นในผู้ป่วยรายนี้: ตำราพิจารณาผ่าตัดเมื่อสงสัย phyllodes tumor (ก้อน >3 ซม. หรือโตเร็ว) เมื่อก้อนมีอาการ หรือเมื่อผู้ป่วยต้องการเอาออก แต่ผู้ป่วยรายนี้ไม่มีข้อใดเลย",
+      "result_th": "ไม่จำเป็นในผู้ป่วยรายนี้: ตำราระบุว่าควรผ่าตัด (warranted) เมื่อสงสัย phyllodes tumor (ก้อน >3 ซม. โตเร็ว หรือแยกทางจุลพยาธิได้ยาก) และอาจพิจารณาผ่าตัดเมื่อก้อนมีอาการหรือผู้ป่วยต้องการเอาออก แต่ผู้ป่วยรายนี้ไม่มีข้อใดเลย",
       "teammate": "",
-      "source_page": 835
+      "source_page": 835,
+      "scene_cue": "talk"
     }
   ],
   "correct_diagnosis_id": "dx_fibroadenoma",
@@ -192,7 +240,7 @@
       "quote_en": "CNB is the method of choice for sampling breast lesions."
     },
     {
-      "text_th": "เมื่อผลชิ้นเนื้อยืนยันว่าเป็น fibroadenoma ผู้ป่วยมั่นใจได้ว่าไม่จำเป็นต้องผ่าตัด จะพิจารณาผ่าตัดเมื่อสงสัย phyllodes (ก้อน >3 ซม. หรือโตเร็ว) ก้อนมีอาการ หรือผู้ป่วยต้องการเอาออก",
+      "text_th": "เมื่อผลชิ้นเนื้อยืนยันว่าเป็น fibroadenoma ผู้ป่วยมั่นใจได้ว่าไม่จำเป็นต้องผ่าตัด ควรผ่าตัด (warranted) เมื่อสงสัย phyllodes (ก้อน >3 ซม. โตเร็ว หรือแยกทางจุลพยาธิได้ยาก) และอาจพิจารณาผ่าตัดเมื่อก้อนมีอาการหรือผู้ป่วยต้องการเอาออก",
       "source_page": 835,
       "quote_en": "the patient can be reassured that surgical excision is not needed"
     },
