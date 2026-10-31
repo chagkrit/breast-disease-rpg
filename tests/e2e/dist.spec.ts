@@ -107,8 +107,10 @@ test('dist (subpath): progress and gender survive a reload, no console errors', 
   expect(errors).toEqual([]);
 });
 
-test('dist (root): real build has an empty case list and the first page is never blank', async ({ page }) => {
+test('dist (root): an empty case index shows the empty case list and the first page is never blank', async ({ page }) => {
   const errors = watchErrors(page);
+  // independent of the real index.json (it will gain cases): force an empty index, as flow.spec.ts does
+  await page.route('**/data/cases/index.json', (route) => route.fulfill({ contentType: 'application/json', body: '[]' }));
   await page.goto(ROOT);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
