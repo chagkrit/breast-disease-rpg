@@ -1,0 +1,239 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadCase } from '../../../src/data/caseLoader';
+import type { CaseData, SceneCue } from '../../../src/data/caseTypes';
+import { DEFAULT_TUNING } from '../../../src/rules/tuning';
+import type { CaseOutcome } from '../../../src/rules/caseSession';
+import type { ExamRoom } from '../../../src/scene/examRoom';
+import { mountCaseScreen } from '../../../src/ui/caseScreen';
+
+const CUES: Record<string, SceneCue> = { hx_1: 'talk', ex_1: 'palpate_breast', od_ok: 'imaging', dx_1: 'talk' };
+
+function data(): CaseData {
+  const r = loadCase(JSON.parse(readFileSync('tests/fixtures/case_session.json', 'utf8')));
+  if (!r.ok || r.data === null) throw new Error(r.errors.join('; '));
+  for (const o of r.data.options) if (CUES[o.id]) o.scene_cue = CUES[o.id] as SceneCue;
+  return r.data;
+}
+
+interface FakeRoom extends ExamRoom {
+  calls: string[];
+  cueResolvers: (() => void)[];
+}
+
+function fakeRoom(manual = false): FakeRoom {
+  const calls: string[] = [];
+  const cueResolvers: (() => void)[] = [];
+  const room = {
+    calls,
+    cueResolvers,
+    setDoctorGender: async () => {},
+    setPatientLook: () => {},
+    playCue: (cue: SceneCue, side?: string) => {
+      calls.push(`play:${cue}:${side ?? ''}`);
+      return manual ? new Promise<void>((res) => cueResolvers.push(res)) : Promise.resolve();
+    },
+    showMarker: (cue: SceneCue, side?: string) => void calls.push(`marker:${cue}:${side ?? ''}`),
+    clearMarkers: () => void calls.push('clear'),
+    dispose: () => void calls.push('dispose'),
+  };
+  return room as unknown as FakeRoom;
+}
+
+let root: HTMLElement;
+beforeEach(() => {
+  document.body.innerHTML = '';
+  root = document.createElement('div');
+  document.body.appendChild(root);
+});
+afterEach(() => vi.useRealTimers());
+
+const flush = () => new Promise<void>((r) => setTimeout(r, 0));
+const q = <T extends HTMLElement>(sel: string) => root.querySelector(sel) as T;
+const group = (label: string) => [...root.querySelectorAll<HTMLButtonElement>('[data-role="group"]')].find((b) => b.textContent === label)!;
+const opts = () => [...root.querySelectorAll<HTMLButtonElement>('[data-role="option"]')];
+const opt = (id: string) => root.querySelector<HTMLButtonElement>(`[data-option-id="${id}"]`)!;
+const pick = (g: string, id: string) => {
+  group(g).click();
+  opt(id).click();
+};
+
+function mount(room: ExamRoom | null, onFinished: (o: CaseOutcome) => void = () => {}, hud?: Parameters<typeof mountCaseScreen>[5]) {
+  return mountCaseScreen(root, data(), DEFAULT_TUNING, room, onFinished, hud);
+}
+
+describe('mountCaseScreen', () => {
+  it('showsFiveGroupButtonsAndTheVignette', () => {
+    mount(null);
+    const labels = [...root.querySelectorAll('[data-role="group"]')].map((b) => b.textContent);
+    expect(labels).toEqual(['ซักประวัติ', 'ตรวจร่างกาย', 'สั่งตรวจ', 'วินิจฉัย', 'รักษา']);
+    expect(q('[data-role="result"]').textContent).toContain('ข้อความสมมติสำหรับทดสอบกติกาเท่านั้น');
+  });
+
+  it('usesRealButtonsWithTypeAndAriaAttributes', () => {
+    mount(null);
+    for (const b of root.querySelectorAll('button')) expect(b.getAttribute('type')).toBe('button');
+    expect(q('[data-role="result"]').getAttribute('aria-live')).toBe('polite');
+    expect(group('ซักประวัติ').getAttribute('aria-pressed')).toBe('true');
+    expect(group('สั่งตรวจ').getAttribute('aria-pressed')).toBe('false');
+    group('สั่งตรวจ').click();
+    expect(group('สั่งตรวจ').getAttribute('aria-pressed')).toBe('true');
+    expect(group('ซักประวัติ').getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('groupClickShowsOnlyThatStagesOptions', () => {
+    mount(null);
+    expect(opts().map((b) => b.dataset.optionId)).toEqual(['hx_1']);
+    group('สั่งตรวจ').click();
+    expect(opts().map((b) => b.dataset.optionId)).toEqual(['od_ok', 'od_bad']);
+    expect(opts()[0]!.textContent).toContain('สั่งตรวจที่ยอมรับได้');
+  });
+
+  it('choiceShowsResultPageTeammateAndDropsBudgetByOne', () => {
+    mount(null);
+    expect(q('[data-role="budget"]').textContent).toContain('8');
+    pick('สั่งตรวจ', 'od_bad');
+    const text = q('[data-role="result"]').textContent ?? '';
+    expect(text).toContain('ผลตรวจที่ไม่จำเป็น');
+    expect(text).toContain('รังสีแพทย์');
+    expect(text).toContain('— Sabiston Ch.68 หน้า 840');
+    expect(q('[data-role="budget"]').textContent).toContain('7');
+  });
+
+  it('noTeammateNameWhenNoTeammate', () => {
+    mount(null);
+    pick('ซักประวัติ', 'hx_1');
+    const text = q('[data-role="result"]').textContent ?? '';
+    expect(text).not.toContain('รังสีแพทย์');
+    expect(text).not.toContain('พยาธิแพทย์');
+    expect(text).toContain('หน้า 819');
+  });
+
+  it('playsTheOptionsSceneCueWithSideRForPalpation', async () => {
+    const room = fakeRoom();
+    mount(room);
+    pick('ซักประวัติ', 'hx_1');
+    pick('ตรวจร่างกาย', 'ex_1');
+    pick('สั่งตรวจ', 'od_ok');
+    await flush();
+    const plays = room.calls.filter((c) => c.startsWith('play:'));
+    expect(plays).toEqual(['play:talk:', 'play:palpate_breast:R', 'play:imaging:']);
+  });
+
+  it('showsMarkersOnlyForExamCues', () => {
+    const room = fakeRoom();
+    mount(room);
+    pick('ซักประวัติ', 'hx_1');
+    pick('ตรวจร่างกาย', 'ex_1');
+    pick('สั่งตรวจ', 'od_ok');
+    expect(room.calls.filter((c) => c.startsWith('marker:'))).toEqual(['marker:palpate_breast:R']);
+  });
+
+  it('marksChosenOptionsAndRepeatClicksDoNotReplayOrChargeBudget', () => {
+    const room = fakeRoom();
+    mount(room);
+    group('ซักประวัติ').click();
+    opt('hx_1').click();
+    expect(opt('hx_1').classList.contains('done')).toBe(true);
+    const n = room.calls.length;
+    opt('hx_1').click();
+    opt('hx_1').click();
+    expect(room.calls.length).toBe(n);
+    expect(q('[data-role="budget"]').textContent).toContain('7');
+  });
+
+  it('callsOnFinishedExactlyOnceAndIgnoresClicksAfterFinish', async () => {
+    const room = fakeRoom();
+    const done = vi.fn();
+    mount(room, done);
+    pick('ซักประวัติ', 'hx_1');
+    pick('วินิจฉัย', 'dx_1');
+    pick('รักษา', 'tx_1');
+    await flush();
+    expect(done).toHaveBeenCalledTimes(1);
+    expect((done.mock.calls[0]![0] as CaseOutcome).treatment_correct).toBe(true);
+    const calls = room.calls.length;
+    const text = q('[data-role="result"]').textContent;
+    group('สั่งตรวจ').click();
+    opt('od_ok').click();
+    opt('od_bad').click();
+    await flush();
+    expect(room.calls.length).toBe(calls);
+    expect(q('[data-role="result"]').textContent).toBe(text);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('waitsForTheFinalCueButNeverLongerThanTwoSeconds', async () => {
+    vi.useFakeTimers();
+    const room = fakeRoom(true);
+    const done = vi.fn();
+    mount(room, done);
+    pick('ซักประวัติ', 'hx_1');
+    pick('วินิจฉัย', 'dx_1');
+    pick('รักษา', 'tx_1');
+    await vi.advanceTimersByTimeAsync(500);
+    expect(done).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('nullRoomShowsNoticeAndIsPlayableToTheEnd', async () => {
+    const done = vi.fn();
+    mount(null, done);
+    expect(root.textContent).toContain('ไม่สามารถแสดงภาพ 3 มิติได้ เล่นต่อด้วยข้อความ');
+    pick('ซักประวัติ', 'hx_1');
+    pick('วินิจฉัย', 'dx_1');
+    pick('รักษา', 'tx_1');
+    await flush();
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('noNoticeWhenRoomPresent', () => {
+    mount(fakeRoom());
+    expect(root.textContent).not.toContain('ไม่สามารถแสดงภาพ 3 มิติได้');
+  });
+
+  it('hudShowsStabilityFromOutcomeBudgetAndHudProps', () => {
+    mount(null, () => {}, { xp: 120, level: 2, title: 'พญ.' });
+    expect(q('[data-role="stability"]').textContent).toContain('100');
+    expect(q('[data-role="level"]').textContent).toContain('2');
+    expect(q('[data-role="level"]').textContent).toContain('120');
+    expect(q('[data-role="title"]').textContent).toBe('พญ.');
+    pick('สั่งตรวจ', 'od_bad'); // not_indicated => one delay step => 100 - 25
+    expect(q('[data-role="stability"]').textContent).toContain('75');
+    expect(q('[data-role="stability-bar"]').getAttribute('aria-valuenow')).toBe('75');
+    expect(q('[data-role="budget"]').textContent).toContain('7');
+  });
+
+  it('unmountRemovesEverythingAndStopsListeners', async () => {
+    const room = fakeRoom();
+    const done = vi.fn();
+    const before = root.innerHTML;
+    const unmount = mount(room, done);
+    expect(root.innerHTML).not.toBe(before);
+    const btn = group('ซักประวัติ');
+    unmount();
+    expect(root.innerHTML).toBe(before);
+    expect(root.childElementCount).toBe(0);
+    btn.click();
+    await flush();
+    expect(room.calls).toEqual([]);
+    expect(done).not.toHaveBeenCalled();
+    expect(() => unmount()).not.toThrow();
+  });
+
+  it('doesNotDisposeOrCreateTheRoom', () => {
+    const room = fakeRoom();
+    mount(room)();
+    expect(room.calls).not.toContain('dispose');
+  });
+
+  it('rendersDataAsTextNotHtml', () => {
+    const d = data();
+    d.vignette_th = '<img src=x onerror=alert(1)>';
+    mountCaseScreen(root, d, DEFAULT_TUNING, null, () => {});
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.textContent).toContain('<img src=x');
+  });
+});

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Case screen test (dev only)</title>
+    <!-- Dev/e2e page for the case screen overlay (Task 8). Not a Vite build input. -->
+    <style>
+      html, body { margin: 0; height: 100%; background: #10141a; overflow: hidden; }
+      #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+      #ui { position: fixed; inset: 0; }
+    </style>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <div id="ui"></div>
+    <script type="module" src="/tests/e2e/caseScreenTestPage.ts"></script>
+  </body>
+</html>
