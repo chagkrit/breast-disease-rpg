@@ -287,3 +287,21 @@
 - **ช่องว่างที่ตั้งใจ:** เลเวลปลดล็อกตัวช่วย (สเปค §12 ข้อ 3) ยังเลื่อนไว้หลังเจ้าของลองเกม; เสียง/ดนตรีไม่อยู่ในขอบเขต
 - **ความสอดคล้องของชนิด:** `SceneCue` นิยามใน T2 ใช้ใน T3, T7, T8; ชื่อโหนด GLB นิยามใน T6 ใช้ใน T7; `DoctorGender` นิยามใน T4 ใช้ใน T7, T9
 - **ยังไม่ยืนยัน:** คุณภาพภาพของโมเดลที่สร้างด้วยสคริปต์ (ต้องให้เจ้าของดูภาพตัวอย่าง), ประสิทธิภาพบนอุปกรณ์ของนักศึกษา, การแสดงผลภาษาไทยบน WebKit
+
+---
+
+### Task 8b: ซักประวัติแบบบอลลูนคำพูด + ประวัติบทสนทนา (สเปค §18, เพิ่ม 2026-10-31)
+
+**Files:**
+- Modify: `src/ui/caseScreen.ts`, `src/ui/styles.css`, `tests/unit/ui/caseScreen.test.ts`
+- Evidence: `production/qa/evidence/case-screen-bubble-chromium-16x10.png`, `production/qa/evidence/case-screen-log-chromium-16x10.png`
+
+**Interfaces:**
+- Consumes/Produces: `mountCaseScreen` ลายเซ็นเดิมไม่เปลี่ยน
+
+- [ ] **Step 1: เขียนเทสต์** (jsdom): `historyChoiceShowsDoctorAndPatientBubbles` (เลือกตัวเลือก stage history → มีบอลลูนแพทย์ที่ข้อความ = `label_th` และบอลลูนผู้ป่วยที่ข้อความ = `result_th` + `หน้า N`; บอลลูนมี `role="status"` หรืออยู่ใน `aria-live`); `nonHistoryChoiceKeepsResultLine` (ขั้นอื่นแสดงในแถบผลเหมือนเดิม ไม่มีบอลลูน); `bubbleReplacedByNextQuestion` (มีบอลลูนผู้ป่วยได้ครั้งละหนึ่ง); `conversationLogListsAllEntriesInOrder` (ปุ่ม "ประวัติบทสนทนา" เปิดแผงที่แสดงทุกการเลือกที่ยอมรับแล้วตามลำดับ ทั้ง 5 ขั้น พร้อม label, ผล และ `หน้า N`; ปิดได้; ปุ่มกดซ้ำ/หลังจบไม่เพิ่มรายการ); `bubblesWorkWithoutRoom` (room = null ก็แสดงบอลลูน); `logTextIsTextContentNotHtml`
+- [ ] **Step 2:** รัน Expected: FAIL
+- [ ] **Step 3:** เขียน: บอลลูนผู้ป่วยวางใกล้ศีรษะผู้ป่วย (ตำแหน่งคงที่ในจอ ราว 22–30% จากบน กลางจอ ไม่บังใบหน้า) บอลลูนแพทย์อยู่เหนือแถบเมนูด้านล่าง; เคารพ `prefers-reduced-motion`; จอแคบ ≤ 420px บอลลูนกว้างไม่เกิน 90% และไม่ล้นแนวนอน
+- [ ] **Step 4:** รัน Expected: PASS; `npm test`, `npx tsc --noEmit`
+- [ ] **Step 5:** ภาพหลักฐาน Chromium 16:10 ของบอลลูนและแผงประวัติ (ดูด้วยตาว่าภาษาไทยไม่ขาด)
+- [ ] **Step 6: Commit** (`feat: speech-bubble history taking and conversation log`)
