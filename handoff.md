@@ -223,3 +223,5 @@
 - **ไฟล์ให้เจ้าของอ่าน/อนุมัติ:** `$ROOT/docs/review/fibroadenoma.md` (เอกสารตรวจภาษาไทย สร้างจาก `npm run review -- fibroadenoma --draft`) + `$ROOT/docs/drafts/cases/fibroadenoma.notes.md` (§0.1/§0.2 = การตัดสินของเจ้าของที่ไม่ได้มาจาก textbook)
 - **blocker เจ้าของ:** อนุมัติเฉลย/ป้าย/รายละเอียดสมมติ → แล้ว Claude: `git mv` ไป `public/data/cases/fibroadenoma.json` + index.json `["fibroadenoma"]` + review ฉบับไม่ใช่ draft + commit `content: fibroadenoma case (owner-approved)` + เล่นจริงเก็บภาพ + e2e
 - ไม่มีเอเจนต์ที่กำลังรัน
+- (รอบ 47 ต่อ) commit **d15fa7e** อัปเดต notes §6 งบ/§0/§3.8/§8 ให้ตรงสถานะปัจจุบัน; notes §8 ข้อ 3 (ตัวหลอกเทคนิค = −20 + เสียโบนัส) ยังเขียนว่าเปิดอยู่ แต่เจ้าของตอบแล้ว "คงแบบเดิม" (รอบ 39) — แก้ตอนย้ายเข้า public
+- ส่งไฟล์ `docs/review/fibroadenoma.md` + `docs/drafts/cases/fibroadenoma.notes.md` ให้เจ้าของแล้ว — **รอเจ้าของอนุมัติ**
