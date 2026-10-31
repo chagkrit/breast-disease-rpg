@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "review": "tsx tools/reviewSheet.ts",
-    "check:dist": "node tools/check-dist.mjs"
+    "check:dist": "node tools/check-dist.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "three": "0.186.1"
