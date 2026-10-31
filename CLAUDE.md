@@ -1,5 +1,8 @@
 # Claude Code Game Studios -- Game Studio Agent Architecture
 
+> **อ่าน `handoff.md` ในโฟลเดอร์นี้ก่อนเสมอ** (สถานะงาน, ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป, คำถามค้างรอเจ้าของ) — เกม RPG โรคเต้านม three.js; branch `build/threejs-v1`
+
+
 Indie game development managed through 49 coordinated Claude Code subagents.
 Each agent owns a specific domain, enforcing separation of concerns and quality.
 

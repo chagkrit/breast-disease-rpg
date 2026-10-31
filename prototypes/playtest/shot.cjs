@@ -1,0 +1,22 @@
+const { chromium } = require(process.argv[2] + '/node_modules/@playwright/test');
+(async () => {
+  const dir = process.argv[3];
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push(String(e)));
+  await p.goto('file://' + dir + '/fibroadenoma-playtest.html', { waitUntil: 'networkidle' });
+  await p.waitForTimeout(2500);
+  await p.screenshot({ path: dir + '/p1-start.png' });
+  await p.click('button[data-g="female"]'); await p.waitForTimeout(1200);
+  await p.screenshot({ path: dir + '/p2-room.png' });
+  const pick = async (s, id, w=1900) => { await p.click(`#groups button[data-s="${s}"]`); await p.click(`button[data-o="${id}"]`); await p.waitForTimeout(w); };
+  await pick('history','hx_mass_course');
+  await p.click('#groups button[data-s="exam"]'); await p.click('button[data-o="ex_palpation"]'); await p.waitForTimeout(700);
+  await p.screenshot({ path: dir + '/p3-palpate.png' }); await p.waitForTimeout(1300);
+  await pick('order','od_us'); await pick('order','od_cnb');
+  await p.screenshot({ path: dir + '/p4-result.png' });
+  await pick('diagnosis','dx_fibroadenoma'); await pick('treatment','tx_reassure', 2200);
+  await p.screenshot({ path: dir + '/p5-summary.png' });
+  console.log('errors:', JSON.stringify(errs));
+  await b.close();
+})().catch(e => { console.error(e); process.exit(1); });

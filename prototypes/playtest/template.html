@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fibroadenoma Playtest</title>
+<style>
+  :root { --bg:#1d2733; --panel:rgba(20,28,38,.9); --text:#f2f5f8; --muted:#a9b6c4; --accent:#4fb3a9; --warn:#e8a33d; --bad:#e2604f; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text); font-family:"Noto Sans Thai","Sukhumvit Set","Thonburi",system-ui,sans-serif; overflow:hidden; }
+  canvas#scene { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .banner { position:fixed; top:0; left:0; right:0; background:#7a4b12; color:#fff; font-size:12px; text-align:center; padding:3px 8px; z-index:20; }
+  .hud { position:fixed; top:26px; left:0; right:0; display:flex; gap:10px; justify-content:center; flex-wrap:wrap; padding:6px 12px; z-index:10; }
+  .chip { background:var(--panel); border-radius:10px; padding:6px 12px; font-size:14px; }
+  .bar { display:inline-block; width:110px; height:10px; background:#3a4756; border-radius:5px; vertical-align:middle; margin-left:6px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--accent); transition:width .4s; }
+  .bottom { position:fixed; left:0; right:0; bottom:0; padding:10px 12px 14px; background:linear-gradient(transparent, rgba(10,14,20,.94) 22%); z-index:10; }
+  .result { background:var(--panel); border-left:4px solid var(--warn); border-radius:8px; padding:8px 12px; font-size:14px; margin:0 auto 8px; max-width:960px; min-height:20px; line-height:1.55; }
+  .result small { color:var(--muted); }
+  .groups, .opts { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; max-width:960px; margin:0 auto; }
+  .opts { margin-top:8px; }
+  button { font:inherit; font-size:14px; color:var(--text); background:#2e3d4e; border:1px solid #4a5d72; border-radius:9px; padding:8px 12px; cursor:pointer; text-align:left; }
+  button:hover { border-color:var(--accent); }
+  button.on { background:var(--accent); color:#0d1a1a; border-color:var(--accent); }
+  button.done { opacity:.45; }
+  .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(12,16,22,.8); z-index:30; padding:16px; overflow:auto; }
+  .card { background:#243140; border-radius:14px; padding:22px; max-width:640px; width:100%; box-shadow:0 10px 40px rgba(0,0,0,.4); max-height:90vh; overflow:auto; }
+  .card h2 { margin:0 0 6px; }
+  .card p { color:var(--muted); margin:6px 0 12px; font-size:14px; line-height:1.6; }
+  .pick { display:flex; gap:12px; }
+  .pick button { flex:1; padding:14px; font-size:16px; text-align:center; }
+  ul { padding-left:20px; } li { margin:5px 0; font-size:14px; line-height:1.5; }
+  .pg { color:var(--muted); font-size:12px; }
+  .q { color:#c8d6e5; font-style:italic; font-size:12px; }
+  .hidden { display:none !important; }
+  #loading { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:25; color:var(--muted); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="banner">ทดลองเล่น: ร่างเคส fibroadenoma (ยังไม่ผ่านการอนุมัติขั้นสุดท้าย) · ป้าย mammography = ยอมรับได้ ตามที่คุณตัดสิน · การแก้เลขหน้า/ถ้อยคำตามผู้ตรวจยังไม่ได้ใส่</div>
+<div id="loading">กำลังโหลดห้องตรวจ…</div>
+
+<div class="hud hidden" id="hud">
+  <div class="chip">ผู้ป่วย: เสถียรภาพ <span class="bar"><i id="stab" style="width:100%"></i></span> <b id="stabN">100</b></div>
+  <div class="chip">งบการกระทำ <b id="budget"></b>/<span id="budgetMax"></span></div>
+  <div class="chip" id="who"></div>
+</div>
+
+<div class="bottom hidden" id="bottom">
+  <div class="result" id="result"></div>
+  <div class="groups" id="groups"></div>
+  <div class="opts" id="opts"></div>
+</div>
+
+<div class="overlay" id="start">
+  <div class="card">
+    <h2 id="caseTitle"></h2>
+    <p id="vignette"></p>
+    <p>เลือกว่าคุณเป็นแพทย์ชายหรือหญิง (มีผลเฉพาะภาพมือและป้ายชื่อ ไม่มีผลต่อคะแนน)</p>
+    <div class="pick">
+      <button data-g="male">แพทย์ชาย (นพ.)</button>
+      <button data-g="female">แพทย์หญิง (พญ.)</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="summary">
+  <div class="card">
+    <h2>สรุปเคส</h2>
+    <p id="sumLine"></p>
+    <div id="sumReasonsWrap"><b>ตัดสินใจที่ทำให้เสียคะแนน/ล่าช้า</b><ul id="sumReasons"></ul></div>
+    <b>ประเด็นสำคัญจาก textbook</b>
+    <ul id="sumPoints"></ul>
+    <div class="pick"><button id="replay">เล่นเคสนี้ซ้ำ</button></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const CASE = __CASE__;
+const GLB = { room: "__GLB_ROOM__", patient: "__GLB_PATIENT__", male: "__GLB_MALE__", female: "__GLB_FEMALE__" };
+const T = { xp_correct:100, not_indicated:20, missing:30, wrong_dx:40, wrong_tx:40, stab0:100, drop:25, per_level:300 };
+const BUDGET_OUT = 'ยังไม่ได้เลือกการรักษาที่ถูกต้องภายในงบการกระทำ: ';
+const TEAM = { radiologist:'รังสีแพทย์', pathologist:'พยาธิแพทย์' };
+// scene cue per option (visual only; the right breast is affected in this vignette)
+const CUE = { hx_:'talk', ex_inspection:'inspect', ex_nodes:'axillaR', ex_palpation:'breastR', od_us:'imaging', od_mammo:'imaging', od_cnb:'biopsy', od_excisional_dx:'biopsy', dx_:'talk', tx_:'talk' };
+const cueOf = (o) => CUE[o.id] ?? CUE[o.id.slice(0, 3)] ?? 'none';
+
+// ---------- three.js ----------
+const $ = (id) => document.getElementById(id);
+const canvas = $('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#d9e1e3');
+scene.add(new THREE.HemisphereLight('#ffffff', '#9aa6ad', 2.2));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6); sun.position.set(1.5, 3.5, 3); scene.add(sun);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.03, 40);
+scene.add(camera);
+const loader = new GLTFLoader();
+const b64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
+const load = (s) => new Promise((res, rej) => loader.parse(b64(s), '', res, rej));
+
+let patient, hands = { male:null, female:null }, active = null, handHome = {}, anchors = {}, lookTarget = new THREE.Vector3(0, 1.15, 0);
+const markers = new THREE.Group(); scene.add(markers);
+
+async function init() {
+  const [room, pat, hm, hf] = await Promise.all([load(GLB.room), load(GLB.patient), load(GLB.male), load(GLB.female)]);
+  scene.add(room.scene); scene.add(pat.scene); patient = pat.scene.getObjectByName('Patient') ?? pat.scene;
+  scene.updateMatrixWorld(true);
+  const pov = room.scene.getObjectByName('Camera_POV');
+  camera.position.copy(pov.getWorldPosition(new THREE.Vector3()));
+  const tgt = pov.userData?.target; if (Array.isArray(tgt)) lookTarget.set(tgt[0], tgt[1], tgt[2]);
+  camera.lookAt(lookTarget);
+  for (const n of ['Cue_Talk','Cue_Inspect','Cue_Breast_L','Cue_Breast_R','Cue_Axilla_L','Cue_Axilla_R']) anchors[n] = pat.scene.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+  anchors.LightBox = room.scene.getObjectByName('LightBox').getWorldPosition(new THREE.Vector3());
+  anchors.Desk = room.scene.getObjectByName('Desk').getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.45, 0));
+  hands.male = hm.scene; hands.female = hf.scene;
+  for (const g of ['male','female']) { hands[g].visible = false; camera.add(hands[g]); }
+  resize();
+}
+function useHands(g) {
+  for (const k of ['male','female']) hands[k].visible = (k === g);
+  active = hands[g];
+  handHome = { L: active.getObjectByName('Hand_L').position.clone(), R: active.getObjectByName('Hand_R').position.clone() };
+  resize();
+}
+function resize() {
+  const w = innerWidth, h = innerHeight, a = w / h;
+  renderer.setSize(w, h, false);
+  camera.aspect = a; camera.fov = a >= 1.25 ? 45 : a >= 1 ? 52 : 68; camera.updateProjectionMatrix();
+  if (active) { // pull hands toward the centre on narrow screens
+    const k = Math.min(1, a / 1.6), dx = (1 - k) * 0.11;
+    active.getObjectByName('Hand_L').position.x = handHome.L.x + dx;
+    active.getObjectByName('Hand_R').position.x = handHome.R.x - dx;
+  }
+}
+addEventListener('resize', resize);
+
+const CUE_ANCHOR = { talk:'Cue_Talk', inspect:'Cue_Inspect', breastR:'Cue_Breast_R', axillaR:'Cue_Axilla_R', imaging:'LightBox', biopsy:'Desk' };
+function marker(cue) {
+  const p = anchors[CUE_ANCHOR[cue]]; if (!p || !['breastR','axillaR'].includes(cue)) return;
+  const m = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.005, 8, 24), new THREE.MeshBasicMaterial({ color:'#e2604f' }));
+  m.position.copy(p); m.lookAt(camera.position); m.position.add(camera.position.clone().sub(p).normalize().multiplyScalar(0.012));
+  markers.add(m);
+}
+let anim = null;
+function playCue(cue) {
+  if (!active) return;
+  if (cue === 'talk' || cue === 'inspect' || cue === 'none') { anim = { t:0, nod:true }; return; }
+  const target = anchors[CUE_ANCHOR[cue]]; if (!target) return;
+  const side = (cue === 'imaging') ? 'R' : 'L';
+  const hand = active.getObjectByName(side === 'R' ? 'Hand_R' : 'Hand_L');
+  hand.position.copy(side === 'R' ? handHome.R : handHome.L);
+  resize();
+  const start = hand.position.clone();
+  // fingertip ≈ most-forward point of the hand's bounding box, in camera space
+  camera.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(hand);
+  const tipWorld = new THREE.Vector3((box.min.x + box.max.x) / 2, (box.min.y + box.max.y) / 2, (box.min.z + box.max.z) / 2);
+  const tipLocal = camera.worldToLocal(tipWorld.clone()); tipLocal.z = camera.worldToLocal(box.min.clone()).z;
+  const tgtLocal = camera.worldToLocal(target.clone());
+  const offset = tgtLocal.sub(tipLocal).multiplyScalar(cue === 'imaging' || cue === 'biopsy' ? 0.45 : 0.92);
+  anim = { t:0, hand, start, offset };
+}
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta(), t = clock.elapsedTime;
+  if (patient) { const s = 1 + Math.sin(t * 1.6) * 0.006; patient.scale.set(s, 1, s); }
+  if (anim) {
+    anim.t += dt;
+    if (anim.nod) { if (patient) patient.rotation.x = Math.sin(anim.t * 8) * 0.012; if (anim.t > 0.8) { if (patient) patient.rotation.x = 0; anim = null; } }
+    else {
+      const k = anim.t < 0.6 ? anim.t / 0.6 : anim.t < 1.2 ? 1 : Math.max(0, 1 - (anim.t - 1.2) / 0.5);
+      const e = k * k * (3 - 2 * k);
+      anim.hand.position.copy(anim.start).addScaledVector(anim.offset, e);
+      if (anim.t > 1.7) { anim.hand.position.copy(anim.start); anim = null; }
+    }
+  }
+  renderer.render(scene, camera);
+});
+
+// ---------- rules (same rules as the real game) ----------
+const OPTS = CASE.options;
+const byId = (id) => OPTS.find(o => o.id === id);
+let st;
+function reset() {
+  st = { chosen:new Set(), budget:CASE.action_budget, delay:0, pen:0, reasons:[], dxOk:false, txOk:false, done:false };
+  markers.clear(); setResult(`<b>${CASE.vignette_th}</b>`); refreshOpts(); hud();
+}
+function pen(xp, prefix, o) { st.pen += xp; st.delay += 1; st.reasons.push({ text: prefix + o.label_th, page: o.source_page }); }
+function choose(o) {
+  if (st.done || st.chosen.has(o.id)) return;
+  st.chosen.add(o.id); st.budget -= 1;
+  const cue = cueOf(o); playCue(cue); if (o.stage === 'exam') marker(cue);
+  if (o.stage === 'diagnosis') { if (o.id === CASE.correct_diagnosis_id) st.dxOk = true; else if (o.tag === 'not_indicated') pen(T.wrong_dx, 'วินิจฉัยไม่ถูกต้อง: ', o); }
+  else if (o.stage === 'treatment') { st.txOk = o.id === CASE.correct_treatment_id || o.tag === 'acceptable'; if (o.tag === 'not_indicated') pen(T.wrong_tx, 'การรักษาไม่เหมาะสม: ', o); finish(); }
+  else if (o.tag === 'not_indicated') pen(T.not_indicated, 'ไม่ควรทำ: ', o);
+  if (!st.done && st.budget <= 0) { const tx = byId(CASE.correct_treatment_id); st.delay += 1; st.reasons.push({ text: BUDGET_OUT + (tx?.label_th ?? ''), page: tx?.source_page ?? 0 }); finish(); }
+  const who = o.teammate ? `<small>${TEAM[o.teammate]}:</small> ` : '';
+  setResult(`${who}${o.result_th} <small>— Sabiston Ch.68 หน้า ${o.source_page}</small>`);
+  refreshOpts(); hud();
+}
+function finish() {
+  st.done = true;
+  for (const o of OPTS) if (o.tag === 'required' && ['history','exam','order'].includes(o.stage) && !st.chosen.has(o.id)) pen(T.missing, 'ยังไม่ได้ทำ: ', o);
+  st.xp = (st.dxOk && st.txOk && st.delay === 0 ? T.xp_correct : 0) - st.pen;
+  profile.xp = Math.max(0, profile.xp + st.xp);
+  hud(); setTimeout(showSummary, 1600);
+}
+const stability = () => Math.max(0, T.stab0 - st.delay * T.drop);
+
+// ---------- UI ----------
+const profile = { gender:'male', xp:0 };
+const setResult = (h) => $('result').innerHTML = h;
+const GROUPS = [['history','💬 ซักประวัติ'],['exam','✋ ตรวจร่างกาย'],['order','🧪 สั่งตรวจ'],['diagnosis','🩺 วินิจฉัย'],['treatment','💊 รักษา']];
+let curStage = 'history';
+function hud() {
+  const s = stability();
+  $('stab').style.width = s + '%'; $('stab').style.background = s > 60 ? 'var(--accent)' : s > 30 ? 'var(--warn)' : 'var(--bad)';
+  $('stabN').textContent = s; $('budget').textContent = st.budget; $('budgetMax').textContent = CASE.action_budget;
+  $('who').textContent = `${profile.gender === 'male' ? 'นพ.' : 'พญ.'} ผู้เล่น · Lv.${1 + Math.floor(profile.xp / T.per_level)} · XP ${profile.xp}`;
+}
+function refreshOpts() {
+  document.querySelectorAll('#groups button').forEach(b => b.classList.toggle('on', b.dataset.s === curStage));
+  const box = $('opts'); box.innerHTML = '';
+  for (const o of OPTS.filter(x => x.stage === curStage)) {
+    const b = document.createElement('button'); b.textContent = o.label_th; b.dataset.o = o.id;
+    if (st.chosen.has(o.id)) b.classList.add('done');
+    b.onclick = () => choose(o); box.appendChild(b);
+  }
+}
+for (const [s, label] of GROUPS) { const b = document.createElement('button'); b.textContent = label; b.dataset.s = s; b.onclick = () => { curStage = s; refreshOpts(); }; $('groups').appendChild(b); }
+function showSummary() {
+  $('sumLine').textContent = `XP ${st.xp >= 0 ? '+' : ''}${st.xp} · ล่าช้า ${st.delay} ขั้น · เสถียรภาพ ${stability()}` +
+    (st.delay ? ' · ผลของความล่าช้า: ล่าช้า (textbook ไม่ได้ระบุผลของความล่าช้าสำหรับโรคนี้)' : ' · ทำได้ครบถ้วน ไม่มีความล่าช้า') +
+    ` · วินิจฉัย${st.dxOk ? 'ถูกต้อง' : 'ยังไม่ถูกต้อง'} · การรักษา${st.txOk ? 'เหมาะสม' : 'ไม่เหมาะสม/ยังไม่ได้เลือก'}`;
+  $('sumReasonsWrap').classList.toggle('hidden', st.reasons.length === 0);
+  $('sumReasons').innerHTML = st.reasons.map(r => `<li>${r.text} <span class="pg">(หน้า ${r.page})</span></li>`).join('');
+  $('sumPoints').innerHTML = CASE.summary_points.map(p => `<li>${p.text_th} <span class="pg">(หน้า ${p.source_page})</span>${p.quote_en ? `<br><span class="q">“${p.quote_en}”</span>` : ''}</li>`).join('');
+  $('summary').classList.remove('hidden');
+}
+$('replay').onclick = () => { $('summary').classList.add('hidden'); curStage = 'history'; reset(); };
+$('caseTitle').textContent = CASE.title_th;
+$('vignette').textContent = CASE.vignette_th;
+document.querySelectorAll('#start [data-g]').forEach(b => b.onclick = () => {
+  profile.gender = b.dataset.g; useHands(profile.gender);
+  $('start').classList.add('hidden'); $('hud').classList.remove('hidden'); $('bottom').classList.remove('hidden');
+  reset();
+});
+st = { chosen:new Set(), budget:CASE.action_budget, delay:0 };
+init().then(() => $('loading').classList.add('hidden')).catch(e => { $('loading').textContent = 'โหลดฉาก 3 มิติไม่สำเร็จ: ' + e; });
+</script>
+</body>
+</html>
