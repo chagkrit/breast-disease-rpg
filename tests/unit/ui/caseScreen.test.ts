@@ -178,6 +178,35 @@ describe('mountCaseScreen', () => {
     expect(done).toHaveBeenCalledTimes(1);
   });
 
+  it('unmountWhileFinalCuePendingNeverCallsOnFinished', async () => {
+    vi.useFakeTimers();
+    const room = fakeRoom(true);
+    const done = vi.fn();
+    const unmount = mount(room, done);
+    pick('ซักประวัติ', 'hx_1');
+    pick('วินิจฉัย', 'dx_1');
+    pick('รักษา', 'tx_1');
+    unmount();
+    for (const r of room.cueResolvers) r();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('roomThatThrowsSynchronouslyDoesNotStrandTheCase', async () => {
+    const room = fakeRoom();
+    room.playCue = () => {
+      throw new Error('boom');
+    };
+    const done = vi.fn();
+    mount(room, done);
+    pick('ซักประวัติ', 'hx_1');
+    pick('วินิจฉัย', 'dx_1');
+    pick('รักษา', 'tx_1');
+    await flush();
+    expect(done).toHaveBeenCalledTimes(1);
+    expect(q('[data-role="result"]').textContent).toContain('หน้า');
+  });
+
   it('nullRoomShowsNoticeAndIsPlayableToTheEnd', async () => {
     const done = vi.fn();
     mount(null, done);

@@ -155,10 +155,14 @@ export function mountCaseScreen(
     renderHud();
     let cueDone: Promise<void> | void = undefined;
     if (room !== null) {
-      room.clearMarkers();
-      const side = PALPATE_CUES.includes(r.scene_cue) ? 'R' : undefined;
-      if (MARKER_CUES.includes(r.scene_cue)) room.showMarker(r.scene_cue, side);
-      cueDone = room.playCue(r.scene_cue, side);
+      try {
+        room.clearMarkers();
+        const side = PALPATE_CUES.includes(r.scene_cue) ? 'R' : undefined;
+        if (MARKER_CUES.includes(r.scene_cue)) room.showMarker(r.scene_cue, side);
+        cueDone = room.playCue(r.scene_cue, side);
+      } catch {
+        cueDone = undefined; // a broken room must never strand the case
+      }
     }
     renderOptions();
     if (r.finished && !finishScheduled) {
