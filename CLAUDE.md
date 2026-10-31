@@ -12,8 +12,7 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 - **Asset Pipeline**: static files in `public/` (data JSON, glTF via `@gltf-transform/core` tooling)
 - **Legacy**: the earlier Godot 4.7 prototype is preserved at git tag `godot-final`
 
-> **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
-> dedicated sub-specialists. Use the set matching your engine.
+> The template's engine-specialist agents (Godot/Unity/Unreal) do not apply to this three.js project.
 
 ## Project Structure
 
@@ -21,14 +20,7 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 
 ## Engine Version Reference
 
-<!-- ENGINE-REFERENCE-IMPORT: the line below is engine-specific. /setup-engine
-     rewrites it to @docs/engine-reference/<engine>/VERSION.md for the chosen
-     engine, so a Unity or Unreal project stops loading the Godot reference every
-     session. It defaults to Godot (the template's example engine); skills that
-     need the pinned version read docs/engine-reference/<engine>/VERSION.md on
-     demand regardless of this import. -->
-@docs/engine-reference/godot/VERSION.md
-
+No engine-reference snapshot applies — this project uses three.js (see package.json for pinned versions).
 
 ## Technical Preferences
 
