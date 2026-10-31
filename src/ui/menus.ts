@@ -45,7 +45,7 @@ function avatar(g: DoctorGender): SVGSVGElement {
   return s;
 }
 
-export function mountGenderSelect(root: HTMLElement, onChosen: (g: DoctorGender) => void): () => void {
+export function mountGenderSelect(root: HTMLElement, onChosen: (g: DoctorGender) => void, onBack?: () => void): () => void {
   const screen = el('div', 'mn-root', 'gender-select');
   const panel = el('div', 'mn-panel');
   panel.append(el('h1', 'mn-title', undefined, 'เลือกแพทย์ของคุณ'), el('p', 'mn-sub', undefined, 'เลือกคำนำหน้าชื่อและมือที่จะปรากฏในห้องตรวจ'));
@@ -63,6 +63,12 @@ export function mountGenderSelect(root: HTMLElement, onChosen: (g: DoctorGender)
     row.append(b);
   }
   panel.append(row);
+  if (onBack !== undefined) {
+    const back = el('button', 'mn-btn mn-back', 'gender-back', 'กลับ');
+    back.type = 'button';
+    back.addEventListener('click', onBack);
+    panel.append(back);
+  }
   screen.append(panel);
   root.append(screen);
   return () => screen.remove();

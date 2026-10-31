@@ -13,6 +13,7 @@ import { mountSummary } from './ui/summaryScreen';
 
 export const SAVE_WARNING_TH = 'บันทึกความก้าวหน้าไม่ได้ในเบราว์เซอร์นี้';
 export const LOADING_TH = 'กำลังเตรียมห้องตรวจ…';
+export const LOADING_GAME_TH = 'กำลังเตรียมเกม…';
 
 export interface GameDeps {
   ui: HTMLElement;
@@ -28,13 +29,26 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
   const { ui } = deps;
   const progressStore = new ProgressStore(deps.storage);
   const profileStore = new ProfileStore(deps.storage);
+  // Never leave the page blank while tuning + case files are fetched.
+  const boot = document.createElement('div');
+  boot.className = 'mn-root mn-loading';
+  boot.dataset.role = 'boot-loading';
+  const bootMsg = document.createElement('p');
+  bootMsg.textContent = LOADING_GAME_TH;
+  boot.append(bootMsg);
+  ui.append(boot);
   let tuning: Tuning = DEFAULT_TUNING;
+  let cases: CaseData[] = [];
   try {
-    tuning = parseTuning(await deps.fetchJson('data/tuning.json'));
-  } catch (e) {
-    console.warn('data/tuning.json unavailable, using defaults', e);
+    try {
+      tuning = parseTuning(await deps.fetchJson('data/tuning.json'));
+    } catch (e) {
+      console.warn('data/tuning.json unavailable, using defaults', e);
+    }
+    cases = await loadApprovedCases(deps.fetchJson);
+  } finally {
+    boot.remove();
   }
-  const cases: CaseData[] = await loadApprovedCases(deps.fetchJson);
   const progress: Progress = progressStore.load();
   let gender: DoctorGender | null = profileStore.loadGender();
 
@@ -71,11 +85,16 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
 
   function showGender(): void {
     clearScreen();
-    unmountScreen = mountGenderSelect(ui, (g) => {
-      gender = g;
-      if (!profileStore.saveGender(g)) warnSave();
-      showList();
-    });
+    unmountScreen = mountGenderSelect(
+      ui,
+      (g) => {
+        gender = g;
+        if (!profileStore.saveGender(g)) warnSave();
+        showList();
+      },
+      // Reopened from the case list (gender already chosen): allow going back unchanged. First run: no back.
+      gender === null ? undefined : showList,
+    );
   }
 
   function showList(): void {

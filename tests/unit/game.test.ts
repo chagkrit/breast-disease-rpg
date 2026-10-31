@@ -72,6 +72,33 @@ async function playToEnd() {
 }
 
 describe('game flow', () => {
+  it('showsThaiLoadingMessageWhileFetching_thenRemovesIt', async () => {
+    let release: (v: unknown) => void = () => {};
+    const gate = new Promise((r) => { release = r; });
+    const files: Record<string, unknown> = { 'data/cases/index.json': [] };
+    const started = runGame(deps({ fetchJson: async (u) => { await gate; if (!(u in files)) throw new Error('404'); return files[u]; } }));
+    expect(q('boot-loading')?.textContent).toBe('กำลังเตรียมเกม…');
+    release(null);
+    stop = await started;
+    expect(q('boot-loading')).toBeNull();
+    expect(q('gender-select')).not.toBeNull();
+  });
+
+  it('settingsGenderSelectHasBackButton_unchangedGender; firstRunHasNone', async () => {
+    stop = await runGame(deps());
+    expect(q('gender-back')).toBeNull(); // first run: nothing to go back to
+    ui.querySelector<HTMLElement>('[data-gender="female"]')?.click();
+    await until(() => q('case-list'));
+    clickText('ตั้งค่า');
+    expect(q('gender-select')).not.toBeNull();
+    expect(q('gender-back')?.textContent).toBe('กลับ');
+    q('gender-back')?.click();
+    expect(q('gender-select')).toBeNull();
+    expect(q('case-list')).not.toBeNull();
+    expect(q('doctor-title')?.textContent).toBe('พญ.');
+    expect(storage.getItem('breast-rpg.profile.v1')).toContain('female');
+  });
+
   it('asksGenderFirstWhenUnset', async () => {
     stop = await runGame(deps());
     expect(q('gender-select')).not.toBeNull();

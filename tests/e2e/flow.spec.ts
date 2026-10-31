@@ -21,6 +21,16 @@ async function serveFixtures(page: Page) {
 }
 
 const role = (page: Page, r: string) => page.locator(`[data-role="${r}"]`);
+/** Condition wait before an evidence screenshot (replaces a fixed sleep). */
+async function settle(page: Page) {
+  await page.evaluate(() => document.fonts.ready);
+  // no finite CSS animation/transition still running (the 3D idle loop is continuous, so pixels never freeze)
+  await page.waitForFunction(() =>
+    document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity),
+  );
+  // two animation frames so the WebGL canvas has presented a frame after layout settled
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+}
 const shot = (page: Page, name: string) => page.screenshot({ path: resolve(EVIDENCE, `flow-${name}.png`) });
 
 async function chooseGender(page: Page, g: 'male' | 'female') {
@@ -76,20 +86,20 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
 
   // Run A: clean -> +100
   await startCase(page, 'e2e_flow');
-  await page.waitForTimeout(800);
+  await settle(page);
   await shot(page, `02-case-${p}`);
   await playFlow(page);
   await expect(role(page, 'reason')).toHaveCount(0);
-  expect(await xpDelta(page)).toContain(`+${GAIN}`);
-  expect(await xpTotal(page)).toContain('100');
+  expect((await xpDelta(page)).trim()).toMatch(new RegExp(`^XP รอบนี้ \\+${GAIN}$`));
+  expect((await xpTotal(page)).trim()).toMatch(/^XP รวม 100$/);
   await shot(page, `03-summary-${p}`);
 
   // Run B: one distractor in history -> -20 (+100 forfeited by the delay), reason + page listed
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
   await role(page, 'options').waitFor();
   await playFlow(page, ['hx_bad']);
-  expect(await xpDelta(page)).toContain(`-${PENALTY}`);
-  expect(await xpTotal(page)).toContain('80');
+  expect((await xpDelta(page)).trim()).toMatch(new RegExp(`^XP รอบนี้ [-−]${PENALTY}$`));
+  expect((await xpTotal(page)).trim()).toMatch(/^XP รวม 80$/);
   await expect(role(page, 'reason')).toHaveCount(1);
   await expect(role(page, 'reason')).toContainText('ถามเรื่องสมมติที่ไม่เกี่ยวข้อง');
   await expect(role(page, 'reason')).toContainText('หน้า 820');
@@ -100,8 +110,8 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
   await role(page, 'options').waitFor();
   await playFlow(page, ['ex_bad', 'od_bad']);
-  expect(await xpDelta(page)).toContain(`-${2 * PENALTY}`);
-  expect(await xpTotal(page)).toContain('40');
+  expect((await xpDelta(page)).trim()).toMatch(new RegExp(`^XP รอบนี้ [-−]${2 * PENALTY}$`));
+  expect((await xpTotal(page)).trim()).toMatch(/^XP รวม 40$/);
   await expect(role(page, 'reason')).toHaveCount(2);
   await expect(role(page, 'reason').nth(0)).toContainText('หน้า 831');
   await expect(role(page, 'reason').nth(1)).toContainText('หน้า 836');
@@ -110,15 +120,15 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
   await role(page, 'options').waitFor();
   await playFlow(page, ['hx_bad', 'ex_bad', 'od_bad']);
-  expect(await xpDelta(page)).toContain(`-${3 * PENALTY}`);
-  expect(await xpTotal(page)).toContain('0');
+  expect((await xpDelta(page)).trim()).toMatch(new RegExp(`^XP รอบนี้ [-−]${3 * PENALTY}$`));
+  expect((await xpTotal(page)).trim()).toMatch(/^XP รวม 0$/);
   await expect(role(page, 'reason')).toHaveCount(3);
 
   // Run E: clean again -> total 100
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
   await role(page, 'options').waitFor();
   await playFlow(page);
-  expect(await xpTotal(page)).toContain('100');
+  expect((await xpTotal(page)).trim()).toMatch(/^XP รวม 100$/);
 
   await page.getByRole('button', { name: 'เคสถัดไป' }).click();
   await role(page, 'case-list').waitFor();
@@ -144,7 +154,9 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
 
 test('empty case list shows the friendly Thai state', async ({ page }, info) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('/'); // real public/data/cases/index.json is []
+  // independent of the real index.json (it will gain cases): force an empty index
+  await page.route('**/data/cases/index.json', (route) => route.fulfill({ contentType: 'application/json', body: '[]' }));
+  await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await chooseGender(page, 'male');
@@ -153,14 +165,13 @@ test('empty case list shows the friendly Thai state', async ({ page }, info) => 
 });
 
 test('mobile 390x844: menu never covers HUD/log button; bubbles never cover or block options', async ({ page }, info) => {
-  test.skip(info.project.name !== 'chromium', 'evidence is Chromium only');
   await serveFixtures(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await chooseGender(page, 'female');
-  await shot(page, '07-mobile-list');
+  await shot(page, `07-mobile-list-${info.project.name}`);
   await startCase(page, 'e2e_many');
   await page.evaluate(() => document.fonts.ready);
 
@@ -206,18 +217,49 @@ test('mobile 390x844: menu never covers HUD/log button; bubbles never cover or b
   };
 
   await check('initial');
-  await shot(page, '08-mobile-case-initial');
+  await shot(page, `08-mobile-case-initial-${info.project.name}`);
   for (let i = 0; i < 6; i++) {
     await page.locator(`[data-option-id="hx_${i}"]`).scrollIntoViewIfNeeded();
     await page.locator(`[data-option-id="hx_${i}"]`).click();
     await check(`after history ${i}`);
   }
-  await shot(page, '09-mobile-case-history-bubbles');
+  await shot(page, `09-mobile-case-history-bubbles-${info.project.name}`);
   await page.getByRole('button', { name: 'ตรวจร่างกาย' }).click();
   await check('exam group');
   await page.getByRole('button', { name: 'สั่งตรวจ' }).click();
   await check('order group');
-  await shot(page, '10-mobile-case-order');
+  await shot(page, `10-mobile-case-order-${info.project.name}`);
   await page.getByRole('button', { name: 'ประวัติบทสนทนา' }).click();
-  await shot(page, '11-mobile-case-log');
+  await shot(page, `11-mobile-case-log-${info.project.name}`);
+});
+
+test('save-failed warning sits at the bottom and never overlaps the case HUD, log button or options', async ({ page }, info) => {
+  for (const vp of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.addInitScript(() => {
+      const orig = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (k: string, v: string) {
+        if (k === 'breast-rpg.probe') return orig.call(this, k, v); // probe passes, real saves fail (quota)
+        throw new Error('quota');
+      };
+    });
+    await serveFixtures(page);
+    await page.setViewportSize(vp);
+    await page.goto('/');
+    await chooseGender(page, 'female'); // saveGender fails -> warning
+    await role(page, 'save-warning').waitFor();
+    await startCase(page, 'e2e_many');
+    await settle(page);
+    const r = await page.evaluate(() => {
+      const rect = (q: string) => (document.querySelector(q) as Element).getBoundingClientRect();
+      const w = rect('[data-role="save-warning"]');
+      const hits = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      const targets = ['.cs-hud', '[data-role="log-button"]', '[data-role="options"]', '.cs-result'];
+      return { warnBottom: w.bottom, vh: window.innerHeight, overlaps: targets.filter((t) => hits(w, rect(t))) };
+    });
+    expect(r.overlaps, `${vp.width}x${vp.height}`).toEqual([]);
+    expect(r.warnBottom).toBeLessThanOrEqual(r.vh + 0.5);
+    await shot(page, `12-save-warning-${vp.width}-${info.project.name}`);
+    await page.reload();
+    await page.evaluate(() => localStorage.clear()).catch(() => {});
+  }
 });
