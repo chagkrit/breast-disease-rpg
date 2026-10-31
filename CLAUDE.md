@@ -5,11 +5,12 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 
 ## Technology Stack
 
-- **Engine**: Godot 4.7 (installed 4.7.2.stable)
-- **Language**: GDScript
+- **Engine**: three.js (WebGL) in the browser — no game-engine editor
+- **Language**: TypeScript (strict)
 - **Version Control**: Git with trunk-based development
-- **Build System**: Godot Export Templates — HTML5 Web export (preset "Web", single-thread) via `tools/export_web.sh` -> `build/web/index.html`
-- **Asset Pipeline**: Godot Import System
+- **Build System**: Vite (`npm run build` -> `dist/`; `npm run check:dist` guards against PDFs/drafts in the bundle); tests with Vitest (`npm test`), E2E with Playwright
+- **Asset Pipeline**: static files in `public/` (data JSON, glTF via `@gltf-transform/core` tooling)
+- **Legacy**: the earlier Godot 4.7 prototype is preserved at git tag `godot-final`
 
 > **Note**: Engine-specialist agents exist for Godot, Unity, and Unreal with
 > dedicated sub-specialists. Use the set matching your engine.

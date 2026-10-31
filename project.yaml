@@ -30,8 +30,8 @@ modes:
   rigor: minimal
 
 engine:
-  name: "Godot"
-  version: "4.7"
-  language: "GDScript"
-  rendering: "Compatibility"
-  physics: "Godot Physics 2D"
+  name: "three.js"
+  version: "0.186.1"
+  language: "TypeScript"
+  rendering: "WebGL"
+  physics: "none"
