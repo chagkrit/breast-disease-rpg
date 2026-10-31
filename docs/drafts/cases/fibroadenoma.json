@@ -1,0 +1,205 @@
+{
+  "id": "fibroadenoma",
+  "title_th": "ก้อนที่เต้านมขวาของนักศึกษาสาว",
+  "vignette_th": "คุณแก้วตา (นามสมมติ) อายุ 22 ปี นักศึกษามหาวิทยาลัย มาห้องตรวจเพราะคลำพบก้อนที่เต้านมขวา เธอบอกว่า \"ก้อนไม่เจ็บเลยค่ะ แต่กังวลว่าจะอันตรายไหม ถ้าไม่จำเป็นหนูไม่อยากผ่าตัดค่ะ\"",
+  "action_budget": 10,
+  "options": [
+    {
+      "id": "hx_mass_course",
+      "stage": "history",
+      "label_th": "ถามประวัติก้อน: เป็นมานานเท่าไร โตขึ้นหรือไม่ ขนาดเปลี่ยนตามรอบเดือนหรือไม่",
+      "tag": "required",
+      "result_th": "\"คลำเจอตอนอาบน้ำเมื่อประมาณ 2 เดือนก่อนค่ะ ไม่ได้โตเร็ว บางเดือนรู้สึกว่าใหญ่ขึ้นนิดหน่อยช่วงก่อนมีประจำเดือนแล้วก็เล็กลงค่ะ\"",
+      "teammate": "",
+      "source_page": 823
+    },
+    {
+      "id": "hx_other_symptoms",
+      "stage": "history",
+      "label_th": "ถามอาการอื่น: เจ็บเต้านม น้ำออกจากหัวนม เต้านมบวม ผิวหนังเปลี่ยน",
+      "tag": "acceptable",
+      "result_th": "\"ไม่เจ็บค่ะ ไม่มีน้ำออกจากหัวนม เต้านมไม่บวม ผิวก็ปกติค่ะ\"",
+      "teammate": "",
+      "source_page": 823
+    },
+    {
+      "id": "hx_prior_breast",
+      "stage": "history",
+      "label_th": "ถามประวัติโรคเต้านมเดิม การตรวจภาพเต้านม หรือการเจาะชิ้นเนื้อที่เคยทำ",
+      "tag": "acceptable",
+      "result_th": "\"ไม่เคยเป็นโรคเต้านม ไม่เคยตรวจภาพหรือเจาะชิ้นเนื้อมาก่อนค่ะ\"",
+      "teammate": "",
+      "source_page": 823
+    },
+    {
+      "id": "hx_reproductive",
+      "stage": "history",
+      "label_th": "ถามประวัติประจำเดือน การตั้งครรภ์ การให้นมบุตร และการใช้ยาคุมกำเนิดหรือฮอร์โมน",
+      "tag": "acceptable",
+      "result_th": "\"มีประจำเดือนครั้งแรกตอนอายุ 13 ปี รอบเดือนสม่ำเสมอ ไม่เคยตั้งครรภ์ ไม่ได้ใช้ยาคุมหรือฮอร์โมนค่ะ\"",
+      "teammate": "",
+      "source_page": 823
+    },
+    {
+      "id": "hx_family",
+      "stage": "history",
+      "label_th": "ถามประวัติมะเร็งในครอบครัว โดยเฉพาะมะเร็งเต้านมและมะเร็งรังไข่",
+      "tag": "acceptable",
+      "result_th": "\"ไม่มีญาติเป็นมะเร็งเต้านมหรือมะเร็งรังไข่ค่ะ\"",
+      "teammate": "",
+      "source_page": 824
+    },
+    {
+      "id": "ex_inspection",
+      "stage": "exam",
+      "label_th": "ตรวจดูเต้านมในท่านั่ง: ก้อน ความไม่สมมาตร ผิวหนัง และหัวนม",
+      "tag": "acceptable",
+      "result_th": "ไม่เห็นก้อนชัดจากการดู เต้านมสองข้างไม่ต่างกันชัดเจน ไม่มีผิวหนังบุ๋มหรือแผล หัวนมไม่บุ๋มและไม่มีผื่น ผิวไม่บวมแบบเปลือกส้ม (peau d'orange)",
+      "teammate": "",
+      "source_page": 824
+    },
+    {
+      "id": "ex_nodes",
+      "stage": "exam",
+      "label_th": "คลำต่อมน้ำเหลืองที่รักแร้ เหนือไหปลาร้า และใต้ไหปลาร้า",
+      "tag": "acceptable",
+      "result_th": "ไม่คลำพบต่อมน้ำเหลืองโตทั้งสองข้าง",
+      "teammate": "",
+      "source_page": 825
+    },
+    {
+      "id": "ex_palpation",
+      "stage": "exam",
+      "label_th": "คลำเต้านมและลักษณะของก้อน",
+      "tag": "required",
+      "result_th": "เต้านมขวามีก้อนแข็ง (firm) ขนาดประมาณ 2 ซม. ผิวก้อนเรียบ เลื่อนไปมาได้ง่ายใต้นิ้วที่คลำ",
+      "teammate": "",
+      "source_page": 835
+    },
+    {
+      "id": "od_us",
+      "stage": "order",
+      "label_th": "ส่งตรวจอัลตราซาวนด์เต้านม (breast ultrasonography)",
+      "tag": "required",
+      "result_th": "รังสีแพทย์: ก้อนเป็นเนื้อตัน (solid) ไม่ใช่ถุงน้ำ (cyst) ขนาดประมาณ 2 ซม.",
+      "teammate": "radiologist",
+      "source_page": 835
+    },
+    {
+      "id": "od_mammo",
+      "stage": "order",
+      "label_th": "ส่งตรวจ mammography",
+      "tag": "not_indicated",
+      "result_th": "รังสีแพทย์: mammography ช่วยแยกถุงน้ำ (cyst) กับ fibroadenoma ได้น้อย ส่วนอัลตราซาวนด์แยกสองอย่างนี้ได้ชัดเจน",
+      "teammate": "radiologist",
+      "source_page": 835
+    },
+    {
+      "id": "od_cnb",
+      "stage": "order",
+      "label_th": "ส่งเจาะชิ้นเนื้อด้วยเข็มแกน (core-needle biopsy, CNB) นำทางด้วยอัลตราซาวนด์",
+      "tag": "required",
+      "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อเข้าได้กับ fibroadenoma ไม่พบมะเร็ง",
+      "teammate": "pathologist",
+      "source_page": 829
+    },
+    {
+      "id": "od_excisional_dx",
+      "stage": "order",
+      "label_th": "ผ่าตัดเอาก้อนออกทั้งก้อนเพื่อวินิจฉัย (excisional biopsy) เป็นขั้นแรก",
+      "tag": "not_indicated",
+      "result_th": "ยังไม่ควรทำ: วิธีรุกล้ำน้อยอย่าง CNB เป็นวิธีที่แนะนำสำหรับการวินิจฉัย การผ่าตัดเพื่อวินิจฉัยเพิ่มค่าใช้จ่าย และถ้าเป็นมะเร็งจะทำให้การผ่าตัดรักษาจริงล่าช้า",
+      "teammate": "",
+      "source_page": 829
+    },
+    {
+      "id": "dx_fibroadenoma",
+      "stage": "diagnosis",
+      "label_th": "Fibroadenoma",
+      "tag": "required",
+      "result_th": "Fibroadenoma เป็นเนื้องอกไม่ร้ายชนิดเนื้อตัน ประกอบด้วย stromal และ epithelial elements เป็นเนื้องอกที่พบบ่อยที่สุดในผู้หญิงอายุน้อยกว่า 30 ปี",
+      "teammate": "",
+      "source_page": 835
+    },
+    {
+      "id": "dx_cyst",
+      "stage": "diagnosis",
+      "label_th": "ถุงน้ำเต้านม (breast cyst)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: ถุงน้ำส่วนใหญ่พบในผู้หญิงอายุมากกว่า 35 ปี และอัลตราซาวนด์แยกถุงน้ำกับ fibroadenoma ได้ชัดเจน",
+      "teammate": "",
+      "source_page": 835
+    },
+    {
+      "id": "dx_phyllodes",
+      "stage": "diagnosis",
+      "label_th": "Phyllodes tumor",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: phyllodes tumor มักพบในผู้หญิงอายุ 40 กว่าปี และนึกถึงเมื่อก้อนใหญ่ (>3 ซม.) มีประวัติโตเร็ว หรือพบในผู้ป่วยอายุมาก",
+      "teammate": "",
+      "source_page": 841
+    },
+    {
+      "id": "dx_carcinoma",
+      "stage": "diagnosis",
+      "label_th": "มะเร็งเต้านม (breast carcinoma)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: มะเร็งมักแข็งแต่ขอบเขตไม่ชัด และเมื่อขยับก้อนจะดึงเนื้อเยื่อรอบข้างตามไปด้วย ส่วนเนื้องอกไม่ร้ายมักแยกเป็นก้อนชัด ขอบเขตชัด และขยับได้",
+      "teammate": "",
+      "source_page": 825
+    },
+    {
+      "id": "tx_reassure",
+      "stage": "treatment",
+      "label_th": "อธิบายให้ผู้ป่วยมั่นใจว่าเป็นเนื้องอกไม่ร้าย และไม่จำเป็นต้องผ่าตัดออก",
+      "tag": "required",
+      "result_th": "เมื่อผลชิ้นเนื้อยืนยันว่าเป็น fibroadenoma ผู้ป่วยมั่นใจได้ว่าไม่จำเป็นต้องผ่าตัดออก คุณแก้วตาโล่งใจ",
+      "teammate": "",
+      "source_page": 835
+    },
+    {
+      "id": "tx_excision",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดเอาก้อนออก (surgical excision)",
+      "tag": "not_indicated",
+      "result_th": "ไม่จำเป็นในผู้ป่วยรายนี้: ตำราพิจารณาผ่าตัดเมื่อสงสัย phyllodes tumor (ก้อน >3 ซม. หรือโตเร็ว) เมื่อก้อนมีอาการ หรือเมื่อผู้ป่วยต้องการเอาออก แต่ผู้ป่วยรายนี้ไม่มีข้อใดเลย",
+      "teammate": "",
+      "source_page": 835
+    }
+  ],
+  "correct_diagnosis_id": "dx_fibroadenoma",
+  "correct_treatment_id": "tx_reassure",
+  "delay_outcomes": [],
+  "summary_points": [
+    {
+      "text_th": "Fibroadenoma เป็นเนื้องอกที่พบบ่อยที่สุดในผู้หญิงอายุน้อยกว่า 30 ปี มักเกิดช่วงปลายวัยรุ่นถึงต้นวัยเจริญพันธุ์",
+      "source_page": 835,
+      "quote_en": "the most common tumor in females younger than 30 years"
+    },
+    {
+      "text_th": "ตรวจร่างกายพบก้อนแข็งที่เลื่อนไปมาได้ง่ายใต้นิ้ว ผิวอาจเป็นพูหรือเรียบ ขนาดอาจโตขึ้นในหลายเดือนหรือเปลี่ยนตามรอบเดือน",
+      "source_page": 835,
+      "quote_en": "firm masses that slide easily under the examining fingers and may be lobulated or smooth"
+    },
+    {
+      "text_th": "Mammography ช่วยแยกถุงน้ำกับ fibroadenoma ได้น้อย แต่อัลตราซาวนด์แยกได้ชัดเจน",
+      "source_page": 835,
+      "quote_en": "ultrasonography can readily distinguish between them"
+    },
+    {
+      "text_th": "การเจาะชิ้นเนื้อด้วยเข็มแกน (CNB) เป็นวิธีหลักในการเก็บชิ้นเนื้อจากรอยโรคเต้านม",
+      "source_page": 829,
+      "quote_en": "CNB is the method of choice for sampling breast lesions."
+    },
+    {
+      "text_th": "เมื่อผลชิ้นเนื้อยืนยันว่าเป็น fibroadenoma ผู้ป่วยมั่นใจได้ว่าไม่จำเป็นต้องผ่าตัด จะพิจารณาผ่าตัดเมื่อสงสัย phyllodes (ก้อน >3 ซม. หรือโตเร็ว) ก้อนมีอาการ หรือผู้ป่วยต้องการเอาออก",
+      "source_page": 835,
+      "quote_en": "the patient can be reassured that surgical excision is not needed"
+    },
+    {
+      "text_th": "พบมะเร็งใน fibroadenoma ที่เพิ่งตรวจพบได้น้อยมาก (0.2%)",
+      "source_page": 835,
+      "quote_en": "Cancer in a newly discovered fibroadenoma is exceedingly rare (0.2%)."
+    }
+  ]
+}

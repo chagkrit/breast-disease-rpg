@@ -49,3 +49,25 @@ func test_render_says_plainly_when_no_delay_outcomes() -> void:
 	assert_str(md).contains("ตำราไม่ได้ระบุผลของความล่าช้าสำหรับเคสนี้")
 	assert_str(md).contains("\"ล่าช้า\"")
 	assert_str(md).not_contains("ล่าช้าเล็กน้อย")
+
+
+func test_case_id_guard_rejects_path_characters() -> void:
+	for bad: String in ["../x", "a/b", "a\\b", "", "x.json", "a b", "..", "fibro adenoma", "abc\n"]:
+		assert_bool(ReviewSheet.is_valid_case_id(bad)) \
+			.override_failure_message("id '%s' should be rejected" % bad).is_false()
+	for good: String in ["fibroadenoma", "case_01", "Case-2"]:
+		assert_bool(ReviewSheet.is_valid_case_id(good)) \
+			.override_failure_message("id '%s' should be accepted" % good).is_true()
+
+
+func test_run_rejects_bad_case_id_before_reading() -> void:
+	assert_int(ReviewSheet._run("../x")).is_equal(ReviewSheet.EXIT_BAD_ID)
+	assert_int(ReviewSheet._run("a/b", true)).is_equal(ReviewSheet.EXIT_BAD_ID)
+	assert_bool(FileAccess.file_exists("res://docs/review/../x.md")).is_false()
+
+
+func test_case_path_switches_to_drafts_dir() -> void:
+	assert_str(ReviewSheet.case_path("fibroadenoma", false)) \
+		.is_equal("res://assets/data/cases/fibroadenoma.json")
+	assert_str(ReviewSheet.case_path("fibroadenoma", true)) \
+		.is_equal("res://docs/drafts/cases/fibroadenoma.json")

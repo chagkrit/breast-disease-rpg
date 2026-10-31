@@ -2,11 +2,18 @@ class_name ReviewSheet
 extends SceneTree
 ## Owner review sheet: renders a case as Thai Markdown so the owner can check
 ## every fact against the textbook without reading code.
-## CLI: godot --headless -s tools/review_sheet.gd -- <case_id>
-##   reads res://assets/data/cases/<case_id>.json, writes res://docs/review/<case_id>.md
+## CLI: godot --headless -s tools/review_sheet.gd -- <case_id> [draft]
+##   reads res://assets/data/cases/<case_id>.json (or, with `draft`,
+##   res://docs/drafts/cases/<case_id>.json), writes res://docs/review/<case_id>.md
+## Exit codes: 0 ok, 1 load/write error, 2 usage error, 3 invalid case id.
 
 const CASES_DIR: String = "res://assets/data/cases"
+const DRAFTS_DIR: String = "res://docs/drafts/cases"
 const REVIEW_DIR: String = "res://docs/review"
+const DRAFT_FLAG: String = "draft"
+const EXIT_USAGE: int = 2
+const EXIT_BAD_ID: int = 3
+const USAGE: String = "usage: godot --headless -s tools/review_sheet.gd -- <case_id> [draft]"
 
 const STAGE_TH: Dictionary = {
 	&"history": "ซักประวัติ",
@@ -24,15 +31,31 @@ const TAG_TH: Dictionary = {
 
 func _init() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.is_empty():
-		push_error("usage: godot --headless -s tools/review_sheet.gd -- <case_id>")
-		quit(2)
+	if args.is_empty() or args.size() > 2 or (args.size() == 2 and args[1] != DRAFT_FLAG):
+		push_error(USAGE)
+		quit(EXIT_USAGE)
 		return
-	quit(_run(args[0]))
+	quit(_run(args[0], args.size() == 2))
 
 
-static func _run(case_id: String) -> int:
-	var r := CaseLoader.load_file("%s/%s.json" % [CASES_DIR, case_id])
+## True when the id is safe to use as a file name: only A-Z a-z 0-9 _ -.
+static func is_valid_case_id(case_id: String) -> bool:
+	var re := RegEx.create_from_string("^[A-Za-z0-9_-]+$")
+	var m: RegExMatch = re.search(case_id)
+	# `$` also matches before a trailing newline, so require the match to cover the whole id.
+	return m != null and m.get_string() == case_id
+
+
+## Path of the case JSON: the approved cases dir, or the drafts dir when `draft`.
+static func case_path(case_id: String, draft: bool) -> String:
+	return "%s/%s.json" % [DRAFTS_DIR if draft else CASES_DIR, case_id]
+
+
+static func _run(case_id: String, draft: bool = false) -> int:
+	if not is_valid_case_id(case_id):
+		push_error("invalid case id '%s' (allowed: ^[A-Za-z0-9_-]+$)" % case_id)
+		return EXIT_BAD_ID
+	var r := CaseLoader.load_file(case_path(case_id, draft))
 	if not r.ok:
 		for e: String in r.errors:
 			push_error(e)
