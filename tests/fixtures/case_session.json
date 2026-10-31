@@ -1,0 +1,25 @@
+{
+  "id": "case_session_fixture",
+  "title_th": "เคสทดสอบกติกา (ข้อมูลสมมติ)",
+  "vignette_th": "ข้อความสมมติสำหรับทดสอบกติกาเท่านั้น",
+  "action_budget": 8,
+  "options": [
+    {"id": "hx_1", "stage": "history", "label_th": "ซักประวัติสมมติ", "tag": "required", "result_th": "ผลซักประวัติ", "teammate": "", "source_page": 819},
+    {"id": "ex_1", "stage": "exam", "label_th": "ตรวจร่างกายสมมติ", "tag": "required", "result_th": "ผลตรวจร่างกาย", "teammate": "", "source_page": 830},
+    {"id": "od_ok", "stage": "order", "label_th": "สั่งตรวจที่ยอมรับได้", "tag": "acceptable", "result_th": "ผลตรวจที่ยอมรับได้", "teammate": "", "source_page": 835},
+    {"id": "od_bad", "stage": "order", "label_th": "สั่งตรวจที่ไม่จำเป็น", "tag": "not_indicated", "result_th": "ผลตรวจที่ไม่จำเป็น", "teammate": "radiologist", "source_page": 840},
+    {"id": "dx_1", "stage": "diagnosis", "label_th": "วินิจฉัยถูกสมมติ", "tag": "required", "result_th": "วินิจฉัยถูก", "teammate": "", "source_page": 850},
+    {"id": "dx_2", "stage": "diagnosis", "label_th": "วินิจฉัยผิดสมมติ", "tag": "not_indicated", "result_th": "วินิจฉัยผิด", "teammate": "", "source_page": 851},
+    {"id": "tx_1", "stage": "treatment", "label_th": "รักษาถูกสมมติ", "tag": "required", "result_th": "รักษาถูก", "teammate": "", "source_page": 860},
+    {"id": "tx_2", "stage": "treatment", "label_th": "รักษาผิดสมมติ", "tag": "not_indicated", "result_th": "รักษาผิด", "teammate": "", "source_page": 861}
+  ],
+  "correct_diagnosis_id": "dx_1",
+  "correct_treatment_id": "tx_1",
+  "delay_outcomes": [
+    {"text_th": "ล่าช้าเล็กน้อย", "source_page": 845},
+    {"text_th": "ล่าช้ามาก", "source_page": 846}
+  ],
+  "summary_points": [
+    {"text_th": "ประเด็นสมมติ", "source_page": 860, "quote_en": "placeholder quote"}
+  ]
+}
