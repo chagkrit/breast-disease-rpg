@@ -37,18 +37,13 @@ describe('case files on disk', () => {
     expect(r.data?.id).toBe('fibroadenoma');
   });
 
-  it('everyIdInIndexHasAFile', () => {
+  it('indexIsAStringArrayAndEveryIdHasAFile', () => {
     const indexPath = 'public/data/cases/index.json';
-    if (!existsSync(indexPath)) return;
-    const idx = readJson(indexPath) as unknown;
-    const ids: unknown[] = Array.isArray(idx)
-      ? idx
-      : idx && typeof idx === 'object' && Array.isArray((idx as { cases?: unknown }).cases)
-        ? ((idx as { cases: unknown[] }).cases)
-        : [];
-    for (const entry of ids) {
-      const id = typeof entry === 'string' ? entry : (entry as { id?: unknown } | null)?.id;
-      expect(typeof id, 'index entry must have an id').toBe('string');
+    expect(existsSync(indexPath), 'public/data/cases/index.json must exist').toBe(true);
+    const idx = readJson(indexPath);
+    expect(Array.isArray(idx), 'index.json must be a JSON array of case id strings').toBe(true);
+    for (const id of idx as unknown[]) {
+      expect(typeof id, `index entry ${JSON.stringify(id)} must be a string`).toBe('string');
       expect(existsSync(`public/data/cases/${String(id)}.json`), `missing file for ${String(id)}`).toBe(true);
     }
   });

@@ -1,0 +1,127 @@
+{
+ "id": "e2e_flow",
+ "title_th": "เคสทดสอบการเล่น (สมมติ ไม่ใช่เนื้อหาจริง)",
+ "vignette_th": "ผู้ป่วยสมมติสำหรับทดสอบระบบเท่านั้น ไม่ใช่เนื้อหาทางการแพทย์",
+ "action_budget": 10,
+ "options": [
+  {
+   "id": "hx_ok",
+   "stage": "history",
+   "label_th": "ถามอาการสมมติ",
+   "tag": "required",
+   "result_th": "คำตอบสมมติข้อที่หนึ่ง",
+   "teammate": "",
+   "source_page": 819,
+   "scene_cue": "talk"
+  },
+  {
+   "id": "hx_bad",
+   "stage": "history",
+   "label_th": "ถามเรื่องสมมติที่ไม่เกี่ยวข้อง",
+   "tag": "not_indicated",
+   "result_th": "คำตอบสมมติที่ไม่เกี่ยวข้อง",
+   "teammate": "",
+   "source_page": 820,
+   "scene_cue": "talk"
+  },
+  {
+   "id": "ex_ok",
+   "stage": "exam",
+   "label_th": "ตรวจร่างกายสมมติ",
+   "tag": "required",
+   "result_th": "ผลตรวจสมมติ",
+   "teammate": "",
+   "source_page": 830,
+   "scene_cue": "inspect"
+  },
+  {
+   "id": "ex_bad",
+   "stage": "exam",
+   "label_th": "ตรวจที่ไม่จำเป็นสมมติ",
+   "tag": "not_indicated",
+   "result_th": "ผลตรวจที่ไม่จำเป็นสมมติ",
+   "teammate": "",
+   "source_page": 831,
+   "scene_cue": "inspect"
+  },
+  {
+   "id": "od_ok",
+   "stage": "order",
+   "label_th": "สั่งภาพถ่ายสมมติ",
+   "tag": "required",
+   "result_th": "ผลภาพถ่ายสมมติ (ข้อความล้วน)",
+   "teammate": "",
+   "source_page": 835,
+   "scene_cue": "imaging"
+  },
+  {
+   "id": "od_bad",
+   "stage": "order",
+   "label_th": "สั่งภาพถ่ายที่ไม่จำเป็นสมมติ",
+   "tag": "not_indicated",
+   "result_th": "ผลภาพถ่ายที่ไม่จำเป็นสมมติ",
+   "teammate": "",
+   "source_page": 836,
+   "scene_cue": "imaging"
+  },
+  {
+   "id": "dx_ok",
+   "stage": "diagnosis",
+   "label_th": "วินิจฉัยถูกสมมติ",
+   "tag": "required",
+   "result_th": "ใช่ ตรงตามสมมติ",
+   "teammate": "",
+   "source_page": 840,
+   "scene_cue": "talk"
+  },
+  {
+   "id": "dx_bad",
+   "stage": "diagnosis",
+   "label_th": "วินิจฉัยผิดสมมติ",
+   "tag": "not_indicated",
+   "result_th": "ไม่ตรงตามสมมติ",
+   "teammate": "",
+   "source_page": 841,
+   "scene_cue": "talk"
+  },
+  {
+   "id": "tx_ok",
+   "stage": "treatment",
+   "label_th": "รักษาถูกสมมติ",
+   "tag": "required",
+   "result_th": "รักษาตามสมมติ",
+   "teammate": "",
+   "source_page": 845,
+   "scene_cue": "talk"
+  },
+  {
+   "id": "tx_bad",
+   "stage": "treatment",
+   "label_th": "รักษาผิดสมมติ",
+   "tag": "not_indicated",
+   "result_th": "ไม่ควรรักษาแบบนี้ตามสมมติ",
+   "teammate": "",
+   "source_page": 846,
+   "scene_cue": "talk"
+  }
+ ],
+ "correct_diagnosis_id": "dx_ok",
+ "correct_treatment_id": "tx_ok",
+ "delay_outcomes": [
+  {
+   "text_th": "ล่าช้าเล็กน้อยตามสมมติ",
+   "source_page": 850
+  },
+  {
+   "text_th": "ล่าช้ามากตามสมมติ",
+   "source_page": 851
+  }
+ ],
+ "summary_points": [
+  {
+   "text_th": "ประเด็นสรุปสมมติ",
+   "source_page": 855,
+   "quote_en": "placeholder quote only"
+  }
+ ]
+}
