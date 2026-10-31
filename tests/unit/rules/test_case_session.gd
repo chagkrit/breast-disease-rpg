@@ -242,3 +242,65 @@ func test_remaining_budget_decrements_per_accepted_choice() -> void:
 	assert_int(s.remaining_budget()).is_equal(8)
 	s.choose("hx_1")
 	assert_int(s.remaining_budget()).is_equal(7)
+
+
+func _retag(id: String, tag: StringName) -> Callable:
+	return func(d: CaseData) -> void:
+		for opt: CaseOption in d.options:
+			if opt.id == id:
+				opt.tag = tag
+
+
+func test_empty_delay_text_falls_back_to_literal() -> void:
+	var s := _session(func(d: CaseData) -> void: d.delay_outcomes[0]["text_th"] = "")
+	_run(s, ["od_bad", "hx_1", "ex_1", "dx_1", "tx_1"])
+	assert_str(s.outcome().delay_text_th).is_equal("ล่าช้า")
+
+
+func test_missing_delay_text_key_falls_back_to_literal() -> void:
+	var s := _session(func(d: CaseData) -> void: d.delay_outcomes[0].erase("text_th"))
+	_run(s, ["od_bad", "hx_1", "ex_1", "dx_1", "tx_1"])
+	assert_str(s.outcome().delay_text_th).is_equal("ล่าช้า")
+
+
+func test_acceptable_diagnosis_no_penalty_no_credit_case_continues() -> void:
+	var s := _session(_retag("dx_2", &"acceptable"))
+	var r: ChoiceResult = s.choose("dx_2")
+	assert_bool(r.penalized).is_false()
+	assert_bool(r.finished).is_false()
+	_run(s, ["hx_1", "ex_1", "tx_1"])
+	var o: CaseOutcome = s.outcome()
+	assert_bool(o.diagnosis_correct).is_false()
+	assert_int(o.delay_steps).is_equal(0)
+	assert_int(o.xp_delta).is_equal(0)
+	assert_array(o.reasons).is_empty()
+
+
+func test_acceptable_treatment_ends_case_as_correct() -> void:
+	var s := _session(_retag("tx_2", &"acceptable"))
+	_run(s, ["hx_1", "ex_1", "dx_1"])
+	var r: ChoiceResult = s.choose("tx_2")
+	assert_bool(r.penalized).is_false()
+	assert_bool(r.finished).is_true()
+	var o: CaseOutcome = s.outcome()
+	assert_bool(o.treatment_correct).is_true()
+	assert_int(o.delay_steps).is_equal(0)
+	assert_int(o.xp_delta).is_equal(100)
+	assert_array(o.reasons).is_empty()
+
+
+func test_not_indicated_diagnosis_and_treatment_penalized() -> void:
+	var s := _session()
+	assert_bool(s.choose("dx_2").penalized).is_true()
+	assert_bool(s.choose("tx_2").penalized).is_true()
+	assert_bool(s.is_finished()).is_true()
+
+
+func test_budget_out_has_reason_entry() -> void:
+	var s := _session(func(d: CaseData) -> void: d.action_budget = 3)
+	_run(s, ["hx_1", "ex_1", "od_ok"])
+	var o: CaseOutcome = s.outcome()
+	assert_int(o.delay_steps).is_equal(1)
+	assert_int(o.reasons.size()).is_equal(o.delay_steps)
+	assert_str(o.reasons[0]["text_th"]).is_equal(CaseSession.BUDGET_OUT_REASON_PREFIX_TH + "รักษาถูกสมมติ")
+	assert_int(o.reasons[0]["source_page"]).is_equal(860)

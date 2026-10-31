@@ -1,7 +1,12 @@
 class_name CaseSession
 extends RefCounted
-## Rules for one case. Pure logic, no UI. See Task 4 brief + controller rulings R12-R16.
+## Rules for one case. Pure logic, no UI. See Task 4 brief + controller rulings R12-R18.
+## Only `not_indicated` options are ever penalized, in every stage.
+## Authoring rule: the correct diagnosis/treatment is tagged `required`, textbook-valid
+## alternatives `acceptable` (no penalty, no delay; an acceptable diagnosis gives no credit and the
+## case continues; an acceptable treatment ends the case as correct), wrong ones `not_indicated`.
 
+const BUDGET_OUT_REASON_PREFIX_TH: String = "ยังไม่ได้เลือกการรักษาที่ถูกต้องภายในงบการกระทำ: "
 const DEFAULT_DELAY_TEXT_TH: String = "ล่าช้า"
 const REQUIRED_STAGES: Array[StringName] = [&"history", &"exam", &"order"]
 
@@ -50,7 +55,7 @@ func choose(option_id: String) -> ChoiceResult:
 	if not _finished and _budget_left <= 0:
 		# Budget out before a treatment: case ends as a delay (R13).
 		_treatment_correct = false
-		_add_delay_only()
+		_add_budget_out_delay()
 		_finish()
 	result.finished = _finished
 	return result
@@ -76,27 +81,25 @@ func outcome() -> CaseOutcome:
 
 
 func _apply(opt: CaseOption) -> bool:
+	var wrong: bool = opt.tag == &"not_indicated"
 	match opt.stage:
 		&"diagnosis":
 			if opt.id == _data.correct_diagnosis_id:
 				_diagnosis_correct = true
 				return false
-			_penalize(opt, _tuning.xp_penalty_wrong_diagnosis)
-			return true
+			if wrong:
+				_penalize(opt, _tuning.xp_penalty_wrong_diagnosis)
+			return wrong
 		&"treatment":
-			if opt.id == _data.correct_treatment_id:
-				_treatment_correct = true
-				_finish()
-				return false
-			_treatment_correct = false
-			_penalize(opt, _tuning.xp_penalty_wrong_treatment)
+			_treatment_correct = opt.id == _data.correct_treatment_id or opt.tag == &"acceptable"
+			if wrong:
+				_penalize(opt, _tuning.xp_penalty_wrong_treatment)
 			_finish()
-			return true
+			return wrong
 		_:
-			if opt.tag == &"not_indicated":
+			if wrong:
 				_penalize(opt, _tuning.xp_penalty_not_indicated)
-				return true
-	return false
+			return wrong
 
 
 func _penalize(opt: CaseOption, xp: int) -> void:
@@ -105,8 +108,12 @@ func _penalize(opt: CaseOption, xp: int) -> void:
 	_reasons.append({"text_th": opt.label_th, "source_page": opt.source_page})
 
 
-func _add_delay_only() -> void:
+func _add_budget_out_delay() -> void:
 	_delay_steps += 1
+	var tx: CaseOption = _find(_data.correct_treatment_id)
+	var label: String = tx.label_th if tx != null else ""
+	var page: int = tx.source_page if tx != null else 0
+	_reasons.append({"text_th": BUDGET_OUT_REASON_PREFIX_TH + label, "source_page": page})
 
 
 func _finish() -> void:
@@ -124,7 +131,8 @@ func _delay_text() -> String:
 	var outs: Array[Dictionary] = _data.delay_outcomes
 	if outs.is_empty():
 		return DEFAULT_DELAY_TEXT_TH
-	return str(outs[mini(_delay_steps, outs.size()) - 1]["text_th"])
+	var text: String = str(outs[mini(_delay_steps, outs.size()) - 1].get("text_th", ""))
+	return text if not text.is_empty() else DEFAULT_DELAY_TEXT_TH
 
 
 func _find(option_id: String) -> CaseOption:
