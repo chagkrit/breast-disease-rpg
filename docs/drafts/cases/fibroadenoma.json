@@ -118,8 +118,8 @@
       "id": "od_mammo",
       "stage": "order",
       "label_th": "ส่งตรวจ mammography",
-      "tag": "acceptable",
-      "result_th": "รังสีแพทย์: mammography ช่วยแยกถุงน้ำ (cyst) กับ fibroadenoma ได้น้อย ส่วนอัลตราซาวนด์แยกสองอย่างนี้ได้ชัดเจน",
+      "tag": "not_indicated",
+      "result_th": "รังสีแพทย์: ไม่จำเป็นในผู้ป่วยรายนี้: mammography ช่วยแยกถุงน้ำ (cyst) กับ fibroadenoma ได้น้อย และความไวลดลงในเต้านมที่หนาแน่น ส่วนอัลตราซาวนด์แยกสองอย่างนี้ได้ชัดเจน",
       "teammate": "radiologist",
       "source_page": 835,
       "scene_cue": "imaging"
@@ -131,7 +131,7 @@
       "tag": "required",
       "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อเข้าได้กับ fibroadenoma ไม่พบมะเร็ง",
       "teammate": "pathologist",
-      "source_page": 835,
+      "source_page": 829,
       "scene_cue": "biopsy"
     },
     {
@@ -189,7 +189,7 @@
       "stage": "diagnosis",
       "label_th": "มะเร็งเต้านม (breast carcinoma)",
       "tag": "not_indicated",
-      "result_th": "ไม่เข้ากับข้อมูล: มะเร็งมักแข็งแต่ขอบเขตไม่ชัด และเมื่อขยับก้อนจะดึงเนื้อเยื่อรอบข้างตามไปด้วย ส่วนเนื้องอกไม่ร้ายมักแยกเป็นก้อนชัด ขอบเขตชัด และขยับได้",
+      "result_th": "ไม่เข้ากับข้อมูล: มะเร็งมักแข็งแต่ขอบเขตไม่ชัดเท่า และเมื่อขยับก้อนจะดึงเนื้อเยื่อรอบข้างตามไปด้วย ส่วนเนื้องอกไม่ร้ายมักแยกเป็นก้อนชัด ขอบเขตชัด และขยับได้",
       "teammate": "",
       "source_page": 825,
       "scene_cue": "talk"
