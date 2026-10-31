@@ -1,7 +1,7 @@
 // E2E for the first-person 3D exam room (Task 7). Run with `npm run e2e`.
-// Evidence PNGs (production/qa/evidence/scene-*.png) are written by the Chromium
-// project only; WebKit screenshots go to Playwright's per-test output folder so
-// the two browsers never overwrite each other's evidence.
+// Evidence PNGs: production/qa/evidence/scene-<browser>-<gender>-<aspect>[-<cue>].png.
+// Rest framing is written by every browser project; the per-cue gallery by
+// Chromium only (WebKit runs the same cues but keeps its shots in test-results/).
 import { test, expect, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,21 +43,31 @@ async function settle(page: Page, width: number, height: number): Promise<void> 
   );
 }
 
-async function shot(page: Page, file: string, browser: string, outputPath: (f: string) => string): Promise<void> {
-  const path = browser === 'chromium' ? resolve(EVIDENCE, file) : outputPath(file);
-  await page.screenshot({ path });
+async function shot(page: Page, file: string): Promise<void> {
+  await page.screenshot({ path: resolve(EVIDENCE, file) });
 }
+
+const CUE_SHOTS = [
+  { cue: 'talk', side: 'R', label: 'talk' },
+  { cue: 'inspect', side: 'R', label: 'inspect' },
+  { cue: 'palpate_breast', side: 'L', label: 'palpate_breast-L' },
+  { cue: 'palpate_breast', side: 'R', label: 'palpate_breast-R' },
+  { cue: 'palpate_axilla', side: 'L', label: 'palpate_axilla-L' },
+  { cue: 'palpate_axilla', side: 'R', label: 'palpate_axilla-R' },
+  { cue: 'imaging', side: 'R', label: 'imaging' },
+  { cue: 'biopsy', side: 'R', label: 'biopsy' },
+] as const;
 
 test.describe('3D exam room', () => {
   for (const gender of ['male', 'female'] as const) {
-    test(`renders the ${gender} doctor view at three aspects without console errors`, async ({ page, browserName }, info) => {
+    test(`renders the ${gender} doctor view at three aspects without console errors`, async ({ page, browserName }) => {
       const errors = watchErrors(page);
       await page.setViewportSize({ width: ASPECTS[0].width, height: ASPECTS[0].height });
       await openScene(page, gender);
       for (const a of ASPECTS) {
         await page.setViewportSize({ width: a.width, height: a.height });
         await settle(page, a.width, a.height);
-        await shot(page, `scene-${gender}-${a.name}.png`, browserName, (f) => info.outputPath(f));
+        await shot(page, `scene-${browserName}-${gender}-${a.name}.png`);
         // Breast anchors must project inside the view, above the bottom band.
         const band = -1 + 2 * 0.19;
         for (const n of ['Cue_Talk', 'Cue_Breast_L', 'Cue_Breast_R']) {
@@ -75,7 +85,7 @@ test.describe('3D exam room', () => {
     });
   }
 
-  test('playCue(palpate_breast) reaches and showMarker places a marker', async ({ page, browserName }, info) => {
+  test('playCue(palpate_breast) reaches and showMarker places a marker', async ({ page }) => {
     const errors = watchErrors(page);
     await page.setViewportSize({ width: 1280, height: 800 });
     await openScene(page, 'female');
@@ -89,7 +99,6 @@ test.describe('3D exam room', () => {
     await settle(page, 1280, 800);
     const d = await page.evaluate(() => (window.__room.room as unknown as { debugInfo(): Debug }).debugInfo());
     expect(d.markers).toBe(1);
-    await shot(page, 'scene-female-16x10-palpate_breast.png', browserName, (f) => info.outputPath(f));
 
     // Cut-over: a second cue started mid-animation still resolves both promises.
     const both = await page.evaluate(async () => {
@@ -113,6 +122,60 @@ test.describe('3D exam room', () => {
       await r.playCue('palpate_axilla', 'L');
       r.dispose();
     });
+    expect(errors).toEqual([]);
+  });
+
+  test('every cue animates with its marker (evidence gallery)', async ({ page, browserName }, info) => {
+    const errors = watchErrors(page);
+    const out = (f: string): string => (browserName === 'chromium' ? resolve(EVIDENCE, f) : info.outputPath(f));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openScene(page, 'female');
+    for (const c of CUE_SHOTS) {
+      if (c.cue === 'talk') {
+        // Capture mid-nod, then let it finish.
+        await page.evaluate(() => {
+          const r = window.__room.room!;
+          r.clearMarkers();
+          r.showMarker('talk');
+          window.__cue = r.playCue('talk');
+        });
+        await page.waitForTimeout(300);
+        await page.screenshot({ path: out(`scene-${browserName}-female-16x10-${c.label}.png`) });
+        await page.evaluate(() => window.__cue);
+        continue;
+      }
+      await page.evaluate(
+        async ([cue, side]) => {
+          const r = window.__room.room!;
+          r.clearMarkers();
+          r.showMarker(cue, side);
+          await r.playCue(cue, side);
+        },
+        [c.cue, c.side] as const,
+      );
+      await settle(page, 1280, 800);
+      await page.screenshot({ path: out(`scene-${browserName}-female-16x10-${c.label}.png`) });
+    }
+    // palpate_breast R at the other two aspects.
+    for (const a of ASPECTS.slice(1)) {
+      await page.setViewportSize({ width: a.width, height: a.height });
+      await page.evaluate(async () => {
+        const r = window.__room.room!;
+        r.clearMarkers();
+        await r.playCue('none');
+        r.showMarker('palpate_breast', 'R');
+        await r.playCue('palpate_breast', 'R');
+      });
+      await settle(page, a.width, a.height);
+      await page.screenshot({ path: out(`scene-${browserName}-female-${a.name}-palpate_breast-R.png`) });
+    }
+    // The marker stays after the hand returns.
+    const left = await page.evaluate(async () => {
+      const r = window.__room.room!;
+      await r.playCue('none');
+      return (r as unknown as { debugInfo(): Debug }).debugInfo().markers;
+    });
+    expect(left).toBe(1);
     expect(errors).toEqual([]);
   });
 

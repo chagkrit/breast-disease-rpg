@@ -6,6 +6,8 @@ import type { DoctorGender } from '../../src/rules/profile';
 declare global {
   interface Window {
     __room: { state: 'loading' | 'ready' | 'null' | 'error'; room: ExamRoom | null; error?: string };
+    /** Scratch slot for e2e (a pending playCue promise). */
+    __cue?: Promise<void>;
   }
 }
 

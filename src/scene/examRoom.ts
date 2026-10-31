@@ -63,7 +63,7 @@ export interface ExamRoom {
    * immediately when a later playCue() cuts over or the room is disposed.
    */
   playCue(cue: SceneCue, side?: Side): Promise<void>;
-  /** Place a small ring marker on the surface at the cue's anchor ('none' = nothing). */
+  /** Place a small ring marker on the surface at the cue's anchor ('none' and 'talk' = nothing). */
   showMarker(cue: SceneCue, side?: Side): void;
   /** Remove every marker. */
   clearMarkers(): void;
@@ -89,8 +89,15 @@ export const FRAMING = {
   nodSec: 0.6,
   /** Hand travel cap for far targets (LightBox, Desk). */
   maxFarReach: 0.4,
-  /** Camera distance in front of a palpation anchor. */
-  palpateDistance: 0.95,
+  /** Palpation close-up: camera distance in front of the gown surface (m). */
+  palpateDistance: 0.8,
+  /** Palpation close-up: eye height and look-at height (world y, m); keeps eyes, chin and chest in view. */
+  palpateEyeY: 1.3,
+  palpateLookY: 1.2,
+  /** Palpation hand pitch (deg): fingers tilt up so the finger pads face the chest. */
+  palpatePitchDeg: 35,
+  /** Fingertip offset below the marker centre during palpation (m). */
+  palpateTipDrop: 0.024,
   maxFps: 30,
   maxPixelRatio: 2,
 } as const;
@@ -110,6 +117,10 @@ interface HandRig {
   pointX: number;
   rest: Vector3;
   reaching: boolean;
+  /** Forward-most fingertip relative to the pivot (pivot-local, unrotated). */
+  reachTip: Vector3;
+  /** Per-hand clone of the long 'Coat' sleeve material; faded out while reaching. */
+  coat: Material[];
 }
 interface Tween {
   start: number;
@@ -118,6 +129,16 @@ interface Tween {
   resolve: () => void;
   timer: ReturnType<typeof setTimeout>;
 }
+
+/**
+ * Mesh anchors aim at one part of the object (by material name): the Desk at
+ * the top surface of its desktop (not the drawers/chair), the LightBox at its
+ * blank panel.
+ */
+const ANCHOR_PART: Readonly<Record<string, { material: string; top: boolean }>> = {
+  Desk: { material: 'DeskTop', top: true },
+  LightBox: { material: 'LightBoxPanel', top: false },
+};
 
 const warn = (msg: string, err?: unknown): void => {
   console.warn(`[examRoom] ${msg}`, err ?? '');
@@ -130,8 +151,12 @@ function lookPose(eye: Vector3, target: Vector3): Pose {
   return { pos: eye.clone(), quat: new Quaternion().setFromRotationMatrix(m) };
 }
 
-/** Fingertip (extreme-x skin vertex) of a hand node, in the hand root's space. */
-function fingertip(hand: Object3D, pointX: number): Vector3 {
+/**
+ * Extreme skin vertex of a hand node, in the hand root's space: the inward-most
+ * one (pointX = ±1, used as the rest pivot) or, with `forward`, the forward-most
+ * one (min z = the tip of the longest finger, used for reaches).
+ */
+function fingertip(hand: Object3D, pointX: number, forward = false): Vector3 {
   hand.updateWorldMatrix(true, true);
   const rootInv = new Matrix4();
   let root: Object3D = hand;
@@ -148,7 +173,8 @@ function fingertip(hand: Object3D, pointX: number): Vector3 {
       const pos = (mesh.geometry as BufferGeometry).getAttribute('position');
       for (let i = 0; i < pos.count; i++) {
         v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).applyMatrix4(rootInv);
-        if (!best || v.x * pointX > best.x * pointX) best = v.clone();
+        const better = forward ? !best || v.z < best.z : !best || v.x * pointX > best.x * pointX;
+        if (better) best = v.clone();
       }
     });
   };
@@ -267,14 +293,31 @@ function buildRoom(
       const hand = handsNode.getObjectByName(name);
       const pivot = new Group();
       pivot.name = `${name}_Pivot`;
+      const reachTip = new Vector3();
+      const coat: Material[] = [];
       if (hand) {
         const tip = fingertip(hand, pointX);
+        reachTip.copy(fingertip(hand, pointX, true)).sub(tip);
         hand.removeFromParent();
         hand.position.sub(tip);
         pivot.add(hand);
+        // The baked sleeve runs back to the camera; give each hand its own Coat
+        // material so it can be faded out while that hand reaches.
+        hand.traverse((o) => {
+          const mesh = o as Mesh;
+          if (!mesh.isMesh) return;
+          const mats: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          const next = mats.map((m) => {
+            if (m.name !== 'Coat') return m;
+            const c = m.clone();
+            coat.push(c);
+            return c;
+          });
+          mesh.material = Array.isArray(mesh.material) ? next : next[0]!;
+        });
       }
       handsNode.add(pivot);
-      return { pivot, pointX, rest: new Vector3(), reaching: false };
+      return { pivot, pointX, rest: new Vector3(), reaching: false, reachTip, coat };
     };
     rigsByGender[g] = { root: handsNode, L: mk('Hand_L', +1), R: mk('Hand_R', -1) };
     handsNode.visible = g === initialGender;
@@ -296,6 +339,21 @@ function buildRoom(
     patientRoot.getObjectByName(name) ?? roomRoot.getObjectByName(name);
   /** World-space centre of an anchor: empties use their origin, meshes their bounds. */
   const anchorCentre = (node: Object3D): Vector3 => {
+    const part = ANCHOR_PART[node.name];
+    if (part) {
+      const box = new Box3();
+      node.traverse((o) => {
+        const mesh = o as Mesh;
+        if (!mesh.isMesh) return;
+        const mats: Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        if (mats.some((m) => m.name === part.material)) box.expandByObject(mesh);
+      });
+      if (!box.isEmpty()) {
+        const c = box.getCenter(new Vector3());
+        if (part.top) c.y = box.max.y;
+        return c;
+      }
+    }
     let hasMesh = false;
     node.traverse((o) => {
       if ((o as Mesh).isMesh) hasMesh = true;
@@ -429,6 +487,23 @@ function buildRoom(
   };
   raf = requestAnimationFrame(frame);
 
+  const coatOpacity = (h: HandRig): number => {
+    const m = h.coat[0];
+    return m ? (m.visible ? m.opacity : 0) : 1;
+  };
+  const setCoat = (h: HandRig, o: number): void => {
+    for (const m of h.coat) {
+      m.opacity = o;
+      m.visible = o > 0.01;
+      const tr = o < 0.999;
+      if (m.transparent !== tr) {
+        m.transparent = tr;
+        m.depthWrite = !tr;
+        m.needsUpdate = true;
+      }
+    }
+  };
+
   /** Camera pose + hand targets for a cue. */
   const plan = (
     cue: SceneCue,
@@ -444,12 +519,12 @@ function buildRoom(
       return { pose: lookPose(eye, centre), hand: null, tipWorld: null, far: false };
     }
     if (cue === 'palpate_breast' || cue === 'palpate_axilla') {
+      // Close-up framed so the face (eyes + chin) and the chest both stay in view.
       const surf = surfaceAt(node).point;
-      const eye = surf.clone().add(new Vector3(0, 0.2, FRAMING.palpateDistance));
-      const look = surf.clone().add(new Vector3(0, 0.02, 0));
-      // Fingertip stops just lateral to the marker so the marker stays visible.
-      const lateral = side === 'R' ? -1 : 1;
-      const tip = surf.clone().add(new Vector3(0.035 * lateral, -0.015, 0.02));
+      const eye = new Vector3(surf.x * 0.5, FRAMING.palpateEyeY, surf.z + FRAMING.palpateDistance);
+      const look = new Vector3(surf.x * 0.6, FRAMING.palpateLookY, surf.z);
+      // The fingertip touches the gown just below the marker centre (marker stays visible above it).
+      const tip = surf.clone().add(new Vector3(0, -FRAMING.palpateTipDrop, 0.004));
       return { pose: lookPose(eye, look), hand, tipWorld: tip, far: false };
     }
     // imaging / biopsy: turn partly toward the target, short capped reach.
@@ -464,7 +539,9 @@ function buildRoom(
       const next = rigsByGender[g];
       for (const k of ['L', 'R'] as const) {
         next[k].pivot.position.copy(prev[k].pivot.position);
+        next[k].pivot.quaternion.copy(prev[k].pivot.quaternion);
         next[k].reaching = prev[k].reaching;
+        setCoat(next[k], coatOpacity(prev[k]));
       }
       prev.root.visible = false;
       next.root.visible = true;
@@ -491,34 +568,57 @@ function buildRoom(
       const r = rigs();
       // End-state camera matrix to express the hand target in camera space.
       const endCam = new Matrix4().compose(p.pose.pos, p.pose.quat, new Vector3(1, 1, 1));
-      const ends = new Map<HandRig, Vector3>();
+      const endCamInv = endCam.clone().invert();
+      type HandMove = { p0: Vector3; p1: Vector3; q0: Quaternion; q1: Quaternion; c0: number; c1: number };
+      const moves = new Map<HandRig, HandMove>();
       for (const k of ['L', 'R'] as const) {
         const h = r[k];
-        let end = h.rest.clone();
-        if (p.hand === `Hand_${k}` && p.tipWorld) {
-          const local = p.tipWorld.clone().applyMatrix4(endCam.clone().invert());
-          if (p.far) local.sub(h.rest).clampLength(0, FRAMING.maxFarReach).add(h.rest);
-          end = local;
+        const reach = p.hand === `Hand_${k}` && p.tipWorld !== null;
+        let p1 = h.rest.clone();
+        const q1 = new Quaternion();
+        if (reach) {
+          const tipLocal = p.tipWorld!.clone().applyMatrix4(endCamInv);
+          if (p.far) {
+            // Pointing gesture toward a far object: capped travel, no rotation.
+            p1 = tipLocal.sub(h.rest).clampLength(0, FRAMING.maxFarReach).add(h.rest);
+          } else {
+            // Palpation: tilt the fingers up so the pads face the chest, then put
+            // the forward-most fingertip exactly on the target.
+            q1.setFromAxisAngle(new Vector3(1, 0, 0), MathUtils.degToRad(FRAMING.palpatePitchDeg));
+            p1 = tipLocal.sub(h.reachTip.clone().applyQuaternion(q1));
+          }
         }
-        ends.set(h, end);
+        h.reaching = reach;
+        moves.set(h, {
+          p0: h.pivot.position.clone(),
+          p1,
+          q0: h.pivot.quaternion.clone(),
+          q1,
+          c0: coatOpacity(h),
+          // Only palpation hides the long sleeve (a floating hand + cuff reads
+          // better up close); far pointing keeps the full arm.
+          c1: reach && !p.far ? 0 : 1,
+        });
       }
-      const starts = new Map<HandRig, Vector3>([
-        [r.L, r.L.pivot.position.clone()],
-        [r.R, r.R.pivot.position.clone()],
-      ]);
-      for (const [h] of ends) h.reaching = p.hand === `Hand_${h === r.L ? 'L' : 'R'}`;
       const nodding = cue === 'talk';
       const dur = nodding ? Math.max(FRAMING.nodSec, FRAMING.reachSec) : FRAMING.reachSec;
       return startTween(dur, (t) => {
         const e = smooth(t);
         camera.position.lerpVectors(from.pos, p.pose.pos, e);
         camera.quaternion.slerpQuaternions(from.quat, p.pose.quat, e);
-        for (const [h, end] of ends) h.pivot.position.lerpVectors(starts.get(h)!, end, e);
+        for (const [h, m] of moves) {
+          h.pivot.position.lerpVectors(m.p0, m.p1, e);
+          h.pivot.quaternion.slerpQuaternions(m.q0, m.q1, e);
+          // Sleeve fades out quickly at the start of a reach and back in at the end of a return.
+          const ce = m.c1 < m.c0 ? Math.min(1, t / 0.35) : Math.max(0, (t - 0.65) / 0.35);
+          setCoat(h, MathUtils.lerp(m.c0, m.c1, ce));
+        }
         nod = nodding ? 0.07 * Math.sin(Math.PI * Math.min(1, (t * dur) / FRAMING.nodSec)) : nod * (1 - e);
       });
     },
     showMarker(cue, side = DEFAULT_SIDE) {
-      if (disposed) return;
+      // 'talk' has no marker: its anchor is the mouth and a ring on the face reads badly.
+      if (disposed || cue === 'talk') return;
       const name = cueTargetForSide(cue, side);
       const node = name ? anchor(name) : undefined;
       if (!node) return;
