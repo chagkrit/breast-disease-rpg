@@ -51,3 +51,30 @@
   .cs-btn { padding: 5px 9px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .cs-bar-fill { transition: none; } }
+
+/* Speech bubbles + conversation log (Task 8b, spec §18) */
+.cs-root .cs-log-btn { pointer-events: auto; position: absolute; top: 46px; right: 12px; font-size: 13px; padding: 4px 10px; background: var(--cs-panel); }
+.cs-bubble-zone { position: absolute; top: 24%; left: calc(50% + 78px); width: min(300px, 36vw); }
+.cs-doctor-zone { max-width: 960px; margin: 0 auto 8px; display: flex; justify-content: flex-end; }
+.cs-bubble { position: relative; border-radius: 16px; padding: 8px 14px; line-height: 1.7; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; animation: cs-pop 0.18s ease-out; }
+.cs-bubble-patient { background: #fffdf6; color: #1b2430; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
+.cs-bubble-patient::before { content: ''; position: absolute; left: -9px; top: 18px; border: 9px solid transparent; border-left: 0; border-right-color: #fffdf6; }
+.cs-bubble-patient .cs-page { color: #5c6b7b; }
+.cs-bubble-doctor { background: #2f7f77; color: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); max-width: min(520px, 90%); }
+@keyframes cs-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.cs-log { position: absolute; pointer-events: auto; top: 76px; right: 12px; bottom: 170px; width: min(420px, 94vw); background: var(--cs-panel); border: 1px solid #4a5d72; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; box-sizing: border-box; }
+.cs-log-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.cs-log-list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+.cs-log-entry { padding: 6px 0; border-bottom: 1px solid #3a4756; overflow-wrap: anywhere; }
+.cs-log-stage { color: var(--cs-accent); }
+.cs-log-result { color: #dfe7ee; }
+
+@media (max-width: 420px) {
+  .cs-bubble-zone { left: 5%; width: 90%; max-width: 90%; top: 17%; }
+  .cs-root .cs-log-btn { top: 100px; }
+  .cs-bubble-patient::before { display: none; }
+  .cs-bubble-doctor { max-width: 90%; }
+  .cs-log { left: 5%; right: auto; width: 90%; top: 136px; }
+}
+@media (prefers-reduced-motion: reduce) { .cs-bubble { animation: none; } }

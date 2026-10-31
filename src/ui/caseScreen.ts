@@ -90,7 +90,69 @@ export function mountCaseScreen(
   const optsRow = el('div', 'cs-opts', 'options');
   bottom.append(result, groups, optsRow);
 
-  screen.append(top);
+  // Speech bubbles (spec §18): patient bubble near the head, doctor bubble above the menu.
+  const patientLive = el('div', 'cs-bubble-zone', 'bubble-zone-patient');
+  patientLive.setAttribute('aria-live', 'polite');
+  const doctorLive = el('div', 'cs-doctor-zone', 'bubble-zone-doctor');
+  doctorLive.setAttribute('aria-live', 'polite');
+  bottom.prepend(doctorLive);
+
+  // Conversation log (every accepted choice, all stages).
+  const logBtn = el('button', 'cs-btn cs-log-btn', 'log-button', 'ประวัติบทสนทนา');
+  logBtn.type = 'button';
+  const logEntries: { opt: CaseOption }[] = [];
+  let logPanel: HTMLElement | null = null;
+  let logList: HTMLElement | null = null;
+
+  function appendLogEntry(o: CaseOption, list: HTMLElement): void {
+    const li = el('li', 'cs-log-entry', 'log-entry');
+    li.append(
+      el('b', 'cs-log-stage', undefined, STAGE_LABELS_TH[o.stage]),
+      ' · ',
+      el('span', 'cs-log-label', undefined, o.label_th),
+      el('div', 'cs-log-result', undefined, o.result_th),
+      el('small', 'cs-page', undefined, `หน้า ${o.source_page}`),
+    );
+    list.append(li);
+  }
+  function onKeydown(e: KeyboardEvent): void {
+    if (e.key === 'Escape') closeLog();
+  }
+  function closeLog(): void {
+    document.removeEventListener('keydown', onKeydown);
+    logPanel?.remove();
+    logPanel = null;
+    logList = null;
+    logBtn.setAttribute('aria-expanded', 'false');
+  }
+  function openLog(): void {
+    if (logPanel !== null) return;
+    logPanel = el('div', 'cs-log', 'log-panel');
+    logPanel.setAttribute('role', 'dialog');
+    logPanel.setAttribute('aria-label', 'ประวัติบทสนทนา');
+    const head = el('div', 'cs-log-head');
+    const close = el('button', 'cs-btn cs-log-close', 'log-close', 'ปิด');
+    close.type = 'button';
+    close.addEventListener('click', closeLog);
+    head.append(el('b', '', undefined, 'ประวัติบทสนทนา'), close);
+    logList = el('ol', 'cs-log-list');
+    for (const e of logEntries) appendLogEntry(e.opt, logList);
+    logPanel.append(head, logList);
+    screen.append(logPanel);
+    document.addEventListener('keydown', onKeydown);
+    logBtn.setAttribute('aria-expanded', 'true');
+  }
+  logBtn.setAttribute('aria-expanded', 'false');
+  logBtn.addEventListener('click', () => (logPanel === null ? openLog() : closeLog()));
+
+  function showBubbles(o: CaseOption, text: string): void {
+    doctorLive.replaceChildren(el('div', 'cs-bubble cs-bubble-doctor', 'bubble-doctor', o.label_th));
+    const pb = el('div', 'cs-bubble cs-bubble-patient', 'bubble-patient');
+    pb.append(el('span', 'cs-bubble-text', undefined, text), ' ', el('small', 'cs-page', undefined, `หน้า ${o.source_page}`));
+    patientLive.replaceChildren(pb);
+  }
+
+  screen.append(top, patientLive, logBtn);
   if (room === null) screen.append(notice);
   screen.append(bottom);
 
@@ -151,7 +213,13 @@ export function mountCaseScreen(
     if (!mounted || session.isFinished()) return;
     if (session.chosenIds().includes(o.id)) return;
     const r = session.choose(o.id);
-    showResult(r.result_th, o, r.penalized);
+    if (o.stage === 'history') {
+      showBubbles(o, r.result_th);
+      showResult('', o, r.penalized); // result line keeps only the source reference (existing contract)
+    }
+    else showResult(r.result_th, o, r.penalized);
+    logEntries.push({ opt: o });
+    if (logList !== null) appendLogEntry(o, logList);
     renderHud();
     let cueDone: Promise<void> | void = undefined;
     if (room !== null) {
@@ -188,6 +256,7 @@ export function mountCaseScreen(
   return () => {
     if (!mounted && !screen.isConnected) return;
     mounted = false;
+    closeLog();
     if (timer !== undefined) clearTimeout(timer);
     screen.remove();
   };

@@ -266,3 +266,111 @@ describe('mountCaseScreen', () => {
     expect(root.textContent).toContain('<img src=x');
   });
 });
+
+describe('speech bubbles and conversation log (Task 8b)', () => {
+  const bubble = (who: 'doctor' | 'patient') => root.querySelectorAll<HTMLElement>(`[data-role="bubble-${who}"]`);
+  const logBtn = () => root.querySelector<HTMLButtonElement>('[data-role="log-button"]')!;
+  const panel = () => root.querySelector<HTMLElement>('[data-role="log-panel"]');
+  const entries = () => [...root.querySelectorAll<HTMLElement>('[data-role="log-entry"]')];
+
+  it('historyChoiceShowsDoctorAndPatientBubbles', () => {
+    mount(null);
+    opt('hx_1').click();
+    expect(bubble('doctor').length).toBe(1);
+    expect(bubble('doctor')[0]!.textContent).toBe('ซักประวัติสมมติ');
+    expect(bubble('patient').length).toBe(1);
+    expect(bubble('patient')[0]!.textContent).toContain('ผลซักประวัติ');
+    expect(bubble('patient')[0]!.textContent).toContain('หน้า 819');
+    const live = bubble('patient')[0]!.closest('[aria-live="polite"],[role="status"]');
+    expect(live).not.toBeNull();
+    expect(bubble('doctor')[0]!.closest('[aria-live="polite"],[role="status"]')).not.toBeNull();
+  });
+
+  it('nonHistoryChoiceKeepsResultLine', () => {
+    mount(null);
+    pick('ตรวจร่างกาย', 'ex_1');
+    expect(bubble('doctor').length).toBe(0);
+    expect(bubble('patient').length).toBe(0);
+    expect(q('[data-role="result"]').textContent).toContain('ผลตรวจร่างกาย');
+    expect(q('[data-role="result"]').textContent).toContain('หน้า 830');
+  });
+
+  it('bubbleReplacedByNextQuestion', () => {
+    const d = data();
+    d.options.push({ ...d.options.find((o) => o.id === 'hx_1')!, id: 'hx_2', label_th: 'คำถามที่สอง', result_th: 'คำตอบที่สอง', source_page: 821 });
+    mountCaseScreen(root, d, DEFAULT_TUNING, null, () => {});
+    opt('hx_1').click();
+    opt('hx_2').click();
+    expect(bubble('patient').length).toBe(1);
+    expect(bubble('patient')[0]!.textContent).toContain('คำตอบที่สอง');
+    expect(bubble('patient')[0]!.textContent).not.toContain('ผลซักประวัติ');
+    expect(bubble('doctor').length).toBe(1);
+    expect(bubble('doctor')[0]!.textContent).toBe('คำถามที่สอง');
+  });
+
+  it('bubblesWorkWithoutRoom', () => {
+    mount(null);
+    opt('hx_1').click();
+    expect(bubble('patient').length).toBe(1);
+  });
+
+  it('conversationLogListsAllEntriesInOrder', () => {
+    const fin = vi.fn();
+    mount(null, fin);
+    expect(panel()).toBeNull();
+    pick('ซักประวัติ', 'hx_1');
+    opt('hx_1').click(); // repeat: no new entry
+    pick('ตรวจร่างกาย', 'ex_1');
+    pick('สั่งตรวจ', 'od_ok');
+    pick('วินิจฉัย', 'dx_1');
+    pick('รักษา', 'tx_1');
+    expect(logBtn().textContent).toBe('ประวัติบทสนทนา');
+    logBtn().click();
+    expect(panel()).not.toBeNull();
+    const rows = entries();
+    expect(rows.length).toBe(5);
+    const stages = ['ซักประวัติ', 'ตรวจร่างกาย', 'สั่งตรวจ', 'วินิจฉัย', 'รักษา'];
+    const labels = ['ซักประวัติสมมติ', 'ตรวจร่างกายสมมติ', 'สั่งตรวจที่ยอมรับได้', 'วินิจฉัยถูกสมมติ', 'รักษาถูกสมมติ'];
+    const results = ['ผลซักประวัติ', 'ผลตรวจร่างกาย', 'ผลตรวจที่ยอมรับได้', 'วินิจฉัยถูก', 'รักษาถูก'];
+    const pages = [819, 830, 835, 850, 860];
+    rows.forEach((r, i) => {
+      expect(r.textContent).toContain(stages[i]!);
+      expect(r.textContent).toContain(labels[i]!);
+      expect(r.textContent).toContain(results[i]!);
+      expect(r.textContent).toContain(`หน้า ${pages[i]}`);
+    });
+    // after finish: clicking an option adds nothing
+    opt('tx_1')?.click();
+    expect(entries().length).toBe(5);
+    // close by button
+    root.querySelector<HTMLButtonElement>('[data-role="log-close"]')!.click();
+    expect(panel()).toBeNull();
+  });
+
+  it('logClosesOnEscapeAndUnmountRemovesPanelAndListeners', () => {
+    const un = mount(null);
+    opt('hx_1').click();
+    logBtn().click();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(panel()).toBeNull();
+    logBtn().click();
+    const spy = vi.spyOn(document, 'removeEventListener');
+    un();
+    expect(root.querySelector('.cs-root')).toBeNull();
+    expect(panel()).toBeNull();
+    expect(spy.mock.calls.some((c) => c[0] === 'keydown')).toBe(true);
+  });
+
+  it('logTextIsTextContentNotHtml', () => {
+    const d = data();
+    d.options.find((o) => o.id === 'hx_1')!.result_th = '<img src=x onerror=alert(1)>ตอบ';
+    d.options.find((o) => o.id === 'hx_1')!.label_th = '<b>ถาม</b>';
+    mountCaseScreen(root, d, DEFAULT_TUNING, null, () => {});
+    opt('hx_1').click();
+    logBtn().click();
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.querySelector('.cs-root b:not([data-role])')?.textContent ?? '').not.toBe('ถาม');
+    expect(bubble('patient')[0]!.textContent).toContain('<img src=x');
+    expect(entries()[0]!.textContent).toContain('<b>ถาม</b>');
+  });
+});
