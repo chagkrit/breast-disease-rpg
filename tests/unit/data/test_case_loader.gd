@@ -116,3 +116,61 @@ func test_missing_file_reports_error() -> void:
 	var r := CaseLoader.load_file("res://tests/fixtures/does_not_exist.json")
 	assert_bool(r.ok).is_false()
 	assert_int(r.errors.size()).is_greater(0)
+
+
+func test_empty_delay_outcomes_loads() -> void:
+	var d: Dictionary = _valid_dict()
+	d["delay_outcomes"] = []
+	var r := CaseLoader.load_dict(d)
+	assert_bool(r.ok).is_true()
+	assert_int(r.data.delay_outcomes.size()).is_equal(0)
+
+
+func test_missing_delay_outcomes_loads() -> void:
+	var d: Dictionary = _valid_dict()
+	d.erase("delay_outcomes")
+	var r := CaseLoader.load_dict(d)
+	assert_bool(r.ok).is_true()
+	assert_int(r.data.delay_outcomes.size()).is_equal(0)
+
+
+func test_non_array_delay_outcomes_is_rejected() -> void:
+	var d: Dictionary = _valid_dict()
+	d["delay_outcomes"] = "none"
+	var r := CaseLoader.load_dict(d)
+	assert_bool(r.ok).is_false()
+	assert_bool(_has_error(r.errors, "case_fixture_01", "delay_outcomes")).is_true()
+
+
+func test_empty_summary_points_still_rejected() -> void:
+	var d: Dictionary = _valid_dict()
+	d["summary_points"] = []
+	var r := CaseLoader.load_dict(d)
+	assert_bool(r.ok).is_false()
+	assert_bool(_has_error(r.errors, "case_fixture_01", "summary_points")).is_true()
+
+
+func test_duplicate_option_id_is_rejected() -> void:
+	var d: Dictionary = _valid_dict()
+	(d["options"] as Array)[1]["id"] = "hx_1"
+	var r := CaseLoader.load_dict(d)
+	assert_bool(r.ok).is_false()
+	assert_bool(_has_error(r.errors, "case_fixture_01", "duplicate")).is_true()
+
+
+func test_empty_label_and_result_are_rejected() -> void:
+	var d: Dictionary = _valid_dict()
+	(d["options"] as Array)[0]["label_th"] = ""
+	(d["options"] as Array)[0]["result_th"] = ""
+	var r := CaseLoader.load_dict(d)
+	assert_bool(r.ok).is_false()
+	assert_bool(_has_error(r.errors, "case_fixture_01", "label_th")).is_true()
+	assert_bool(_has_error(r.errors, "case_fixture_01", "result_th")).is_true()
+
+
+func test_unknown_teammate_is_rejected() -> void:
+	var d: Dictionary = _valid_dict()
+	(d["options"] as Array)[0]["teammate"] = "surgeon"
+	var r := CaseLoader.load_dict(d)
+	assert_bool(r.ok).is_false()
+	assert_bool(_has_error(r.errors, "case_fixture_01", "teammate")).is_true()

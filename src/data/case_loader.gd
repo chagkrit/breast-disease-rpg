@@ -50,8 +50,8 @@ static func load_dict(d: Dictionary) -> CaseLoadResult:
 	_load_options(d, data, ctx, errors)
 	_check_correct_id(d, "correct_diagnosis_id", &"diagnosis", data, ctx, errors)
 	_check_correct_id(d, "correct_treatment_id", &"treatment", data, ctx, errors)
-	_load_pages(d, "delay_outcomes", ["text_th"], data.delay_outcomes, ctx, errors)
-	_load_pages(d, "summary_points", ["text_th", "quote_en"], data.summary_points, ctx, errors)
+	_load_pages(d, "delay_outcomes", ["text_th"], data.delay_outcomes, ctx, errors, true)
+	_load_pages(d, "summary_points", ["text_th", "quote_en"], data.summary_points, ctx, errors, false)
 
 	result.ok = errors.is_empty()
 	result.data = data if result.ok else null
@@ -115,10 +115,16 @@ static func _check_correct_id(d: Dictionary, field: String, stage: StringName, d
 	errors.append("[%s] %s: '%s' does not reference any option" % [ctx, field, id])
 
 
-static func _load_pages(d: Dictionary, field: String, text_fields: Array[String], out: Array[Dictionary], ctx: String, errors: Array[String]) -> void:
+static func _load_pages(d: Dictionary, field: String, text_fields: Array[String], out: Array[Dictionary], ctx: String, errors: Array[String], allow_empty: bool) -> void:
 	var raw: Variant = d.get(field)
-	if not (raw is Array) or (raw as Array).is_empty():
-		errors.append("[%s] %s: must be a non-empty array" % [ctx, field])
+	if allow_empty and not d.has(field):
+		return
+	if not (raw is Array):
+		errors.append("[%s] %s: must be an array" % [ctx, field])
+		return
+	if (raw as Array).is_empty():
+		if not allow_empty:
+			errors.append("[%s] %s: must be a non-empty array" % [ctx, field])
 		return
 	var index: int = 0
 	for item: Variant in raw as Array:
