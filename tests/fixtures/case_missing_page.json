@@ -1,0 +1,71 @@
+{
+  "id": "case_fixture_01",
+  "title_th": "เคสทดสอบ (ข้อมูลสมมติ)",
+  "vignette_th": "ข้อความสมมติสำหรับทดสอบตัวโหลดเท่านั้น",
+  "action_budget": 5,
+  "options": [
+    {
+      "id": "hx_1",
+      "stage": "history",
+      "label_th": "ซักประวัติ",
+      "tag": "required",
+      "result_th": "ผลสมมติ",
+      "teammate": ""
+    },
+    {
+      "id": "ex_1",
+      "stage": "exam",
+      "label_th": "ตรวจร่างกาย",
+      "tag": "acceptable",
+      "result_th": "ผลสมมติ",
+      "teammate": "",
+      "source_page": 830
+    },
+    {
+      "id": "od_1",
+      "stage": "order",
+      "label_th": "สั่งตรวจภาพ",
+      "tag": "not_indicated",
+      "result_th": "ผลสมมติ",
+      "teammate": "radiologist",
+      "source_page": 840
+    },
+    {
+      "id": "dx_1",
+      "stage": "diagnosis",
+      "label_th": "วินิจฉัยสมมติ",
+      "tag": "required",
+      "result_th": "ผลสมมติ",
+      "teammate": "",
+      "source_page": 850
+    },
+    {
+      "id": "tx_1",
+      "stage": "treatment",
+      "label_th": "รักษาสมมติ",
+      "tag": "required",
+      "result_th": "ผลสมมติ",
+      "teammate": "pathologist",
+      "source_page": 865
+    }
+  ],
+  "correct_diagnosis_id": "dx_1",
+  "correct_treatment_id": "tx_1",
+  "delay_outcomes": [
+    {
+      "text_th": "ล่าช้าเล็กน้อย",
+      "source_page": 845
+    },
+    {
+      "text_th": "ล่าช้ามาก",
+      "source_page": 846
+    }
+  ],
+  "summary_points": [
+    {
+      "text_th": "ประเด็นสมมติ",
+      "source_page": 860,
+      "quote_en": "placeholder quote"
+    }
+  ]
+}
