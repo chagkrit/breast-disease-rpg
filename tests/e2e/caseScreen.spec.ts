@@ -61,3 +61,66 @@ test('speech bubble at 390x844 has no horizontal scroll', async ({ page }, info)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: resolve(EVIDENCE, 'case-screen-bubble-chromium-9x16.png') });
 });
+
+async function bubblesNeverBlockClicks(page: import('@playwright/test').Page) {
+  await expect(page.locator('[data-role="bubble-patient"]')).toHaveCount(1);
+  await expect(page.locator('[data-role="bubble-doctor"]')).toHaveCount(1);
+  const bad = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('[data-role="group"]')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) !== b;
+    }).length,
+  );
+  expect(bad).toBe(0);
+}
+
+for (const [w, h, name] of [[1280, 800, '16x10'], [390, 844, '9x16']] as const) {
+  test(`bubbles never intercept group button clicks ${w}x${h}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'Chromium only');
+    await page.setViewportSize({ width: w, height: h });
+    await ready(page);
+    await firstHistory(page).nth(0).click();
+    await bubblesNeverBlockClicks(page);
+    expect(name).toBeTruthy();
+  });
+}
+
+for (const w of [320, 421, 480, 556, 600, 601, 800, 1024, 1600]) {
+  test(`patient bubble stays on screen at ${w}px`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'chromium', 'Chromium only');
+    await page.setViewportSize({ width: w, height: 800 });
+    await ready(page);
+    await firstHistory(page).nth(0).click();
+    const box = (await page.locator('[data-role="bubble-patient"]').boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(w);
+    const zone = (await page.locator('[data-role="bubble-zone-patient"]').boundingBox())!; // readable width available
+    expect(zone.width).toBeGreaterThanOrEqual(Math.min(180, w * 0.8));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  });
+}
+
+test('log panel never overlaps the bottom menu even when options wrap', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'Chromium only');
+  for (const [w, h] of [[390, 844], [1280, 800]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await ready(page);
+    await page.getByRole('button', { name: 'สั่งตรวจ' }).click();
+    await page.getByRole('button', { name: 'ประวัติบทสนทนา' }).click();
+    const panel = (await page.locator('[data-role="log-panel"]').boundingBox())!;
+    const menu = (await page.locator('[data-role="group"]').first().boundingBox())!;
+    const resultBox = (await page.locator('[data-role="result"]').boundingBox())!;
+    expect(panel.y + panel.height).toBeLessThanOrEqual(resultBox.y + 0.5);
+    expect(panel.y + panel.height).toBeLessThanOrEqual(menu.y);
+  }
+});
+
+test('speech bubble evidence at 1024x768', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'evidence is Chromium only');
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await ready(page);
+  await firstHistory(page).nth(0).click();
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: resolve(EVIDENCE, 'case-screen-bubble-chromium-4x3.png') });
+});

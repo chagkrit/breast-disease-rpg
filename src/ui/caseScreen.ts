@@ -118,8 +118,15 @@ export function mountCaseScreen(
   function onKeydown(e: KeyboardEvent): void {
     if (e.key === 'Escape') closeLog();
   }
+  let bottomObserver: ResizeObserver | undefined;
+  function syncBottom(): void {
+    screen.style.setProperty('--cs-bottom-h', `${bottom.offsetHeight}px`);
+  }
   function closeLog(): void {
     document.removeEventListener('keydown', onKeydown);
+    window.removeEventListener('resize', syncBottom);
+    bottomObserver?.disconnect();
+    bottomObserver = undefined;
     logPanel?.remove();
     logPanel = null;
     logList = null;
@@ -140,6 +147,12 @@ export function mountCaseScreen(
     logPanel.append(head, logList);
     screen.append(logPanel);
     document.addEventListener('keydown', onKeydown);
+    syncBottom();
+    window.addEventListener('resize', syncBottom);
+    if (typeof ResizeObserver !== 'undefined') {
+      bottomObserver = new ResizeObserver(syncBottom);
+      bottomObserver.observe(bottom);
+    }
     logBtn.setAttribute('aria-expanded', 'true');
   }
   logBtn.setAttribute('aria-expanded', 'false');
@@ -169,13 +182,15 @@ export function mountCaseScreen(
     groups.append(b);
   }
 
-  function showResult(text: string, opt: CaseOption | null, penalized: boolean): void {
+  function showResult(text: string, opt: CaseOption | null, penalized: boolean, silentPage = false): void {
     result.replaceChildren();
     result.classList.toggle('cs-penalized', penalized);
     result.append(el('span', 'cs-result-text', undefined, text));
     if (opt !== null) {
       if (opt.teammate !== '') result.append(' ', el('b', 'cs-team', undefined, `${TEAMMATE_NAMES_TH[opt.teammate]}`));
-      result.append(' ', el('small', 'cs-page', undefined, `— Sabiston Ch.68 หน้า ${opt.source_page}`));
+      const pg = el('small', 'cs-page', undefined, `— Sabiston Ch.68 หน้า ${opt.source_page}`);
+      if (silentPage) pg.setAttribute('aria-hidden', 'true'); // the bubble already announces the page
+      result.append(' ', pg);
     }
   }
 
@@ -215,7 +230,7 @@ export function mountCaseScreen(
     const r = session.choose(o.id);
     if (o.stage === 'history') {
       showBubbles(o, r.result_th);
-      showResult('', o, r.penalized); // result line keeps only the source reference (existing contract)
+      showResult('', o, r.penalized, true); // result line keeps only the source reference (existing contract)
     }
     else showResult(r.result_th, o, r.penalized);
     logEntries.push({ opt: o });
