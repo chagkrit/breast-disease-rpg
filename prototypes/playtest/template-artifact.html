@@ -32,7 +32,10 @@
   .bubble .pg { color:#6c7a88; }
   #pBubble { top:22%; left:calc(50% + 90px); border-bottom-left-radius:4px; }
   #dBubble { position:static; margin:0 auto 8px; background:#d9f2ee; border-bottom-right-radius:4px; max-width:min(560px, 92%); width:fit-content; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  @media (max-width: 700px) { #pBubble { position:static; margin:0 auto 8px; max-width:92%; width:fit-content; } .banner { font-size:10px; } .opts { max-height:26vh; overflow-y:auto; } .bottom { max-height:calc(100% - 140px); overflow-y:auto; } }
+  @media (max-width: 700px) { #pBubble { position:static; margin:0 auto 8px; max-width:92%; width:fit-content; } .banner { font-size:10px; } .opts { max-height:22vh; overflow-y:auto; } .bottom { max-height:46vh; overflow-y:auto; } }
+  #menuToggle { display:block; margin:0 0 6px auto; font-size:13px; padding:4px 10px; }
+  @media (min-width: 900px) { #menuToggle { display:none; } }
+  .bottom.collapsed > :not(#menuToggle) { display:none !important; }
   @media (min-width: 900px) {
     .bottom { left:auto; top:0; width:min(440px, 38vw); padding:78px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background:rgba(10,14,20,.88); overflow-y:auto; display:flex; flex-direction:column; }
     .hud { right:min(440px, 38vw); }
@@ -69,6 +72,7 @@
 <div class="overlay hidden" id="log"><div class="card"><h2>ประวัติบทสนทนาและผลตรวจ</h2><div id="logList"></div><div class="pick" style="margin-top:12px"><button type="button" id="logClose">ปิด</button></div></div></div>
 
 <div class="bottom hidden" id="bottom">
+  <button type="button" id="menuToggle" aria-expanded="true">▼ ซ่อนเมนู ดูผู้ป่วย</button>
   <div class="bubble hidden" id="pBubble" aria-live="polite"></div>
   <div class="bubble hidden" id="dBubble" aria-live="polite"></div>
   <div class="result" id="result"></div>
@@ -170,7 +174,15 @@ function resize() {
   camera.aspect = a; camera.fov = a >= 1.25 ? 45 : a >= 1 ? 52 : 68;
   // wide screens: the menu is a right-side panel, so centre the patient in the free area on the left
   const panel = w >= 900 ? Math.min(440, w * 0.38) : 0;
-  if (panel) camera.setViewOffset(w, h, panel / 2, 0, w, h); else camera.clearViewOffset();
+  // phones: the menu sits at the bottom, so frame the patient in the free area above it
+  const bottomEl = document.getElementById('bottom');
+  const under = (!panel && bottomEl && !bottomEl.classList.contains('hidden')) ? Math.min(bottomEl.offsetHeight, h * 0.6) : 0;
+  if (panel) camera.setViewOffset(w, h, panel / 2, 0, w, h);
+  else if (under) {
+    const k = h / (h - under);
+    camera.fov = 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * k) * 180 / Math.PI;
+    camera.setViewOffset(w, h, 0, under / 2, w, h);
+  } else camera.clearViewOffset();
   camera.updateProjectionMatrix();
   if (active) { // pull hands toward the centre on narrow screens
     const k = Math.min(1, a / 1.6), dx = (1 - k) * 0.11;
@@ -179,6 +191,11 @@ function resize() {
   }
 }
 addEventListener('resize', resize);
+if ('ResizeObserver' in window) new ResizeObserver(() => resize()).observe(document.getElementById('bottom'));
+document.getElementById('menuToggle').onclick = () => {
+  const b = document.getElementById('bottom'), c = b.classList.toggle('collapsed');
+  const t = document.getElementById('menuToggle'); t.textContent = c ? '▲ แสดงเมนูคำถาม' : '▼ ซ่อนเมนู ดูผู้ป่วย'; t.setAttribute('aria-expanded', String(!c));
+};
 
 const CUE_ANCHOR = { talk:'Cue_Talk', inspect:'Cue_Inspect', breastR:'Cue_Breast_R', axillaR:'Cue_Axilla_R', imaging:'LightBox', biopsy:'Desk' };
 function marker(cue) {
