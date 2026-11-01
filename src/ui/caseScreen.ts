@@ -5,7 +5,7 @@ import { STAGES } from '../data/caseTypes';
 import { CaseSession, type CaseOutcome } from '../rules/caseSession';
 import type { Tuning } from '../rules/tuning';
 import type { ExamRoom } from '../scene/examRoom';
-import { panelInsetPx } from '../scene/viewInset';
+import { PANEL_WIDTH_CSS, PANEL_WIDTH_VAR, panelInsetPx } from '../scene/viewInset';
 import './styles.css';
 
 export const NO_3D_NOTICE_TH = 'ไม่สามารถแสดงภาพ 3 มิติได้ เล่นต่อด้วยข้อความ';
@@ -61,6 +61,7 @@ export function mountCaseScreen(
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   const screen = el('div', 'cs-root');
+  screen.style.setProperty(PANEL_WIDTH_VAR, PANEL_WIDTH_CSS);
   const top = el('div', 'cs-hud');
   const stabChip = el('div', 'cs-chip');
   stabChip.append(el('span', '', undefined, 'เสถียรภาพผู้ป่วย '));

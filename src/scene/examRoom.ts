@@ -103,6 +103,9 @@ export const FRAMING = {
   palpatePitchDeg: 35,
   /** Fingertip offset below the marker centre during palpation (m). */
   palpateTipDrop: 0.024,
+  /** Wide screens: the patient (head to feet) fills this fraction of the free area's half-height. */
+  wideFillNdc: 0.9,
+  wideMaxVfovDeg: 80,
   maxFps: 30,
   maxPixelRatio: 2,
 } as const;
@@ -390,7 +393,27 @@ function buildRoom(
   let width = 1;
   let height = 1;
   /** Right-side panel width (px); >0 replaces the bottom band (see setViewInset). */
+  let requestedInset = 0;
+  /** Effective inset used by applyFraming (requestedInset clamped to the canvas width). */
   let inset = 0;
+  // Seated patient bounds at rest: wide screens fit head to feet using them.
+  const patientBounds = new Box3().setFromObject(patientRoot);
+  const restInv = new Matrix4().compose(restPose.pos, restPose.quat, new Vector3(1, 1, 1)).invert();
+  /** Vertical tangent range [min, max] (y/-z in rest camera space) of the patient's bounding box. */
+  const patientTangents = (): [number, number] => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const x of [patientBounds.min.x, patientBounds.max.x])
+      for (const y of [patientBounds.min.y, patientBounds.max.y])
+        for (const z of [patientBounds.min.z, patientBounds.max.z]) {
+          const c = new Vector3(x, y, z).applyMatrix4(restInv);
+          if (c.z >= -0.05) continue;
+          const t = c.y / -c.z;
+          lo = Math.min(lo, t);
+          hi = Math.max(hi, t);
+        }
+    return [lo, hi];
+  };
   const visibleToCamera = (nx: number, ny: number, depth: number): Vector3 => {
     // NDC of the visible area (above the band, or left of the panel) -> NDC of the whole canvas.
     const band = inset > 0 ? 0 : FRAMING.bandFrac;
@@ -402,14 +425,22 @@ function buildRoom(
   };
   const applyFraming = (): void => {
     const aspect = width / height;
-    inset = Math.min(Math.max(0, inset), width * 0.8);
+    inset = Math.min(requestedInset, width * 0.8);
     const freeAspect = (width - inset) / height; // aspect of the area the player can see the patient in
     const minV = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(FRAMING.minHfovDeg / 2)) / freeAspect));
     camera.fov = Math.max(FRAMING.baseVfovDeg, minV);
     camera.aspect = aspect;
     if (inset > 0) {
-      // Right-side panel: shift the principal point into the middle of the free area on the left.
-      camera.setViewOffset(width, height, inset / 2, 0, width, height);
+      // Right-side panel: fit the whole seated patient (head to feet) in the free area on the left
+      // and centre it there (view offset: +x moves the picture left, +y moves it up).
+      const [lo, hi] = patientTangents();
+      let dy = 0;
+      if (Number.isFinite(lo) && hi > lo) {
+        const tan = Math.min(Math.max(((hi - lo) / 2 / FRAMING.wideFillNdc), Math.tan(MathUtils.degToRad(minV / 2))), Math.tan(MathUtils.degToRad(FRAMING.wideMaxVfovDeg / 2)));
+        camera.fov = MathUtils.radToDeg(2 * Math.atan(tan));
+        dy = -((hi + lo) / 2 / tan) * (height / 2);
+      }
+      camera.setViewOffset(width, height, inset / 2, dy, width, height);
     } else {
       // Shift the principal point up into the middle of the area above the band.
       camera.setViewOffset(width, height, 0, (height * FRAMING.bandFrac) / 2, width, height);
@@ -548,7 +579,7 @@ function buildRoom(
     return { pose: lookPose(restPose.pos, look), hand, tipWorld: centre, far: true };
   };
 
-  const room: ExamRoom & { debugInfo(): unknown; debugProject(name: string): number[] | null; debugProjectWorld(x: number, y: number, z: number): number[] } = {
+  const room: ExamRoom & { debugInfo(): unknown; debugProject(name: string): number[] | null; debugProjectWorld(x: number, y: number, z: number): number[]; debugPatientBounds(): number[] } = {
     async setDoctorGender(g) {
       if (disposed || g === gender) return;
       const prev = rigsByGender[gender];
@@ -566,8 +597,8 @@ function buildRoom(
     setViewInset(px) {
       if (disposed) return;
       const v = Number.isFinite(px) ? Math.max(0, px) : 0;
-      if (v === inset) return;
-      inset = v;
+      if (v === requestedInset) return;
+      requestedInset = v;
       applyFraming();
     },
     setPatientLook(look) {
@@ -693,12 +724,16 @@ function buildRoom(
     debugInfo() {
       return { framesRendered, renderedSize, fov: camera.fov, gender, disposed, markers: markers.length };
     },
-    /** Test/dev only: NDC (x, y) of a node's centre in the current view, or null. */
     /** Test/dev only: NDC (x, y, z) of a world point in the current view. */
     debugProjectWorld(x, y, z) {
       const v = new Vector3(x, y, z).project(camera);
       return [v.x, v.y, v.z];
     },
+    /** Test/dev only: world-space bounds of the seated patient [minX, minY, minZ, maxX, maxY, maxZ]. */
+    debugPatientBounds() {
+      return [patientBounds.min.x, patientBounds.min.y, patientBounds.min.z, patientBounds.max.x, patientBounds.max.y, patientBounds.max.z];
+    },
+    /** Test/dev only: NDC (x, y) of a node's centre in the current view, or null. */
     debugProject(name) {
       const node = anchor(name);
       if (!node) return null;

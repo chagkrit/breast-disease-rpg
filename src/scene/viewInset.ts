@@ -4,6 +4,9 @@
 export const WIDE_MIN_PX = 900;
 export const PANEL_MAX_PX = 440;
 export const PANEL_VW = 0.38;
+/** CSS value of the panel width, for the --cs-panel-w custom property. */
+export const PANEL_WIDTH_CSS = `min(${PANEL_MAX_PX}px, ${Math.round(PANEL_VW * 100)}vw)`;
+export const PANEL_WIDTH_VAR = '--cs-panel-w';
 
 /** Width in px of the right-side panel for a viewport width (0 = bottom layout, no panel). */
 export function panelInsetPx(viewportWidth: number): number {

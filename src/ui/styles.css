@@ -80,13 +80,13 @@
 @media (prefers-reduced-motion: reduce) { .cs-bubble { animation: none; } }
 
 /* Wide screens (owner 2026-11-01): the whole in-case menu is a right-side panel so the patient is
-   visible head to legs. 900px / 440px / 38vw must match src/scene/viewInset.ts (unit-tested). */
+   visible head to legs. Width = --cs-panel-w (set from src/scene/viewInset.ts); 900px must match WIDE_MIN_PX (unit-tested). */
 @media (min-width: 900px) {
-  .cs-bottom { left: auto; top: 0; width: min(440px, 38vw); box-sizing: border-box; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background: rgba(10, 14, 20, 0.88); overflow-y: auto; display: flex; flex-direction: column; }
-  .cs-hud { right: min(440px, 38vw); }
+  .cs-bottom { left: auto; top: 0; width: var(--cs-panel-w); box-sizing: border-box; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background: rgba(10, 14, 20, 0.88); overflow-y: auto; display: flex; flex-direction: column; }
+  .cs-hud { right: var(--cs-panel-w); }
   .cs-bottom { pointer-events: auto; }
-  .cs-root .cs-log-btn { right: calc(min(440px, 38vw) + 12px); }
-  .cs-log { right: calc(min(440px, 38vw) + 12px); bottom: 12px; max-height: calc(100vh - 88px); }
+  .cs-root .cs-log-btn { right: calc(var(--cs-panel-w) + 12px); }
+  .cs-log { right: calc(var(--cs-panel-w) + 12px); bottom: 12px; max-height: calc(100vh - 88px); }
   .cs-bubble-zone { position: static; width: auto; margin: 0 0 8px; }
   .cs-bubble-patient::before { display: none; }
   .cs-doctor-zone { max-width: none; margin: 0 0 8px; }

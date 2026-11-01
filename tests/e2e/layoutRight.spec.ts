@@ -4,7 +4,11 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
 const EVIDENCE = fileURLToPath(new URL('../../production/qa/evidence', import.meta.url));
-type Dbg = { debugProject(n: string): number[] | null; debugProjectWorld(x: number, y: number, z: number): number[] };
+type Dbg = {
+  debugProject(n: string): number[] | null;
+  debugProjectWorld(x: number, y: number, z: number): number[];
+  debugPatientBounds(): number[];
+};
 const sizes = [
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
@@ -16,6 +20,37 @@ async function ready(page: Page) {
   await page.waitForFunction(() => window.__case && window.__case.state !== 'loading', null, { timeout: 30_000 });
   expect(await page.evaluate(() => window.__case.state)).toBe('ready');
 }
+/** Head, chest, lap, knee and foot points (named anchors + patient bounds) lie in the free area and the viewport; head roughly centred. */
+async function assertPatientFits(page: Page, width: number, panelW: number) {
+  const free = (width - panelW) / width;
+  const xMax = -1 + 2 * free;
+  const centre = -panelW / width; // NDC x of the free area's centre
+  const pts = await page.evaluate(() => {
+    const r = (window as unknown as { __roomDbg: Dbg }).__roomDbg;
+    const b = r.debugPatientBounds() as [number, number, number, number, number, number];
+    const cx = (b[0] + b[3]) / 2, cz = (b[2] + b[5]) / 2, h = b[4] - b[1];
+    const at = (f: number, z: number) => r.debugProjectWorld(cx, b[1] + f * h, z);
+    return {
+      head: r.debugProject('Cue_Talk')!,
+      headTop: at(1, cz),
+      chestL: r.debugProject('Cue_Breast_L')!,
+      chestR: r.debugProject('Cue_Breast_R')!,
+      lap: at(0.45, cz),
+      knee: at(0.3, b[5]),
+      foot: at(0, b[5]),
+      footBack: at(0, b[2]),
+    };
+  });
+  for (const [name, p] of Object.entries(pts)) {
+    const [x, y] = p as [number, number];
+    expect(x, `${name}.x`).toBeGreaterThan(-1);
+    expect(x, `${name}.x`).toBeLessThan(xMax);
+    expect(y, `${name}.y`).toBeGreaterThan(-0.98);
+    expect(y, `${name}.y`).toBeLessThan(0.98);
+  }
+  expect(Math.abs(pts.head[0]! - centre), 'head centred in free area').toBeLessThan(0.25);
+}
+
 type Box = { x: number; y: number; w: number; h: number };
 const overlap = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 const box = async (page: Page, sel: string): Promise<Box[]> =>
@@ -67,28 +102,7 @@ for (const vp of sizes) {
       expect(bb.x).toBeGreaterThanOrEqual(bottom.x - 0.5);
       for (const o of allOpts) expect(overlap(bb, o)).toBe(false);
     }
-    // patient head and lap are projected into the free left area, inside the canvas
-    const free = (vp.width - panelW) / vp.width; // fraction of the width
-    const xMaxNdc = -1 + 2 * free; // right edge of the free area in NDC
-    // head (Cue_Talk), chest (Cue_Breast_*), lap and knees (world points of the seated patient, x=0 facing +Z)
-    const pts: [string, string | [number, number, number]][] = [
-      ['head', 'Cue_Talk'], ['chestL', 'Cue_Breast_L'], ['chestR', 'Cue_Breast_R'], ['lap', [0, 0.5, 0.2]],
-    ];
-    for (const [name, src] of pts) {
-      const p = await page.evaluate(
-        ([s]) => {
-          const r = (window as unknown as { __roomDbg: Dbg }).__roomDbg;
-          return typeof s === 'string' ? r.debugProject(s) : r.debugProjectWorld(s[0], s[1], s[2]);
-        },
-        [src] as const,
-      );
-      expect(p, name).not.toBeNull();
-      const [x, y] = p as number[];
-      expect(x, `${name}.x`).toBeGreaterThan(-1);
-      expect(x, `${name}.x`).toBeLessThan(xMaxNdc);
-      expect(y, `${name}.y`).toBeGreaterThan(-1);
-      expect(y, `${name}.y`).toBeLessThan(1);
-    }
+    await assertPatientFits(page, vp.width, panelW);
     if (info.project.name === 'chromium') await page.screenshot({ path: resolve(EVIDENCE, `layout-right-${vp.width}x${vp.height}.png`) });
     // conversation log still opens (beside the panel) and closes
     await page.getByRole('button', { name: 'ประวัติบทสนทนา' }).click();
@@ -111,4 +125,23 @@ test('below 900px keeps the bottom layout', async ({ page }) => {
   expect(b.w).toBeCloseTo(390, 0);
   expect(b.y + b.h).toBeCloseTo(844, 0);
   expect(b.h).toBeLessThan(844 * 0.7);
+});
+
+test('resizing 1280 -> 800 -> 1280 switches layout and keeps the patient in the free area', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await ready(page);
+  const x0 = (await box(page, '.cs-bottom'))[0]!.x;
+  expect(x0).toBeGreaterThan(700);
+  await assertPatientFits(page, 1280, 440);
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.waitForTimeout(500);
+  const narrow = (await box(page, '.cs-bottom'))[0]!;
+  expect(narrow.x).toBe(0);
+  expect(narrow.y + narrow.h).toBeCloseTo(800, 0);
+  const head = await page.evaluate(() => (window as unknown as { __roomDbg: Dbg }).__roomDbg.debugProject('Cue_Talk')!);
+  expect(Math.abs(head[0]!)).toBeLessThan(0.3); // centred again: no panel inset
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.waitForTimeout(500);
+  expect((await box(page, '.cs-bottom'))[0]!.x).toBeCloseTo(x0, 0);
+  await assertPatientFits(page, 1280, 440);
 });
