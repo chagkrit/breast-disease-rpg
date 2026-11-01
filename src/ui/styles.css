@@ -86,6 +86,16 @@
 /* Phones (owner 2026-11-01): the toggle collapses the menu to just this button (breakpoint = WIDE_MIN_PX - 1). */
 .cs-root .cs-menu-toggle { display: block; position: sticky; top: 0; z-index: 1; min-height: 40px; margin: 0 0 6px auto; font-size: 13px; padding: 6px 12px; background: #2e3d4e; }
 /* Collapsed hides only the stage tabs and the options; patient/doctor speech and the result stay visible. */
+/* Orbit view (owner 2026-11-01): hint chip + back-to-doctor button, top-left under the HUD (wide) / above the log button (phones). */
+.cs-root .cs-view-btn { position: absolute; top: 46px; left: 12px; font-size: 13px; padding: 4px 10px; min-height: 32px; background: var(--cs-panel); }
+.cs-view-hint { position: absolute; top: 50px; left: 12px; font-size: 12px; color: var(--cs-muted); background: rgba(20, 28, 38, 0.6); border-radius: 8px; padding: 2px 8px; pointer-events: none; }
+.cs-root [hidden] { display: none !important; }
+@media (max-width: 899px) {
+  .cs-root .cs-view-btn, .cs-view-hint { top: auto; bottom: calc(var(--cs-bottom-h, 170px) + 56px); }
+  .cs-root .cs-view-btn { min-height: 40px; }
+}
+/* Phones (owner 2026-11-01, iPhone screenshot): the log button sat on the patient's head — park it bottom-left, level with the menu toggle. */
+@media (max-width: 899px) { .cs-root .cs-log-btn { top: auto; right: auto; left: 12px; bottom: calc(var(--cs-bottom-h, 170px) + 8px); min-height: 40px; } }
 @media (max-width: 899px) { .cs-bottom.cs-collapsed > .cs-groups, .cs-bottom.cs-collapsed > .cs-opts { display: none !important; } }
 
 /* Wide screens (owner 2026-11-01): the whole in-case menu is a right-side panel so the patient is

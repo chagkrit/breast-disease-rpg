@@ -47,6 +47,10 @@ export interface HudInfo {
   title: 'นพ.' | 'พญ.';
 }
 
+/** Orbit-view labels (owner 2026-11-01). */
+export const VIEW_RESET_TH = '⟲ กลับมุมแพทย์';
+export const VIEW_HINT_TH = 'ลากภาพเพื่อหมุนดูรอบตัวผู้ป่วย';
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, role?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = cls;
@@ -199,6 +203,29 @@ export function mountCaseScreen(
   }
 
   screen.append(top, logBtn);
+  // Orbit view (owner 2026-11-01): a hint until the player first drags, then a button back to the doctor's view.
+  if (room !== null) {
+    const viewBtn = el('button', 'cs-btn cs-view-btn', 'view-reset', VIEW_RESET_TH);
+    viewBtn.type = 'button';
+    viewBtn.hidden = true;
+    const viewHint = el('div', 'cs-view-hint', 'view-hint', VIEW_HINT_TH);
+    viewBtn.addEventListener('click', () => {
+      try {
+        room.resetOrbit();
+      } catch {
+        /* a broken room must never strand the case */
+      }
+    });
+    try {
+      room.onOrbitChange((orbited) => {
+        viewBtn.hidden = !orbited;
+        if (orbited) viewHint.hidden = true;
+      });
+      screen.append(viewHint, viewBtn);
+    } catch {
+      /* room without an orbit view (or broken): no hint, no button */
+    }
+  }
   if (room === null) screen.append(notice);
   screen.append(bottom);
 
@@ -300,6 +327,7 @@ export function mountCaseScreen(
 
   // Wide screens: the menu is a right-side panel, so tell the room to centre the patient in the free area.
   const syncInset = (): void => {
+    screen.style.setProperty('--cs-bottom-h', `${bottom.offsetHeight}px`); // phones: log button sits just above the menu
     try {
       room?.setViewInset(panelInsetPx(window.innerWidth));
       room?.setBottomInset(bottomInsetPx(bottom.offsetHeight, window.innerWidth, window.innerHeight));
@@ -324,6 +352,8 @@ export function mountCaseScreen(
     try {
       room?.setViewInset(0);
       room?.setBottomInset(0);
+      room?.onOrbitChange(() => {}); // the screen's button is gone
+      room?.resetOrbit(); // the next case starts from the doctor's view
     } catch {
       /* ignore */
     }

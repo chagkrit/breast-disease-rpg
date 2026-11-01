@@ -50,6 +50,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { SceneCue } from '../data/caseTypes';
 import type { DoctorGender } from '../rules/profile';
 import { BOTTOM_INSET_MAX_FRAC, widenFovForBottomInset } from './viewInset';
+import { ORBIT, ORBIT_REST, clampOrbit, isOrbited, orbitPose, type OrbitState } from './orbit';
 import { cueHand, cueTargetForSide, DEFAULT_SIDE, type HandName, type Side } from './sceneCues';
 
 /** Public handle of the 3D exam room. Every method is a no-op after dispose(). */
@@ -79,6 +80,14 @@ export interface ExamRoom {
    * 0 = the default fixed band (FRAMING.bandFrac). Ignored while a right-side inset is active.
    */
   setBottomInset(px: number): void;
+  /**
+   * Orbit view (owner 2026-11-01): dragging the canvas swings the camera 360° around the patient
+   * (wheel / pinch zooms). The doctor's hands hide while orbited; any playCue() returns to the doctor's view.
+   * `listener` hears every change of the orbited state (true = away from the doctor's view).
+   */
+  onOrbitChange(listener: (orbited: boolean) => void): void;
+  /** Animate back to the doctor's own view. */
+  resetOrbit(): void;
   /** Stop rendering and free GPU resources. Safe to call more than once. */
   dispose(): void;
 }
@@ -92,8 +101,8 @@ export const FRAMING = {
   /** Fraction of the viewport height covered by the bottom menu band. */
   bandFrac: 0.19,
   /** Hand fingertip rest position: NDC of the area above the band, and depth (m). */
-  handLandscape: { x: 0.46, y: -0.56, depth: 0.55, scale: 1 },
-  handPortrait: { x: 0.36, y: -0.56, depth: 0.85, scale: 1 },
+  handLandscape: { x: 0.62, y: -0.86, depth: 0.55, scale: 1 },
+  handPortrait: { x: 0.5, y: -0.86, depth: 0.85, scale: 1 },
   /** Aspect ratios at/above which landscape (and at/below which portrait) values apply. */
   landscapeAspect: 1.2,
   portraitAspect: 0.7,
@@ -501,6 +510,100 @@ function buildRoom(
   ro?.observe(canvas);
   window.addEventListener('resize', resize);
 
+  // ---- orbit view ----------------------------------------------------------
+  // Applied on top of the base (doctor) pose only while rendering; tweens keep driving the base pose.
+  const orbitPivot = patientBounds.getCenter(new Vector3());
+  const roomBox = new Box3().setFromObject(roomRoot);
+  const orbitRoom = roomBox.isEmpty() ? null : roomBox.clone().expandByScalar(-ORBIT.wallMargin);
+  let orbit: OrbitState = { ...ORBIT_REST };
+  let orbitAnim: { from: OrbitState; start: number } | null = null;
+  let orbitListener: ((orbited: boolean) => void) | null = null;
+  let lastOrbited = false;
+  const setOrbit = (next: OrbitState): void => {
+    orbit = clampOrbit(next);
+    const o = isOrbited(orbit);
+    if (o !== lastOrbited) {
+      lastOrbited = o;
+      try {
+        orbitListener?.(o);
+      } catch (err) {
+        warn('orbit listener failed', err);
+      }
+    }
+  };
+  const pointers = new Map<number, { x: number; y: number }>();
+  let pinchDist = 0;
+  const pinchSpan = (): number => {
+    const [a, b] = [...pointers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  const onPointerDown = (e: PointerEvent): void => {
+    if (disposed) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* synthetic events have no active pointer */
+    }
+    orbitAnim = null;
+    pinchDist = pointers.size === 2 ? pinchSpan() : 0;
+  };
+  const onPointerMove = (e: PointerEvent): void => {
+    const prev = pointers.get(e.pointerId);
+    if (disposed || !prev) return;
+    const cur = { x: e.clientX, y: e.clientY };
+    pointers.set(e.pointerId, cur);
+    if (pointers.size >= 2) {
+      const d = pinchSpan();
+      if (pinchDist > 0 && d > 0) setOrbit({ ...orbit, zoom: orbit.zoom * (pinchDist / d) });
+      pinchDist = d;
+      return;
+    }
+    setOrbit({ az: orbit.az - (cur.x - prev.x) * ORBIT.azPerPx, el: orbit.el + (cur.y - prev.y) * ORBIT.elPerPx, zoom: orbit.zoom });
+  };
+  const onPointerUp = (e: PointerEvent): void => {
+    pointers.delete(e.pointerId);
+    pinchDist = pointers.size === 2 ? pinchSpan() : 0;
+  };
+  const onWheel = (e: WheelEvent): void => {
+    if (disposed) return;
+    e.preventDefault();
+    orbitAnim = null;
+    setOrbit({ ...orbit, zoom: orbit.zoom * Math.exp(e.deltaY * ORBIT.wheelK) });
+  };
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', onPointerDown);
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointercancel', onPointerUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  const stepOrbitAnim = (now: number): void => {
+    if (!orbitAnim) return;
+    const t = Math.min(1, (now - orbitAnim.start) / 1000 / ORBIT.resetSec);
+    const e = smooth(t);
+    const f = orbitAnim.from;
+    setOrbit({ az: f.az * (1 - e), el: f.el * (1 - e), zoom: MathUtils.lerp(f.zoom, 1, e) });
+    if (t >= 1) {
+      orbitAnim = null;
+      setOrbit({ ...ORBIT_REST });
+    }
+  };
+  /** Pose the camera for the current orbit (call restore() after rendering). */
+  const applyOrbit = (): (() => void) | null => {
+    const handsRoot = rigsByGender[gender].root;
+    handsRoot.visible = !lastOrbited;
+    if (!lastOrbited) return null;
+    const basePos = camera.position.clone();
+    const baseQuat = camera.quaternion.clone();
+    const p = orbitPose(basePos, baseQuat, orbitPivot, orbit, orbitRoom);
+    camera.position.copy(p.pos);
+    camera.quaternion.copy(p.quat);
+    return () => {
+      camera.position.copy(basePos);
+      camera.quaternion.copy(baseQuat);
+    };
+  };
+
   // ---- animation ---------------------------------------------------------
   let tween: Tween | null = null;
   const finishTween = (jumpToEnd: boolean): void => {
@@ -543,7 +646,10 @@ function buildRoom(
       if (t >= 1) finishTween(false);
     }
     idle(now);
+    stepOrbitAnim(now);
+    const restore = applyOrbit();
     renderer.render(scene, camera);
+    restore?.();
     framesRendered++;
     renderedSize = `${width}x${height}`;
   };
@@ -640,6 +746,14 @@ function buildRoom(
     playCue(cue, side = DEFAULT_SIDE) {
       if (disposed) return Promise.resolve();
       const p = plan(cue, side);
+      if (lastOrbited) {
+        // Start the cue from what the player sees, then drop the orbit (back to the doctor's view).
+        const shown = orbitPose(camera.position, camera.quaternion, orbitPivot, orbit, orbitRoom);
+        camera.position.copy(shown.pos);
+        camera.quaternion.copy(shown.quat);
+        orbitAnim = null;
+        setOrbit({ ...ORBIT_REST });
+      }
       const from: Pose = { pos: camera.position.clone(), quat: camera.quaternion.clone() };
       const r = rigs();
       // End-state camera matrix to express the hand target in camera space.
@@ -692,6 +806,13 @@ function buildRoom(
         nod = nodding ? 0.07 * Math.sin(Math.PI * Math.min(1, (t * dur) / FRAMING.nodSec)) : nod * (1 - e);
       });
     },
+    onOrbitChange(listener) {
+      orbitListener = listener;
+    },
+    resetOrbit() {
+      if (disposed || !lastOrbited) return;
+      orbitAnim = { from: { ...orbit }, start: performance.now() };
+    },
     showMarker(cue, side = DEFAULT_SIDE) {
       // 'talk' has no marker: its anchor is the mouth and a ring on the face reads badly.
       if (disposed || cue === 'talk') return;
@@ -738,13 +859,19 @@ function buildRoom(
       finishTween(false);
       ro?.disconnect();
       window.removeEventListener('resize', resize);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
+      canvas.removeEventListener('wheel', onWheel);
+      orbitListener = null;
       for (const m of markers.splice(0)) disposeTree(m);
       disposeTree(scene);
       renderer.dispose();
     },
     /** Test/dev only (not part of ExamRoom): render stats. */
     debugInfo() {
-      return { framesRendered, renderedSize, fov: camera.fov, gender, disposed, markers: markers.length };
+      return { framesRendered, renderedSize, fov: camera.fov, gender, disposed, markers: markers.length, orbit: { ...orbit }, orbited: lastOrbited };
     },
     /** Test/dev only: NDC (x, y, z) of a world point in the current view. */
     debugProjectWorld(x, y, z) {
