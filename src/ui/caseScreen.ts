@@ -5,7 +5,17 @@ import { STAGES } from '../data/caseTypes';
 import { CaseSession, type CaseOutcome } from '../rules/caseSession';
 import type { Tuning } from '../rules/tuning';
 import type { ExamRoom } from '../scene/examRoom';
-import { PANEL_WIDTH_CSS, PANEL_WIDTH_VAR, panelInsetPx } from '../scene/viewInset';
+import {
+  PANEL_WIDTH_CSS,
+  PANEL_WIDTH_VAR,
+  PHONE_MENU_MAX_CSS,
+  PHONE_MENU_MAX_VAR,
+  PHONE_OPTS_MAX_CSS,
+  PHONE_OPTS_MAX_VAR,
+  bottomInsetPx,
+  panelInsetPx,
+} from '../scene/viewInset';
+import { applyMenuState } from './menuToggle';
 import './styles.css';
 
 export const NO_3D_NOTICE_TH = 'ไม่สามารถแสดงภาพ 3 มิติได้ เล่นต่อด้วยข้อความ';
@@ -62,6 +72,8 @@ export function mountCaseScreen(
 
   const screen = el('div', 'cs-root');
   screen.style.setProperty(PANEL_WIDTH_VAR, PANEL_WIDTH_CSS);
+  screen.style.setProperty(PHONE_MENU_MAX_VAR, PHONE_MENU_MAX_CSS);
+  screen.style.setProperty(PHONE_OPTS_MAX_VAR, PHONE_OPTS_MAX_CSS);
   const top = el('div', 'cs-hud');
   const stabChip = el('div', 'cs-chip');
   stabChip.append(el('span', '', undefined, 'เสถียรภาพผู้ป่วย '));
@@ -92,7 +104,17 @@ export function mountCaseScreen(
   result.setAttribute('aria-live', 'polite');
   const groups = el('div', 'cs-groups', 'groups');
   const optsRow = el('div', 'cs-opts', 'options');
-  bottom.append(result, groups, optsRow);
+  // Phones: one button collapses the whole menu so the patient fills the screen (hidden >= 900px by CSS).
+  const menuToggle = el('button', 'cs-btn cs-menu-toggle', 'menu-toggle');
+  menuToggle.type = 'button';
+  let menuCollapsed = false;
+  applyMenuState(bottom, menuToggle, menuCollapsed);
+  menuToggle.addEventListener('click', () => {
+    menuCollapsed = !menuCollapsed;
+    applyMenuState(bottom, menuToggle, menuCollapsed);
+    syncInset();
+  });
+  bottom.append(menuToggle, result, groups, optsRow);
 
   // Speech bubbles (spec §18): patient bubble near the head, doctor bubble above the menu.
   const patientLive = el('div', 'cs-bubble-zone', 'bubble-zone-patient');
@@ -101,7 +123,7 @@ export function mountCaseScreen(
   doctorLive.setAttribute('aria-live', 'polite');
   // Both zones live in the bottom menu: narrow screens pin the patient zone near the head (fixed),
   // wide screens stack them at the top of the right-side panel (styles.css).
-  bottom.prepend(patientLive, doctorLive);
+  menuToggle.after(patientLive, doctorLive);
 
   // Conversation log (every accepted choice, all stages).
   const logBtn = el('button', 'cs-btn cs-log-btn', 'log-button', 'ประวัติบทสนทนา');
@@ -274,19 +296,28 @@ export function mountCaseScreen(
   const syncInset = (): void => {
     try {
       room?.setViewInset(panelInsetPx(window.innerWidth));
+      room?.setBottomInset(bottomInsetPx(bottom.offsetHeight, window.innerWidth, window.innerHeight));
     } catch {
       /* a broken room must never strand the case */
     }
   };
   syncInset();
   window.addEventListener('resize', syncInset);
+  // The menu's height changes with its content (results, options, collapse): re-frame the patient.
+  let insetObserver: ResizeObserver | undefined;
+  if (typeof ResizeObserver !== 'undefined') {
+    insetObserver = new ResizeObserver(syncInset);
+    insetObserver.observe(bottom);
+  }
 
   return () => {
     if (!mounted && !screen.isConnected) return;
     mounted = false;
     window.removeEventListener('resize', syncInset);
+    insetObserver?.disconnect();
     try {
       room?.setViewInset(0);
+      room?.setBottomInset(0);
     } catch {
       /* ignore */
     }

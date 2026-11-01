@@ -149,8 +149,9 @@ test('real case on 390x844: menu never covers HUD/log button; bubbles never cove
       for (const b of btns) {
         const br = rect(b);
         const isOpt = b.dataset.role === 'option';
-        const top = isOpt ? Math.max(br.top, optsRect.top) : br.top;
-        const bottomY = isOpt ? Math.min(br.bottom, optsRect.bottom) : br.bottom;
+        // the phone menu scrolls inside itself (46vh cap): only the part inside it counts as visible
+        const top = Math.max(br.top, bottom.top, isOpt ? optsRect.top : -Infinity);
+        const bottomY = Math.min(br.bottom, bottom.bottom, isOpt ? optsRect.bottom : Infinity);
         if (bottomY - top < 8) continue;
         visible += 1;
         const vis = new DOMRect(br.left, top, br.width, bottomY - top);

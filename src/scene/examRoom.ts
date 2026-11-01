@@ -49,6 +49,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { SceneCue } from '../data/caseTypes';
 import type { DoctorGender } from '../rules/profile';
+import { BOTTOM_INSET_MAX_FRAC, widenFovForBottomInset } from './viewInset';
 import { cueHand, cueTargetForSide, DEFAULT_SIDE, type HandName, type Side } from './sceneCues';
 
 /** Public handle of the 3D exam room. Every method is a no-op after dispose(). */
@@ -72,6 +73,12 @@ export interface ExamRoom {
    * is centred in the free area to its left and the hands stay inside that area.
    */
   setViewInset(px: number): void;
+  /**
+   * Height in px of a bottom menu that hides the lower part of the canvas (phones). >0 widens the
+   * vertical FOV (tan-space h/(h-px)) and centres the patient, hands included, in the area above it;
+   * 0 = the default fixed band (FRAMING.bandFrac). Ignored while a right-side inset is active.
+   */
+  setBottomInset(px: number): void;
   /** Stop rendering and free GPU resources. Safe to call more than once. */
   dispose(): void;
 }
@@ -396,6 +403,9 @@ function buildRoom(
   let requestedInset = 0;
   /** Effective inset used by applyFraming (requestedInset clamped to the canvas width). */
   let inset = 0;
+  /** Measured bottom-menu height (px); 0 = use the default fixed band. */
+  let requestedBottom = 0;
+  let bottomInset = 0;
   // Seated patient bounds at rest: wide screens fit head to feet using them.
   const patientBounds = new Box3().setFromObject(patientRoot);
   const restInv = new Matrix4().compose(restPose.pos, restPose.quat, new Vector3(1, 1, 1)).invert();
@@ -416,7 +426,7 @@ function buildRoom(
   };
   const visibleToCamera = (nx: number, ny: number, depth: number): Vector3 => {
     // NDC of the visible area (above the band, or left of the panel) -> NDC of the whole canvas.
-    const band = inset > 0 ? 0 : FRAMING.bandFrac;
+    const band = inset > 0 ? 0 : bottomInset > 0 ? bottomInset / height : FRAMING.bandFrac;
     const fullY = -1 + 2 * band + ((ny + 1) / 2) * 2 * (1 - band);
     const f = inset > 0 ? Math.max(0.05, (width - inset) / width) : 1;
     const fullX = inset > 0 ? -inset / width + nx * f : nx;
@@ -426,6 +436,7 @@ function buildRoom(
   const applyFraming = (): void => {
     const aspect = width / height;
     inset = Math.min(requestedInset, width * 0.8);
+    bottomInset = inset > 0 ? 0 : Math.min(requestedBottom, height * BOTTOM_INSET_MAX_FRAC);
     const freeAspect = (width - inset) / height; // aspect of the area the player can see the patient in
     const minV = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(FRAMING.minHfovDeg / 2)) / freeAspect));
     camera.fov = Math.max(FRAMING.baseVfovDeg, minV);
@@ -441,6 +452,10 @@ function buildRoom(
         dy = -((hi + lo) / 2 / tan) * (height / 2);
       }
       camera.setViewOffset(width, height, inset / 2, dy, width, height);
+    } else if (bottomInset > 0) {
+      // Phone with a measured bottom menu: show in the free area above it what the full canvas would show.
+      camera.fov = widenFovForBottomInset(camera.fov, bottomInset, height);
+      camera.setViewOffset(width, height, 0, bottomInset / 2, width, height);
     } else {
       // Shift the principal point up into the middle of the area above the band.
       camera.setViewOffset(width, height, 0, (height * FRAMING.bandFrac) / 2, width, height);
@@ -599,6 +614,13 @@ function buildRoom(
       const v = Number.isFinite(px) ? Math.max(0, px) : 0;
       if (v === requestedInset) return;
       requestedInset = v;
+      applyFraming();
+    },
+    setBottomInset(px) {
+      if (disposed) return;
+      const v = Number.isFinite(px) ? Math.max(0, px) : 0;
+      if (v === requestedBottom) return;
+      requestedBottom = v;
       applyFraming();
     },
     setPatientLook(look) {

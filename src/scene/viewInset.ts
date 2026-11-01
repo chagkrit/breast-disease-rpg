@@ -13,3 +13,29 @@ export function panelInsetPx(viewportWidth: number): number {
   if (!Number.isFinite(viewportWidth) || viewportWidth < WIDE_MIN_PX) return 0;
   return Math.min(PANEL_MAX_PX, viewportWidth * PANEL_VW);
 }
+
+// ---- phones (< WIDE_MIN_PX): the menu is a bottom sheet (owner 2026-11-01, "คำถามอยู่ด้านล่าง บังผู้ป่วย") ----
+/** Max height of the whole bottom menu, as a share of the viewport height (internal scroll beyond it). */
+export const PHONE_MENU_MAX_VH = 46;
+/** Max height of the options list, as a share of the viewport height. */
+export const PHONE_OPTS_MAX_VH = 22;
+/** The camera never reserves more than this share of the height for the menu. */
+export const BOTTOM_INSET_MAX_FRAC = 0.6;
+export const PHONE_MENU_MAX_VAR = '--cs-menu-max-h';
+export const PHONE_OPTS_MAX_VAR = '--cs-opts-max-h';
+export const PHONE_MENU_MAX_CSS = `${PHONE_MENU_MAX_VH}vh`;
+export const PHONE_OPTS_MAX_CSS = `${PHONE_OPTS_MAX_VH}vh`;
+
+/** Height in px of the bottom menu that hides part of the canvas (0 on wide screens / bad input). */
+export function bottomInsetPx(menuHeight: number, viewportWidth: number, viewportHeight: number): number {
+  if (!Number.isFinite(menuHeight) || !Number.isFinite(viewportHeight) || viewportHeight <= 0) return 0;
+  if (!Number.isFinite(viewportWidth) || viewportWidth >= WIDE_MIN_PX) return 0;
+  return Math.min(Math.max(0, menuHeight), viewportHeight * BOTTOM_INSET_MAX_FRAC);
+}
+
+/** Vertical FOV (deg) that shows, in the free area above a bottom inset, what `fovDeg` shows on the whole canvas (tan-space k = h/(h-inset)). */
+export function widenFovForBottomInset(fovDeg: number, insetPx: number, viewportHeight: number): number {
+  if (!(insetPx > 0) || !(viewportHeight > insetPx)) return fovDeg;
+  const k = viewportHeight / (viewportHeight - insetPx);
+  return (2 * Math.atan(Math.tan((fovDeg * Math.PI) / 360) * k) * 180) / Math.PI;
+}
