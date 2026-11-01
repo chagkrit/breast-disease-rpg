@@ -295,3 +295,49 @@
 - ถ้า session ตัด: ดู `git log` หลัง 35583c1 หา commit `content: abscess_mastitis draft` ถ้าไม่มีให้ dispatch ใหม่จาก brief
 - **เจ้าของสั่ง (2026-11-01, แนบภาพลิงก์ทดลอง):** "ปรับ tab เลือกคำถามมาไว้ฝั่งขวา เพื่อจะได้เห็นผู้ป่วยทั้งตัว" → ลิงก์ทดลอง **เวอร์ชัน 8**: จอกว้าง ≥900px เมนู (บอลลูน ผล แท็บ ตัวเลือก) เป็นแผงขวา กว้าง min(440px, 38vw) ตัวเลือกเรียงแนวตั้ง; กล้องเลื่อน view offset ให้ผู้ป่วยอยู่กลางพื้นที่ซ้าย เห็นทั้งตัว; จอมือถือ (<900px) คงแบบเดิม (ล่าง) — ตรวจ headless 1440×900 + 390×844 ไม่มี error; ภาพ `$ROOT/prototypes/playtest/v8-menu-right-1440.png`; template ใน `prototypes/playtest/` อัปเดตแล้ว
 - **ค้าง (Claude):** ทำแผงขวาแบบเดียวกันใน **เกมจริง** (`src/ui/caseScreen.ts`/`styles.css` + กล้อง/hand placement ใน `src/scene/examRoom.ts` ให้ผู้ป่วยอยู่กลางพื้นที่ซ้าย) + e2e 1280×800/16:10/4:3 + 390×844 ไม่เปลี่ยน — dispatch หลังร่าง Task 12 เสร็จ (กันชนกัน) หรือคู่ขนานได้เพราะไฟล์ไม่ทับกัน
+
+## รอบที่ 55 (2026-11-01) — ร่าง abscess/mastitis เสร็จ (commit 80fac81) + กำลังตรวจ/ทำแผงขวาเกมจริง
+- ร่าง: `docs/drafts/cases/abscess_mastitis.json` (24 ตัวเลือก, lactational mastitis + abscess เต้านมขวา, หน้าหลัก 835, งบ 12: ทางถูกเหลือ 3) + `abscess_mastitis.notes.md` (§9 คำถามเจ้าของ Q1–Q10) + `docs/review/abscess_mastitis.md`; npm test 210, tsc ผ่าน
+- ตัวเลือก (required/acceptable/not_indicated): ประวัติ 2/3/0 (ไม่มีตัวหลอก — inflammatory cancer เป็น differential จึงซักอาการแพร่กระจายได้), ตรวจ 3/1/1, สั่งตรวจ 2/1/2, วินิจฉัย 1/0/4, รักษา 1/0/3
+- BI-RADS เสนอ: US = **BI-RADS 3** (follow up ระยะสั้น; การเจาะดูดทำเพื่อรักษา abscess p835) ทางเลือก 2 หรือ 4A (ถ้า 4A ต้องเพิ่ม CNB) — เจ้าของตัดสิน
+- **กำลังรัน (2 เอเจนต์):** (1) ผู้ตรวจ PDF อิสระ (opus, อ่านอย่างเดียว) → `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/abscess-verification.md` (2) ผู้ทำแผงตัวเลือกขวาในเกมจริง (sonnet) → commit `feat: right-side option panel on wide screens`, รายงาน `task-11e-report.md`
+- **คำถามเจ้าของ (จะถามพร้อมผลตรวจ PDF):** BI-RADS 3/2/4A; ชื่อยา/"ให้นมต่อ" เกินบท; ผลเพาะเชื้อ S. aureus (บทไม่ได้บอกให้ส่ง); ตัวหลอก prolactin/galactocele/IGM; vital signs required; peau d'orange ในผลตรวจ; mammography; delay_outcomes ว่าง
+
+## รอบที่ 56 (2026-11-01) — ผลตรวจ PDF เคส abscess + เจ้าของตัดสิน 8 ข้อ + แผงขวาเกมจริง
+- **ผู้ตรวจ PDF (abscess):** 37 แถว: SUPPORTED 31, TAG_QUESTIONABLE 3, UNSUPPORTED 1 (dx_igm เหตุผล "ให้นม+ไข้ตัด IGM" ไม่มีในบท), OWNER_RULING_UNFLAGGED 2 — รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/abscess-verification.md`
+- **เจ้าของตอบ (ปุ่ม):** คงผลเพาะเชื้อ S. aureus; US = **BI-RADS 2**; vital signs = **required**; การรักษาเพิ่ม **"ให้นมต่อได้"**; prolactin/galactocele/IGM = ตัวหลอกหัก XP ได้ทั้งสาม; **ไม่ใส่** peau d'orange; **เพิ่ม mammography เป็นตัวหลอกหัก XP**; ผลของความล่าช้า = **"ใส่ผลที่คุณกำหนด"** แต่ยังไม่ได้ให้ข้อความ → **ถามเจ้าของ**
+- **กำลังรัน:** (1) เอเจนต์ผู้ร่างแก้ abscess rev 2 → commit `content: abscess_mastitis rev 2 (verifier fixes + owner rulings)` (2) ผู้ตรวจโค้ดแผงขวา (commit **cf4daf5** `feat: right-side option panel on wide screens`; npm test 213; ผู้ทำรายงานว่าเท้า/เข่าหลุดล่างจอ เห็นหัวถึงตัก) (3) Claude รัน e2e เต็มชุดบน cf4daf5 → log `/private/tmp/claude-501/-Users-chagkrit/79d6ec13-e08a-47af-9a5e-2beeab48a231/scratchpad/e2e-cf4daf5.log`
+- Claude ถอดรายงาน SDD ที่ผู้ทำ force-add ออกจาก git (commit "chore: untrack SDD report")
+- **เจ้าของตอบ:** ผลของความล่าช้า abscess = "หนองลุกลามเป็นฝีหลายช่อง ต้องผ่าตัดระบาย" (การตัดสินเจ้าของ ไม่ได้อ้าง textbook) — ส่งให้เอเจนต์ผู้ร่างใส่ใน rev 2 แล้ว; คำถามนี้ปิด
+- **เจ้าของสั่ง (2026-11-01):** ชื่อเคส fibroadenoma "ก้อนที่เต้านมขวาของนักศึกษาสาว" → **"ก้อนที่เต้านมขวาของผู้ป่วยหญิง 22 ปี"** — ทำหลัง e2e ชุดปัจจุบันจบ (แก้ public/data/cases/fibroadenoma.json title_th + review + เทสต์ที่อ้างชื่อ + ลิงก์ทดลอง)
+
+## รอบที่ 57 (2026-11-01) — abscess rev 2 + แก้แผงขวา/ชื่อเคส
+- **abscess rev 2:** commit **f07ed67** — แก้ 4 ข้อของผู้ตรวจ PDF + การตัดสินเจ้าของ 10 ข้อ + delay_outcomes (ข้อความเจ้าของ, source_page 835 เพราะ schema บังคับ; notes ระบุว่าไม่ใช่ข้อความ textbook); od_us = BI-RADS 2 (summary ข้อ 7 อ้าง p828 "Benign finding (0% chance of malignancy) … Annual screening"); od_mammo ใหม่ not_indicated (เจ้าของ); 25 ตัวเลือก (required 9, acceptable 5); not_indicated: ประวัติ 0/ตรวจ 1/สั่งตรวจ 3/วินิจฉัย 3+1/รักษา 3 (รวมวินิจฉัย 4); งบ 12 (ทางถูกเหลือ 3); tsc ผ่าน, npm test มี timeout 1 ครั้ง (เครื่องโหลดหนักจากหลายเอเจนต์ — ผ่านเมื่อรันซ้ำ)
+- **ค้างก่อนส่งเจ้าของอนุมัติ abscess:** ผู้ตรวจ PDF ตรวจซ้ำเฉพาะส่วนแก้ (ยังไม่ได้สั่ง) — คำถาม Q2 ตัวหลอกขั้นประวัติ: เจ้าของรับได้แล้วว่าไม่มี (รอบ 45) → ปิด
+- **e2e เต็มชุดบน cf4daf5 ยกเลิก** (ช้ามากเพราะหลายเอเจนต์รันพร้อมกัน); เห็น 2 เทสต์ caseScreen chromium ล้ม (log panel @กว้าง, bubble evidence 1024×768) — ส่งให้ผู้ทำตรวจ
+- **กำลังรัน:** fix round 1 แผงขวา (ผู้ทำเดิม): ขยายกล้องให้เห็น**ทั้งตัวถึงเท้า**ในโหมดจอกว้าง (ruling ตามคำเจ้าของ), เทสต์จุดเข่า/เท้า, ภาพหลักฐานเก่า, 2 เทสต์ที่ล้ม, ข้อเล็ก + **เปลี่ยนชื่อเคส fibroadenoma** เป็น "ก้อนที่เต้านมขวาของผู้ป่วยหญิง 22 ปี" (commit แยก) แล้วรัน e2e เต็มชุด
+- abscess: ผู้ตรวจ PDF ตรวจซ้ำ f07ed67: 10/11 SUPPORTED, แก้ 1 (od_mammo คำว่า US "คือ" → "ช่วยบอก...ได้" ตาม p835 "can assist") → commit **22a9e2e** + notes §3 ปรับให้ตรง §0; data tests 31 ผ่าน, tsc ผ่าน; Q2 (ตัวหลอกขั้นประวัติ) ถือว่าปิดตามที่เจ้าของรับได้แล้ว (รอบ 45)
+- **ส่ง `docs/review/abscess_mastitis.md` + `docs/drafts/cases/abscess_mastitis.notes.md` ให้เจ้าของอนุมัติ (blocker)**
+- **เจ้าของตอบ (ปุ่ม, 2026-11-01): "อนุมัติ"** เคส abscess_mastitis (HEAD 22a9e2e) → ย้ายเข้า public + index.json `["fibroadenoma","abscess_mastitis"]` + e2e — **รอให้เอเจนต์แก้แผงขวา/ชื่อเคสจบก่อน** (ใช้ realCase.spec/e2e ร่วมกัน)
+
+## รอบที่ 58 (2026-11-01) — แผงขวาเห็นทั้งตัว + ชื่อเคสใหม่ เสร็จ; กำลังย้าย abscess เข้าเกม
+- commits **abc977a** (จอกว้างจัดกล้องให้เห็นผู้ป่วย **ศีรษะถึงเท้า** ในพื้นที่ซ้าย; CSS var `--cs-panel-w` จาก `src/scene/viewInset.ts`; e2e ตรวจจุดศีรษะ/ตัก/เข่า/เท้า + resize 1280→800→1280; ภาพหลักฐานจอกว้างสร้างใหม่) + **f957097** ชื่อ fibroadenoma = "ก้อนที่เต้านมขวาของผู้ป่วยหญิง 22 ปี"
+- รายงานผู้ทำ: npm test 213, tsc/build/check:dist ผ่าน, **e2e เต็มชุด 57 ผ่าน/17 ข้าม/0 ล้ม** (2 เทสต์ที่ล้มก่อนหน้า = ผลจากเครื่องโหลดหนัก ไม่พบซ้ำ)
+- **กำลังรัน:** (1) ผู้ตรวจซ้ำ (sonnet) เฉพาะ abc977a+f957097 (2) ผู้ย้ายเคส abscess → `public/data/cases/abscess_mastitis.json`, index.json 2 เคส, e2e เคสจริง, รายงาน `task-12b-report.md`
+- ลิงก์ทดลอง (artifact) ยังเป็น v8 (fibroadenoma เคสเดียว ชื่อเดิม) — อัปเดตหลังย้าย abscess เสร็จ (ต้องทำ template ให้เลือกได้หลายเคส)
+- ผู้ตรวจซ้ำแผงขวา: แก้ครบ 6 ข้อ ไม่มีปัญหาใหม่ → **Task 11e เสร็จ**
+
+## รอบที่ 59 (2026-11-01) — Task 12 เสร็จ: abscess_mastitis อยู่ในเกมจริง + ลิงก์ทดลอง v9 สองเคส
+- commits **186e308** `content: abscess_mastitis case (owner-approved)` + **fa58102** (e2e `tests/e2e/realCaseAbscess.spec.ts` + unit); index.json = `["fibroadenoma","abscess_mastitis"]`; npm test **214**, **e2e เต็มชุด 61 ผ่าน/17 ข้าม/0 ล้ม** (รายงานผู้ทำ); ภาพ `production/qa/evidence/abscess-*.png` (22 ภาพ)
+- e2e ครอบ: รายการ 2 เคส, คำชี้แจงงบ 12, ทางถูก +100, od_mammo −20 พร้อมเหตุผลและหน้า 835 ในหน้าสรุป, หมดงบ → ข้อความล่าช้าของเจ้าของ, ไม่มี "หน้า N" ระหว่างเล่น, 390×844 ไม่ทับ
+- **ลิงก์ทดลองเล่น v9** (URL เดิม, แชร์แบบ "Anyone with the link"): หน้าแรกเลือกเคสได้ 2 เคส + ปุ่ม "เลือกเคสอื่น" ในหน้าสรุป + ผลของความล่าช้าดึงจาก delay_outcomes ของเคส (ทดสอบ headless: abscess ล่าช้าแสดงข้อความเจ้าของ, ไม่มี JS error); `prototypes/playtest/build_artifact.py` อ่านทุกเคสจาก index.json; ภาพ `prototypes/playtest/v9-case-pick-1440.png`
+- หมายเหตุ: ชื่อเคส abscess ปัจจุบัน = "เต้านมขวาปวด บวม แดง" (ผู้ร่างตั้ง; เจ้าของอนุมัติทั้งเคสแล้ว)
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 59 — แทนรอบ 53)
+1. **Task 13 papilloma + nipple discharge** (Claude): ร่างจาก PDF ตามกฎเดียวกับ abscess (ตัวหลอกมีหน้ารองรับ, BI-RADS ทุกผล imaging = เจ้าของตัดสิน, scene_cue, เต้านมขวา, delay_outcomes เฉพาะที่บทระบุหรือเจ้าของกำหนด) → ผู้ตรวจ PDF → ถามเจ้าของ → อนุมัติ → ย้ายเข้าเกม — **รันเอเจนต์ที่ใช้ e2e ทีละตัว** (เครื่องช้าจนเทสต์ล้มเมื่อรันพร้อมกัน)
+2. Task 14 DCIS
+3. final whole-branch review (opus) → finishing branch (ถามก่อน merge/push)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง
+- **เจ้าของ:** ลองเล่น v9 ทั้ง 2 เคส; `docs/deploy.md`; สิทธิ์ textbook (ลิงก์แชร์สาธารณะแล้ว); อุปกรณ์นักศึกษา
+- **คำถามค้างเจ้าของ:** เริ่ม Task 13 เลยไหม
+- ไม่มีเอเจนต์ที่กำลังรัน

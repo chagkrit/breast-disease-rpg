@@ -57,7 +57,7 @@
 } }
 </script>
 <canvas id="scene"></canvas>
-<div class="banner">ทดลองเล่น: เคส fibroadenoma ฉบับที่ 2 (เจ้าของอนุมัติ 2026-11-01) · มีตัวหลอกที่หัก XP ทุกขั้น · หน้าอ้างอิงแสดงเฉพาะหน้าสรุป</div>
+<div class="banner">ทดลองเล่น: เคสที่เจ้าของอนุมัติแล้ว (2026-11-01) · มีตัวหลอกที่หัก XP · หน้าอ้างอิงแสดงเฉพาะหน้าสรุป</div>
 <div id="loading">กำลังโหลดห้องตรวจ…</div>
 
 <div class="hud hidden" id="hud">
@@ -78,7 +78,9 @@
 
 <div class="overlay" id="start">
   <div class="card">
-    <h2 id="caseTitle"></h2>
+    <h2>เลือกเคส</h2>
+    <div id="caseList" class="pick" style="flex-direction:column; margin-bottom:12px"></div>
+    <h3 id="caseTitle" style="margin:6px 0"></h3>
     <p id="vignette"></p>
     <p>เลือกว่าคุณเป็นแพทย์ชายหรือหญิง (มีผลเฉพาะภาพมือและป้ายชื่อ ไม่มีผลต่อคะแนน)</p>
     <div class="pick">
@@ -103,7 +105,7 @@
     <div id="sumReasonsWrap"><b>ตัดสินใจที่ทำให้เสียคะแนน/ล่าช้า</b><ul id="sumReasons"></ul></div>
     <b>ประเด็นสำคัญจาก textbook</b>
     <ul id="sumPoints"></ul>
-    <div class="pick"><button id="replay">เล่นเคสนี้ซ้ำ</button></div>
+    <div class="pick"><button id="replay">เล่นเคสนี้ซ้ำ</button><button id="otherCase">เลือกเคสอื่น</button></div>
   </div>
 </div>
 
@@ -111,7 +113,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-const CASE = __CASE__;
+const CASES = __CASES__;
+let CASE = CASES[0];
 const GLB = { room: "__GLB_ROOM__", patient: "__GLB_PATIENT__", male: "__GLB_MALE__", female: "__GLB_FEMALE__" };
 const T = { xp_correct:100, not_indicated:20, missing:30, wrong_dx:40, wrong_tx:40, stab0:100, drop:25, per_level:300 };
 const BUDGET_OUT = 'ยังไม่ได้เลือกการรักษาที่ถูกต้องภายในงบการกระทำ: ';
@@ -221,7 +224,7 @@ renderer.setAnimationLoop(() => {
 });
 
 // ---------- rules (same rules as the real game) ----------
-const OPTS = CASE.options;
+let OPTS = CASE.options;
 const byId = (id) => OPTS.find(o => o.id === id);
 let st;
 function reset() {
@@ -283,7 +286,7 @@ function refreshOpts() {
 for (const [s, label] of GROUPS) { const b = document.createElement('button'); b.textContent = label; b.dataset.s = s; b.onclick = () => { curStage = s; refreshOpts(); }; $('groups').appendChild(b); }
 function showSummary() {
   $('sumLine').textContent = `XP ${st.xp >= 0 ? '+' : ''}${st.xp} · ล่าช้า ${st.delay} ขั้น · เสถียรภาพ ${stability()}` +
-    (st.delay ? ' · ผลของความล่าช้า: ล่าช้า (textbook ไม่ได้ระบุผลของความล่าช้าสำหรับโรคนี้)' : ' · ทำได้ครบถ้วน ไม่มีความล่าช้า') +
+    (st.delay ? ' · ผลของความล่าช้า: ' + ((CASE.delay_outcomes || []).length ? CASE.delay_outcomes[Math.min(st.delay, CASE.delay_outcomes.length) - 1].text_th : 'ล่าช้า') : ' · ทำได้ครบถ้วน ไม่มีความล่าช้า') +
     ` · วินิจฉัย${st.dxOk ? 'ถูกต้อง' : 'ยังไม่ถูกต้อง'} · การรักษา${st.txOk ? 'เหมาะสม' : 'ไม่เหมาะสม/ยังไม่ได้เลือก'}`;
   $('sumReasonsWrap').classList.toggle('hidden', st.reasons.length === 0);
   $('sumReasons').innerHTML = st.reasons.map(r => `<li>${r.text} <span class="pg">(หน้า ${r.page})</span></li>`).join('');
@@ -306,8 +309,14 @@ $('logBtn').onclick = () => {
 $('logClose').onclick = () => $('log').classList.add('hidden');
 addEventListener('keydown', (e) => { if (e.key === 'Escape') $('log').classList.add('hidden'); });
 $('replay').onclick = () => { $('summary').classList.add('hidden'); curStage = 'history'; showRules(); };
-$('caseTitle').textContent = CASE.title_th;
-$('vignette').textContent = CASE.vignette_th;
+function pickCase(c) {
+  CASE = c; OPTS = c.options;
+  $('caseTitle').textContent = CASE.title_th; $('vignette').textContent = CASE.vignette_th;
+  document.querySelectorAll('#caseList button').forEach(b => b.classList.toggle('on', b.dataset.c === c.id));
+}
+for (const c of CASES) { const b = document.createElement('button'); b.type = 'button'; b.dataset.c = c.id; b.textContent = c.title_th; b.onclick = () => pickCase(c); $('caseList').appendChild(b); }
+pickCase(CASES[0]);
+$('otherCase').onclick = () => { $('summary').classList.add('hidden'); curStage = 'history'; $('hud').classList.add('hidden'); $('bottom').classList.add('hidden'); $('start').classList.remove('hidden'); };
 document.querySelectorAll('#start [data-g]').forEach(b => b.onclick = () => {
   profile.gender = b.dataset.g; useHands(profile.gender);
   $('start').classList.add('hidden'); showRules();
