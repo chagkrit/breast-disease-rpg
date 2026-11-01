@@ -5,6 +5,11 @@ import { resolve } from 'node:path';
 
 const EVIDENCE = fileURLToPath(new URL('../../production/qa/evidence', import.meta.url));
 const role = (page: Page, r: string) => page.locator(`[data-role="${r}"]`);
+/** Rules screen shown before every case (owner 2026-11-01): wait for it, then click the start button. */
+async function confirmRules(page: Page) {
+  await role(page, 'rules').waitFor();
+  await page.getByRole('button', { name: 'เข้าใจแล้ว เริ่มเคส' }).click();
+}
 const shot = (page: Page, name: string) => page.screenshot({ path: resolve(EVIDENCE, `fibroadenoma-${name}.png`) });
 
 async function settle(page: Page) {
@@ -25,10 +30,27 @@ async function openList(page: Page, vp: { width: number; height: number }) {
   await role(page, 'case-list').waitFor();
 }
 
-async function startReal(page: Page) {
+/** No textbook page reference may be visible while playing (owner 2026-11-01); the summary keeps them. */
+async function noPageRefs(page: Page) {
+  const txt = await page.locator('body').innerText();
+  expect(txt).not.toMatch(/หน้า\s*\d/);
+  expect(txt).not.toContain('Sabiston');
+}
+
+async function startReal(page: Page, label: string, p: string) {
   await expect(page.locator('[data-role="case-item"]')).toHaveCount(1);
   await expect(page.locator('[data-case-id="fibroadenoma"]')).toContainText('ก้อนที่เต้านมขวาของนักศึกษาสาว');
   await page.locator('[data-case-id="fibroadenoma"]').click();
+  await role(page, 'rules').waitFor();
+  await expect(role(page, 'options')).toHaveCount(0);
+  await expect(page.locator('[data-role="rule"]')).toHaveCount(6);
+  await expect(page.locator('[data-role="rules-list"]')).toContainText('ครั้ง');
+  await expect(page.locator('[data-role="rules-list"]')).toContainText('+100 XP');
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: resolve(EVIDENCE, `rules-${label}-${p}.png`) });
+  const startBtn = page.getByRole('button', { name: 'เข้าใจแล้ว เริ่มเคส' });
+  await expect(startBtn).toBeFocused();
+  await startBtn.press('Enter'); // keyboard accessible
   await role(page, 'options').waitFor({ timeout: 40_000 });
   await expect(role(page, 'summary')).toHaveCount(0);
 }
@@ -66,10 +88,10 @@ test('real case: correct path -> +100 XP, no delay; od_mammo shows not_indicated
   page.on('pageerror', (e) => errors.push(e.message));
   await openList(page, { width: 1280, height: 800 });
   await shot(page, `01-list-${p}`);
-  await startReal(page);
+  await startReal(page, '1280', p);
   await settle(page);
   await shot(page, `02-case-${p}`);
-  await playCorrect(page);
+  await playCorrect(page, () => noPageRefs(page));
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
   await expect(role(page, 'xp-total')).toHaveText(/XP รวม 100/);
   await expect(role(page, 'reason')).toHaveCount(0);
@@ -78,6 +100,7 @@ test('real case: correct path -> +100 XP, no delay; od_mammo shows not_indicated
 
   // Run 2: mammography (not_indicated) -> reason + page 835, -20 and the bonus forfeited
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
+  await confirmRules(page);
   await role(page, 'options').waitFor();
   await pick(page, 'hx_mass_course');
   await group(page, 'ตรวจร่างกาย').click();
@@ -106,10 +129,11 @@ test('real case on 390x844: menu never covers HUD/log button; bubbles never cove
   page.on('pageerror', (e) => errors.push(e.message));
   await openList(page, { width: 390, height: 844 });
   await shot(page, `05-mobile-list-${p}`);
-  await startReal(page);
+  await startReal(page, '390', p);
   await page.evaluate(() => document.fonts.ready);
 
   const check = async () => {
+    await noPageRefs(page);
     const r = await page.evaluate(() => {
       const rect = (e: Element) => e.getBoundingClientRect();
       const hud = rect(document.querySelector('.cs-hud') as Element);

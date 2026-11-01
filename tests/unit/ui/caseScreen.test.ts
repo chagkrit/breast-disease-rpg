@@ -90,14 +90,16 @@ describe('mountCaseScreen', () => {
     expect(opts()[0]!.textContent).toContain('สั่งตรวจที่ยอมรับได้');
   });
 
-  it('choiceShowsResultPageTeammateAndDropsBudgetByOne', () => {
+  it('choiceShowsResultTeammateNoPageAndDropsBudgetByOne', () => {
     mount(null);
     expect(q('[data-role="budget"]').textContent).toContain('8');
     pick('สั่งตรวจ', 'od_bad');
     const text = q('[data-role="result"]').textContent ?? '';
     expect(text).toContain('ผลตรวจที่ไม่จำเป็น');
     expect(text).toContain('รังสีแพทย์');
-    expect(text).toContain('— Sabiston Ch.68 หน้า 840');
+    expect(text).not.toContain('หน้า');
+    expect(text).not.toContain('Sabiston');
+    expect(text).not.toMatch(/840/);
     expect(q('[data-role="budget"]').textContent).toContain('7');
   });
 
@@ -107,7 +109,7 @@ describe('mountCaseScreen', () => {
     const text = q('[data-role="result"]').textContent ?? '';
     expect(text).not.toContain('รังสีแพทย์');
     expect(text).not.toContain('พยาธิแพทย์');
-    expect(text).toContain('หน้า 819');
+    expect(text).not.toContain('หน้า');
   });
 
   it('playsTheOptionsSceneCueWithSideRForPalpation', async () => {
@@ -204,7 +206,7 @@ describe('mountCaseScreen', () => {
     pick('รักษา', 'tx_1');
     await flush();
     expect(done).toHaveBeenCalledTimes(1);
-    expect(q('[data-role="result"]').textContent).toContain('หน้า');
+    expect(q('[data-role="result"]').textContent).not.toContain('หน้า');
   });
 
   it('nullRoomShowsNoticeAndIsPlayableToTheEnd', async () => {
@@ -280,7 +282,8 @@ describe('speech bubbles and conversation log (Task 8b)', () => {
     expect(bubble('doctor')[0]!.textContent).toBe('ซักประวัติสมมติ');
     expect(bubble('patient').length).toBe(1);
     expect(bubble('patient')[0]!.textContent).toContain('ผลซักประวัติ');
-    expect(bubble('patient')[0]!.textContent).toContain('หน้า 819');
+    expect(bubble('patient')[0]!.textContent).not.toContain('หน้า');
+    expect(bubble('patient')[0]!.textContent).not.toContain('819');
     const live = bubble('patient')[0]!.closest('[aria-live="polite"],[role="status"]');
     expect(live).not.toBeNull();
     expect(bubble('doctor')[0]!.closest('[aria-live="polite"],[role="status"]')).not.toBeNull();
@@ -292,7 +295,7 @@ describe('speech bubbles and conversation log (Task 8b)', () => {
     expect(bubble('doctor').length).toBe(0);
     expect(bubble('patient').length).toBe(0);
     expect(q('[data-role="result"]').textContent).toContain('ผลตรวจร่างกาย');
-    expect(q('[data-role="result"]').textContent).toContain('หน้า 830');
+    expect(q('[data-role="result"]').textContent).not.toContain('หน้า');
   });
 
   it('bubbleReplacedByNextQuestion', () => {
@@ -337,7 +340,8 @@ describe('speech bubbles and conversation log (Task 8b)', () => {
       expect(r.textContent).toContain(stages[i]!);
       expect(r.textContent).toContain(labels[i]!);
       expect(r.textContent).toContain(results[i]!);
-      expect(r.textContent).toContain(`หน้า ${pages[i]}`);
+      expect(r.textContent).not.toContain('หน้า');
+      expect(r.textContent).not.toContain(String(pages[i]));
     });
     // after finish: clicking an option adds nothing
     opt('tx_1')?.click();

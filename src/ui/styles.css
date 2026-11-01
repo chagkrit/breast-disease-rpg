@@ -59,7 +59,6 @@
 .cs-bubble { position: relative; border-radius: 16px; padding: 8px 14px; line-height: 1.7; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; animation: cs-pop 0.18s ease-out; }
 .cs-bubble-patient { background: #fffdf6; color: #1b2430; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
 .cs-bubble-patient::before { content: ''; position: absolute; left: -9px; top: 18px; border: 9px solid transparent; border-left: 0; border-right-color: #fffdf6; }
-.cs-bubble-patient .cs-page { color: #5c6b7b; }
 .cs-bubble-doctor { background: #2f7f77; color: #fff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35); max-width: min(520px, 90%); }
 @keyframes cs-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -107,3 +106,10 @@
 .mn-warning { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; background: #7a4b12; color: #fff; text-align: center; padding: 4px 12px; font-family: 'Noto Sans Thai', system-ui, sans-serif; font-size: 13px; line-height: 1.5; pointer-events: auto; }
 body:has(.mn-warning) .cs-bottom { padding-bottom: 42px; }
 body:has(.mn-warning) .mn-root { padding-bottom: 42px; }
+
+/* Rules screen (owner 2026-11-01): the card scrolls on small phones, start button stays reachable. */
+.mn-rules { max-height: 100%; }
+.mn-rules-list { display: flex; flex-direction: column; gap: 8px; }
+.mn-rule b { color: #e8c46a; }
+.mn-btn-primary { background: #2f6f68; border-color: #4fb3a9; font-weight: 600; }
+.mn-rules .mn-row { position: sticky; bottom: -18px; padding: 10px 0 2px; background: linear-gradient(to top, rgba(20, 28, 38, 1) 70%, rgba(20, 28, 38, 0)); }

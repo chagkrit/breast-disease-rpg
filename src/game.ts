@@ -9,6 +9,7 @@ import type { CaseOutcome } from './rules/caseSession';
 import type { ExamRoom } from './scene/examRoom';
 import { mountCaseScreen } from './ui/caseScreen';
 import { loadApprovedCases, mountCaseList, mountGenderSelect } from './ui/menus';
+import { mountRules } from './ui/rulesScreen';
 import { mountSummary } from './ui/summaryScreen';
 
 export const SAVE_WARNING_TH = 'บันทึกความก้าวหน้าไม่ได้ในเบราว์เซอร์นี้';
@@ -105,10 +106,25 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
     unmountScreen = mountCaseList(ui, entries, levelFor(progress.xp, tuning.xp_per_level), progress.xp, gender, startCase, showGender);
   }
 
+  /** Owner 2026-11-01: instructions before EVERY case start (list pick and replay). No room work happens until the player confirms. */
   function startCase(id: string): void {
     const found = cases.find((c) => c.id === id);
     if (found === undefined) return;
     const data: CaseData = found;
+    clearScreen();
+    unmountScreen = mountRules(ui, data, tuning, () => loadRoomThenPlay(data), showList);
+  }
+
+  function replayCase(data: CaseData): void {
+    clearScreen();
+    // The room (if any) stays alive behind the rules; showList (back) releases it.
+    unmountScreen = mountRules(ui, data, tuning, () => {
+      room?.clearMarkers();
+      play(data);
+    }, showList);
+  }
+
+  function loadRoomThenPlay(data: CaseData): void {
     clearScreen();
     const token = nav;
     const loading = document.createElement('div');
@@ -158,10 +174,7 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
       progress.xp,
       level,
       showList,
-      () => {
-        room?.clearMarkers();
-        play(data);
-      },
+      () => replayCase(data),
     );
   }
 

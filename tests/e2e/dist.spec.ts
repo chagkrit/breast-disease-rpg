@@ -12,6 +12,11 @@ const ROOT = 'http://127.0.0.1:5181/';
 const SUB = 'http://127.0.0.1:5180/sub/';
 
 const role = (page: Page, r: string) => page.locator(`[data-role="${r}"]`);
+/** Rules screen shown before every case (owner 2026-11-01): wait for it, then click the start button. */
+async function confirmRules(page: Page) {
+  await role(page, 'rules').waitFor();
+  await page.getByRole('button', { name: 'เข้าใจแล้ว เริ่มเคส' }).click();
+}
 
 async function serveFixtures(page: Page) {
   await page.route('**/data/cases/*.json', async (route) => {
@@ -44,6 +49,7 @@ async function openFirstCase(page: Page, base: string, errors: string[]) {
   await page.locator('[data-role="gender"][data-gender="female"]').click();
   await role(page, 'case-list').waitFor();
   await page.locator('[data-case-id="e2e_flow"]').click();
+  await confirmRules(page);
   await role(page, 'options').waitFor({ timeout: 40_000 });
 }
 

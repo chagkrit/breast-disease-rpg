@@ -21,6 +21,11 @@ async function serveFixtures(page: Page) {
 }
 
 const role = (page: Page, r: string) => page.locator(`[data-role="${r}"]`);
+/** Rules screen shown before every case (owner 2026-11-01): wait for it, then click the start button. */
+async function confirmRules(page: Page) {
+  await role(page, 'rules').waitFor();
+  await page.getByRole('button', { name: 'เข้าใจแล้ว เริ่มเคส' }).click();
+}
 /** Condition wait before an evidence screenshot (replaces a fixed sleep). */
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
@@ -41,6 +46,7 @@ async function chooseGender(page: Page, g: 'male' | 'female') {
 
 async function startCase(page: Page, id: string) {
   await page.locator(`[data-case-id="${id}"]`).click();
+  await confirmRules(page);
   await role(page, 'options').waitFor({ timeout: 40_000 });
   await expect(role(page, 'summary')).toHaveCount(0);
 }
@@ -96,6 +102,7 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
 
   // Run B: one distractor in history -> -20 (+100 forfeited by the delay), reason + page listed
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
+  await confirmRules(page);
   await role(page, 'options').waitFor();
   await playFlow(page, ['hx_bad']);
   expect((await xpDelta(page)).trim()).toMatch(new RegExp(`^XP รอบนี้ [-−]${PENALTY}$`));
@@ -108,6 +115,7 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
 
   // Run C: exam + imaging(order) distractors -> -40 (each costs 20), both listed with pages
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
+  await confirmRules(page);
   await role(page, 'options').waitFor();
   await playFlow(page, ['ex_bad', 'od_bad']);
   expect((await xpDelta(page)).trim()).toMatch(new RegExp(`^XP รอบนี้ [-−]${2 * PENALTY}$`));
@@ -118,6 +126,7 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
 
   // Run D: all three -> -60 each reason listed (total clamps at 0)
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
+  await confirmRules(page);
   await role(page, 'options').waitFor();
   await playFlow(page, ['hx_bad', 'ex_bad', 'od_bad']);
   expect((await xpDelta(page)).trim()).toMatch(new RegExp(`^XP รอบนี้ [-−]${3 * PENALTY}$`));
@@ -126,6 +135,7 @@ test('full flow: gender, play, summary, XP persists, clearing storage resets', a
 
   // Run E: clean again -> total 100
   await page.getByRole('button', { name: 'เล่นเคสนี้ซ้ำ' }).click();
+  await confirmRules(page);
   await role(page, 'options').waitFor();
   await playFlow(page);
   expect((await xpTotal(page)).trim()).toMatch(/^XP รวม 100$/);

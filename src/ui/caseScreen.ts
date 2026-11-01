@@ -111,7 +111,6 @@ export function mountCaseScreen(
       ' · ',
       el('span', 'cs-log-label', undefined, o.label_th),
       el('div', 'cs-log-result', undefined, o.result_th),
-      el('small', 'cs-page', undefined, `หน้า ${o.source_page}`),
     );
     list.append(li);
   }
@@ -161,7 +160,7 @@ export function mountCaseScreen(
   function showBubbles(o: CaseOption, text: string): void {
     doctorLive.replaceChildren(el('div', 'cs-bubble cs-bubble-doctor', 'bubble-doctor', o.label_th));
     const pb = el('div', 'cs-bubble cs-bubble-patient', 'bubble-patient');
-    pb.append(el('span', 'cs-bubble-text', undefined, text), ' ', el('small', 'cs-page', undefined, `หน้า ${o.source_page}`));
+    pb.append(el('span', 'cs-bubble-text', undefined, text));
     patientLive.replaceChildren(pb);
   }
 
@@ -182,16 +181,12 @@ export function mountCaseScreen(
     groups.append(b);
   }
 
-  function showResult(text: string, opt: CaseOption | null, penalized: boolean, silentPage = false): void {
+  function showResult(text: string, opt: CaseOption | null, penalized: boolean): void {
     result.replaceChildren();
     result.classList.toggle('cs-penalized', penalized);
     result.append(el('span', 'cs-result-text', undefined, text));
-    if (opt !== null) {
-      if (opt.teammate !== '') result.append(' ', el('b', 'cs-team', undefined, `${TEAMMATE_NAMES_TH[opt.teammate]}`));
-      const pg = el('small', 'cs-page', undefined, `— Sabiston Ch.68 หน้า ${opt.source_page}`);
-      if (silentPage) pg.setAttribute('aria-hidden', 'true'); // the bubble already announces the page
-      result.append(' ', pg);
-    }
+    // Page references are shown only on the end-of-case summary (owner 2026-11-01).
+    if (opt !== null && opt.teammate !== '') result.append(' ', el('b', 'cs-team', undefined, `${TEAMMATE_NAMES_TH[opt.teammate]}`));
   }
 
   function renderHud(): void {
@@ -230,9 +225,8 @@ export function mountCaseScreen(
     const r = session.choose(o.id);
     if (o.stage === 'history') {
       showBubbles(o, r.result_th);
-      showResult('', o, r.penalized, true); // result line keeps only the source reference (existing contract)
-    }
-    else showResult(r.result_th, o, r.penalized);
+      showResult('', o, r.penalized); // the bubble carries the answer; the result line stays empty
+    } else showResult(r.result_th, o, r.penalized);
     logEntries.push({ opt: o });
     if (logList !== null) appendLogEntry(o, logList);
     renderHud();

@@ -59,6 +59,7 @@ function deps(over: Partial<GameDeps> = {}): GameDeps {
 }
 const q = (role: string) => ui.querySelector<HTMLElement>(`[data-role="${role}"]`);
 const clickText = (t: string) => [...ui.querySelectorAll('button')].find((b) => b.textContent?.trim() === t)?.click();
+const startRules = () => (q('rules-start') as HTMLElement | null)?.click();
 const clickOpt = (id: string) => ui.querySelector<HTMLElement>(`[data-option-id="${id}"]`)?.click();
 async function until(fn: () => unknown) {
   await vi.waitFor(() => expect(fn()).toBeTruthy());
@@ -134,6 +135,8 @@ describe('game flow', () => {
     const before = storage.getItem('breast-rpg.progress.v1');
     expect(before).toBeNull();
     ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    await until(() => q('rules'));
+    startRules();
     await until(() => q('options'));
     clickOpt('hx_1');
     expect(storage.getItem('breast-rpg.progress.v1')).toBeNull(); // nothing saved mid-case
@@ -153,6 +156,8 @@ describe('game flow', () => {
     storage.setItem('breast-rpg.profile.v1', '{"gender":"male"}');
     stop = await runGame(deps());
     ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    await until(() => q('rules'));
+    startRules();
     await until(() => q('options'));
     storage.failWrites = true;
     await playToEnd();
@@ -166,12 +171,20 @@ describe('game flow', () => {
     const createRoom = vi.fn(async () => room);
     stop = await runGame(deps({ createRoom }));
     ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    await until(() => q('rules'));
+    startRules();
     await until(() => q('options'));
     expect(room.calls).toContain('gender:female');
     await playToEnd();
     await until(() => q('summary'));
     expect(room.calls).not.toContain('dispose');
     clickText('เล่นเคสนี้ซ้ำ');
+    await until(() => q('rules'));
+    expect(q('options')).toBeNull();
+    expect(q('summary')).toBeNull();
+    const clearsBefore = room.calls.filter((c) => c === 'clear').length;
+    startRules();
+    expect(room.calls.filter((c) => c === 'clear').length).toBe(clearsBefore + 1); // markers cleared when play begins
     await until(() => q('options') && !q('summary'));
     expect(createRoom).toHaveBeenCalledTimes(1);
     expect(room.calls).toContain('clear');
@@ -189,6 +202,8 @@ describe('game flow', () => {
     const createRoom = () => new Promise<ExamRoom | null>((r) => { resolve = r; });
     stop = await runGame(deps({ createRoom }));
     ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    await until(() => q('rules'));
+    startRules();
     await until(() => q('loading'));
     clickText('กลับ');
     await until(() => q('case-list'));
@@ -203,9 +218,98 @@ describe('game flow', () => {
     const room = fakeRoom();
     const s = await runGame(deps({ createRoom: async () => room }));
     ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    await until(() => q('rules'));
+    startRules();
     await until(() => q('options'));
     s();
     expect(room.calls).toContain('dispose');
     expect(ui.childElementCount).toBe(0);
+  });
+
+  it('rulesScreenShownBeforeEveryCase_withBudgetFromCase_roomCreatedOnlyAfterStart', async () => {
+    storage.setItem('breast-rpg.profile.v1', '{"gender":"male"}');
+    const createRoom = vi.fn(async () => null);
+    stop = await runGame(deps({ createRoom }));
+    ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    expect(q('rules')).not.toBeNull();
+    expect(q('rules')?.textContent).toContain(`${(fixture as { action_budget: number }).action_budget} ครั้ง`);
+    expect(q('options')).toBeNull();
+    expect(createRoom).not.toHaveBeenCalled();
+    startRules();
+    await until(() => q('options'));
+    expect(q('rules')).toBeNull();
+    expect(createRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('rulesShownOnReplay_roomKeptUntilStart_andEveryReplay', async () => {
+    storage.setItem('breast-rpg.profile.v1', '{"gender":"male"}');
+    const room = fakeRoom();
+    const createRoom = vi.fn(async () => room);
+    stop = await runGame(deps({ createRoom }));
+    ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    startRules();
+    await until(() => q('options'));
+    for (let i = 0; i < 2; i++) {
+      await playToEnd();
+      await until(() => q('summary'));
+      clickText('เล่นเคสนี้ซ้ำ');
+      expect(q('rules')).not.toBeNull();
+      expect(q('summary')).toBeNull();
+      expect(room.calls).not.toContain('dispose');
+      startRules();
+      expect(q('options')).not.toBeNull();
+      expect(q('rules')).toBeNull();
+    }
+    expect(createRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('backFromRulesReturnsToListWithoutCreatingRoom', async () => {
+    storage.setItem('breast-rpg.profile.v1', '{"gender":"male"}');
+    const createRoom = vi.fn(async () => null);
+    stop = await runGame(deps({ createRoom }));
+    ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    q('rules-back')?.click();
+    expect(q('case-list')).not.toBeNull();
+    expect(q('rules')).toBeNull();
+    expect(createRoom).not.toHaveBeenCalled();
+  });
+
+  it('backFromReplayRulesDisposesRoom', async () => {
+    storage.setItem('breast-rpg.profile.v1', '{"gender":"male"}');
+    const room = fakeRoom();
+    stop = await runGame(deps({ createRoom: async () => room }));
+    ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    startRules();
+    await until(() => q('options'));
+    await playToEnd();
+    await until(() => q('summary'));
+    clickText('เล่นเคสนี้ซ้ำ');
+    q('rules-back')?.click();
+    expect(q('case-list')).not.toBeNull();
+    expect(room.calls.filter((c) => c === 'dispose')).toHaveLength(1);
+  });
+
+  it('stopWhileRulesShownCleansUp', async () => {
+    storage.setItem('breast-rpg.profile.v1', '{"gender":"male"}');
+    const s = await runGame(deps());
+    ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    s();
+    expect(ui.childElementCount).toBe(0);
+  });
+
+  it('noPageReferenceDuringPlay_pagesOnSummary', async () => {
+    storage.setItem('breast-rpg.profile.v1', '{"gender":"male"}');
+    stop = await runGame(deps());
+    ui.querySelector<HTMLElement>('[data-case-id="one"]')?.click();
+    startRules();
+    await until(() => q('options'));
+    clickOpt('hx_1');
+    clickText('สั่งตรวจ'); clickOpt('od_bad');
+    expect(ui.textContent).not.toMatch(/หน้า \d/);
+    expect(ui.textContent).not.toContain('Sabiston');
+    clickText('วินิจฉัย'); clickOpt('dx_1');
+    clickText('รักษา'); clickOpt('tx_1');
+    await until(() => q('summary'));
+    expect(q('summary')?.textContent).toMatch(/หน้า \d/);
   });
 });
