@@ -266,3 +266,24 @@
 - ถัดไป: หลังผ่าน → แก้ BI-RADS ใน fibroadenoma (รอบที่ 50 ต่อ)
 - **Task 11c เสร็จ (ยืนยัน):** ผู้ตรวจ Approved ไม่มี Critical/Important (ปุ่ม "กลับ" คงไว้ — ไม่รั่ว); Claude รัน `npm run e2e` เต็มชุดบน 93622ac: **46 ผ่าน / 16 ข้าม / 0 ล้ม**; ข้อเล็ก: แถบผลว่างหลังซักประวัติ → แก้ในรอบ BI-RADS
 - **กำลังเริ่ม:** เอเจนต์ผู้แก้เนื้อหา: BI-RADS 4A ในผล od_us ของ fibroadenoma + summary point BI-RADS 4 → biopsy (p828) + notes (4A = การตัดสินเจ้าของ) + แก้แถบผลว่าง → ผู้ตรวจ PDF → เจ้าของอนุมัติซ้ำ
+
+## รอบที่ 52 (2026-11-01) — BI-RADS ใน fibroadenoma (รออนุมัติซ้ำ)
+- commits **54e2572** `content: fibroadenoma BI-RADS 4A (owner 2026-11-01, pending re-approval)` + **fa3af95** `fix: hide empty result bar after history questions`; npm test 210, tsc/build/check:dist ผ่าน, e2e realCase+caseScreen 21 ผ่าน/17 ข้าม
+- od_us: "…ขนาดประมาณ 2 ซม. — BI-RADS 4A (สงสัยเล็กน้อย) แนะนำให้เจาะชิ้นเนื้อ" (p835); od_cnb: "ผลชิ้นเนื้อจากก้อน BI-RADS 4A เข้าได้กับ fibroadenoma ไม่พบมะเร็ง" (p829); summary ข้อ 4 ใหม่ (รวม 8 ข้อ) p828 ตาราง 68.2; notes §9 = 4A เป็นการตัดสินเจ้าของ + กฎเคส 12–14 ต้องมี BI-RADS ทุกผล imaging
+- **กำลังรัน:** ผู้ตรวจ PDF ตรวจซ้ำ #2 → ต่อท้าย `fibroadenoma-verification-rev2.md`; จากนั้น **เจ้าของอนุมัติซ้ำ** `docs/review/fibroadenoma.md` (blocker) — ระหว่างนี้เคสในเกมจริงมี BI-RADS แล้ว (แก้ใน public ตรง ๆ; ถ้าเจ้าของไม่อนุมัติให้ revert 54e2572)
+- ผู้ตรวจ PDF #2: ไม่มีข้อต้องแก้; แนะนำ quote สั้นลง + ให้หน้าสรุปบอกว่า 4A เป็นการจัดของรังสีแพทย์ในเคสนี้
+- **เจ้าของตอบ (ปุ่ม, 2026-11-01): "อนุมัติ"** ฉบับ BI-RADS 4A + เลือก **"เพิ่มคำอธิบาย"** ในหน้าสรุป → เอเจนต์กำลังแก้ summary ข้อ 4 (4A = การประเมินของรังสีแพทย์ในเคสนี้, BI-RADS เป็นการประเมินรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรค) + quote ใหม่ "Suspicious abnormality; 4a (2%—10% malignant) … Perform biopsy" → commit `content: fibroadenoma BI-RADS summary clarification (owner-approved 2026-11-01)`
+
+## รอบที่ 53 (2026-11-01) — fibroadenoma BI-RADS เสร็จ (เจ้าของอนุมัติแล้ว) + ลิงก์ทดลอง v7
+- commit **a0c191f** summary ข้อ 4 (p828): "ผิดปกติที่น่าสงสัย", ในเคสนี้รังสีแพทย์จัด 4A จึงต้องเจาะชิ้นเนื้อ, BI-RADS = การประเมินรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรค; quote "Suspicious abnormality; 4a (2%—10% malignant) … Perform biopsy"; notes §9/§9.1; npm test 210, realCase e2e 4/4
+- ลิงก์ทดลองเล่น **เวอร์ชัน 7** (BI-RADS 4A) ที่ URL เดิม — **ตอนนี้เจ้าของแชร์เป็น "Anyone with the link"** (อัปเดตเห็นทันที) — ระวัง: เผยแพร่เฉพาะเนื้อหาที่เจ้าของอนุมัติแล้ว
+- HEAD ก่อน commit นี้ = a0c191f; Task 11 (+11c, 11d) เสร็จทั้งหมด
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 53 — แทนรอบ 50)
+1. **Task 12 abscess/mastitis** (Claude): ร่างจาก PDF ตามกฎ: ตัวหลอก not_indicated ทุกขั้นเท่าที่มีหน้ารองรับ (หรือเจ้าของตัดสิน), **ผล imaging ทุกข้อมี BI-RADS (หมวด = การตัดสินเจ้าของ; ความหมายอ้าง p828)**, scene_cue ทุกตัวเลือก, ไม่มีเลขหน้าในหน้าเล่น (UI จัดการแล้ว) → ผู้ตรวจ PDF → เจ้าของยืนยันเฉลย/หมวด BI-RADS
+2. Task 13 papilloma + nipple discharge, Task 14 DCIS (แบบเดียวกัน)
+3. final whole-branch review (opus) → finishing branch (ถามก่อน merge/push)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง; แต่งข้อมูลการแพทย์ที่ไม่มีหน้ารองรับโดยไม่บันทึกว่าเป็นการตัดสินเจ้าของ
+- **เจ้าของ:** ลองเล่น v7; อ่าน `docs/deploy.md`; สิทธิ์ใช้ textbook (PDF "For personal use only" — ลิงก์ทดลองแชร์สาธารณะแล้ว ควรตรวจ); อุปกรณ์นักศึกษา
+- **คำถามค้างเจ้าของ:** เริ่ม Task 12 เลยไหม
+- ไม่มีเอเจนต์ที่กำลังรัน
