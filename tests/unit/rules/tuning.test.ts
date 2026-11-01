@@ -11,6 +11,7 @@ describe('tuning', () => {
       xp_penalty_missing_required: 30,
       xp_penalty_wrong_diagnosis: 40,
       xp_penalty_wrong_treatment: 40,
+      xp_penalty_out_of_order: 20,
       stability_start: 100,
       stability_drop_per_delay: 25,
       xp_per_level: 300,

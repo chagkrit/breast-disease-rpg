@@ -1,5 +1,7 @@
 // Rules for one case. Pure logic, no UI. Ported from GDScript case_session.gd (tag godot-final).
-// Only `not_indicated` options are ever penalized, in every stage.
+// Only `not_indicated` options are ever penalized, in every stage — plus out-of-order steps (owner 2026-11-01):
+// an option whose `requires_before` is not done yet, or a stage entered while a `required` history/exam/order
+// option of an EARLIER stage is still undone (once per stage), or a treatment before any diagnosis.
 // Authoring rule: the correct diagnosis/treatment is tagged `required`, textbook-valid
 // alternatives `acceptable` (no penalty, no delay; an acceptable diagnosis gives no credit and the
 // case continues; an acceptable treatment ends the case as correct), wrong ones `not_indicated`.
@@ -9,6 +11,11 @@ import type { Tuning } from './tuning';
 
 export const BUDGET_OUT_REASON_PREFIX_TH = 'ยังไม่ได้เลือกการรักษาที่ถูกต้องภายในงบการกระทำ: ';
 export const DEFAULT_DELAY_TEXT_TH = 'ล่าช้า';
+export const OUT_OF_ORDER_PREFIX_TH = 'ลำดับขั้นตอนไม่ถูกต้อง: ต้องทำ ';
+export const OUT_OF_ORDER_MID_TH = ' ก่อน แล้วจึงทำ ';
+export const OUT_OF_ORDER_REASON_PREFIX_TH = 'ทำผิดลำดับ: ';
+export const CHOOSE_DIAGNOSIS_TH = 'การวินิจฉัย';
+const STAGE_ORDER: readonly Stage[] = ['history', 'exam', 'order', 'diagnosis', 'treatment'];
 const REQUIRED_STAGES: readonly Stage[] = ['history', 'exam', 'order'];
 
 export interface ChoiceResult {
@@ -41,6 +48,7 @@ export class CaseSession {
   private diagnosisCorrect = false;
   private treatmentCorrect = false;
   private readonly reasons: PageText[] = [];
+  private readonly stagesOrderPenalized = new Set<Stage>();
 
   constructor(data: CaseData, tuning: Tuning) {
     this.data = data;
@@ -78,7 +86,15 @@ export class CaseSession {
     if (this.chosen.includes(opt.id)) return result;
     this.chosen.push(opt.id);
     this.budgetLeft -= 1;
-    result.penalized = this.apply(opt);
+    // A not_indicated choice already costs XP; it never also costs an order penalty.
+    const missing = opt.tag === 'not_indicated' ? undefined : (this.missingPrerequisite(opt) ?? this.missingStagePrerequisite(opt));
+    if (missing !== undefined) {
+      // before apply(): a treatment finishes the case, and the order reason should precede missing-step reasons
+      this.stagesOrderPenalized.add(opt.stage);
+      this.penalizeOrder(opt, missing);
+      result.result_th = `${OUT_OF_ORDER_PREFIX_TH}${missing}${OUT_OF_ORDER_MID_TH}${opt.label_th}\n${opt.result_th}`;
+    }
+    result.penalized = this.apply(opt) || missing !== undefined;
     if (!this.finished && this.budgetLeft <= 0) this.endByBudget();
     result.finished = this.finished;
     return result;
@@ -128,6 +144,35 @@ export class CaseSession {
         if (wrong) this.penalize(opt, this.tuning.xp_penalty_not_indicated);
         return wrong;
     }
+  }
+
+  /** First `requires_before` option not yet chosen (checked before this choice is recorded as done). */
+  private missingPrerequisite(opt: CaseOption): string | undefined {
+    for (const id of opt.requires_before ?? []) {
+      if (!this.chosen.slice(0, -1).includes(id)) return this.find(id)?.label_th ?? id;
+    }
+    return undefined;
+  }
+
+  /** Label of the first undone step an earlier stage needs (once per stage), or undefined. */
+  private missingStagePrerequisite(opt: CaseOption): string | undefined {
+    if (this.stagesOrderPenalized.has(opt.stage)) return undefined;
+    const done = this.chosen.slice(0, -1);
+    const at = STAGE_ORDER.indexOf(opt.stage);
+    for (const o of this.data.options) {
+      const before = STAGE_ORDER.indexOf(o.stage) < at;
+      if (before && o.tag === 'required' && REQUIRED_STAGES.includes(o.stage) && !done.includes(o.id)) return o.label_th;
+    }
+    if (opt.stage === 'treatment' && !this.data.options.some((o) => o.stage === 'diagnosis' && done.includes(o.id))) {
+      return CHOOSE_DIAGNOSIS_TH;
+    }
+    return undefined;
+  }
+
+  private penalizeOrder(opt: CaseOption, prereqLabel: string): void {
+    this.xpPenalty += this.tuning.xp_penalty_out_of_order;
+    this.delaySteps += 1;
+    this.reasons.push({ text_th: `${OUT_OF_ORDER_REASON_PREFIX_TH}${opt.label_th} (ต้องทำ ${prereqLabel} ก่อน)`, source_page: opt.source_page });
   }
 
   private penalize(opt: CaseOption, xp: number): void {

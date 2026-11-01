@@ -256,3 +256,21 @@ describe('loadCase (new rules and robustness)', () => {
     }
   });
 });
+
+describe('requires_before', () => {
+  const base = () => JSON.parse(readFileSync('tests/fixtures/case_session.json', 'utf8'));
+  it('accepts a valid prerequisite and rejects unknown / self / non-array', () => {
+    const ok = base();
+    ok.options[1].requires_before = [ok.options[0].id];
+    expect(loadCase(ok).ok).toBe(true);
+    const unknown = base();
+    unknown.options[1].requires_before = ['nope'];
+    expect(loadCase(unknown).errors.join(' ')).toContain("'nope' does not reference any option");
+    const self = base();
+    self.options[1].requires_before = [self.options[1].id];
+    expect(loadCase(self).errors.join(' ')).toContain('cannot require itself');
+    const bad = base();
+    bad.options[1].requires_before = 'hx_1';
+    expect(loadCase(bad).errors.join(' ')).toContain('requires_before: must be an array');
+  });
+});

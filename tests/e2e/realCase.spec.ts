@@ -43,7 +43,7 @@ async function startReal(page: Page, label: string, p: string) {
   await page.locator('[data-case-id="fibroadenoma"]').click();
   await role(page, 'rules').waitFor();
   await expect(role(page, 'options')).toHaveCount(0);
-  await expect(page.locator('[data-role="rule"]')).toHaveCount(6);
+  await expect(page.locator('[data-role="rule"]')).toHaveCount(7);
   await expect(page.locator('[data-role="rules-list"]')).toContainText('ครั้ง');
   await expect(page.locator('[data-role="rules-list"]')).toContainText('+100 XP');
   await page.evaluate(() => document.fonts.ready);
@@ -134,6 +134,8 @@ test('real case on 390x844: menu never covers HUD/log button; bubbles never cove
 
   const check = async () => {
     await noPageRefs(page);
+    // layout at rest: the menu-height observer (log button position) settles within two frames
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const r = await page.evaluate(() => {
       const rect = (e: Element) => e.getBoundingClientRect();
       const hud = rect(document.querySelector('.cs-hud') as Element);

@@ -132,7 +132,8 @@
       "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อจากก้อน BI-RADS 4A เข้าได้กับ fibroadenoma ไม่พบมะเร็ง",
       "teammate": "pathologist",
       "source_page": 829,
-      "scene_cue": "biopsy"
+      "scene_cue": "biopsy",
+      "requires_before": ["od_us"]
     },
     {
       "id": "od_excisional_dx",

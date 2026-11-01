@@ -186,6 +186,8 @@ test('mobile 390x844: menu never covers HUD/log button; bubbles never cover or b
   await page.evaluate(() => document.fonts.ready);
 
   const check = async (label: string) => {
+    // layout at rest: the menu-height observer (log button position) settles within two frames
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const r = await page.evaluate(() => {
       const rect = (e: Element) => e.getBoundingClientRect();
       const hud = rect(document.querySelector('.cs-hud') as Element);

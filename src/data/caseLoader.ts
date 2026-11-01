@@ -106,6 +106,13 @@ function loadOptions(d: Rec, out: CaseOption[], ctx: string, errors: string[]): 
       errors.push(`${where} scene_cue: unknown scene_cue '${show(cueRaw)}' (allowed: ${SCENE_CUES.join(', ')})`);
     }
     const source_page = checkPage(item, where, errors);
+    const reqRaw = 'requires_before' in item ? item['requires_before'] : [];
+    let requires_before: string[] = [];
+    if (!Array.isArray(reqRaw) || !reqRaw.every((x): x is string => typeof x === 'string' && x.length > 0)) {
+      errors.push(`${where} requires_before: must be an array of option ids`);
+    } else {
+      requires_before = [...reqRaw];
+    }
     out.push({
       id,
       stage: isMember(STAGES, stageRaw) ? stageRaw : ('history' as Stage),
@@ -115,6 +122,7 @@ function loadOptions(d: Rec, out: CaseOption[], ctx: string, errors: string[]): 
       teammate: isMember(TEAMMATES, mateRaw) ? mateRaw : ('' as Teammate),
       source_page,
       scene_cue: isMember(SCENE_CUES, cueRaw) ? cueRaw : ('none' as SceneCue),
+      ...(requires_before.length > 0 ? { requires_before } : {}),
     });
   });
 }
@@ -193,6 +201,12 @@ function build(raw: unknown): CaseLoadResult {
 
   const options: CaseOption[] = [];
   loadOptions(d, options, ctx, errors);
+  for (const o of options) {
+    for (const r of o.requires_before ?? []) {
+      if (r === o.id) errors.push(`[${ctx}] options[${o.id}] requires_before: cannot require itself`);
+      else if (!options.some((x) => x.id === r)) errors.push(`[${ctx}] options[${o.id}] requires_before: '${r}' does not reference any option`);
+    }
+  }
   const correct_diagnosis_id = checkCorrectId(d, 'correct_diagnosis_id', 'diagnosis', options, ctx, errors);
   const correct_treatment_id = checkCorrectId(d, 'correct_treatment_id', 'treatment', options, ctx, errors);
   const delay_outcomes: PageText[] = [];

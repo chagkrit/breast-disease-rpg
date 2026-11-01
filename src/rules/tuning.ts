@@ -6,6 +6,7 @@ export interface Tuning {
   xp_penalty_missing_required: number;
   xp_penalty_wrong_diagnosis: number;
   xp_penalty_wrong_treatment: number;
+  xp_penalty_out_of_order: number;
   stability_start: number;
   stability_drop_per_delay: number;
   xp_per_level: number;
@@ -17,6 +18,7 @@ export const DEFAULT_TUNING: Tuning = Object.freeze({
   xp_penalty_missing_required: 30,
   xp_penalty_wrong_diagnosis: 40,
   xp_penalty_wrong_treatment: 40,
+  xp_penalty_out_of_order: 20,
   stability_start: 100,
   stability_drop_per_delay: 25,
   xp_per_level: 300,

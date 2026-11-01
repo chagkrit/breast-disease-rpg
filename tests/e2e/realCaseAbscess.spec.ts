@@ -138,6 +138,27 @@ test('abscess: correct path +100 no delay; od_mammo reason + page and -20; budge
   await expect(role(page, 'delay')).toContainText(DELAY);
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ 0/);
   await shot(page, `07-summary-delay-${p}`);
+
+  // Run 4: aspiration BEFORE ultrasound -> out-of-order message, -20, reason shown in the summary
+  await restart(page);
+  await pick(page, 'hx_symptom_course');
+  await pick(page, 'hx_pregnancy_lactation');
+  await group(page, 'ตรวจร่างกาย').click();
+  await pick(page, 'ex_vitals');
+  await pick(page, 'ex_inspection');
+  await pick(page, 'ex_palpation');
+  await group(page, 'สั่งตรวจ').click();
+  await pick(page, 'od_aspiration');
+  await expect(role(page, 'result')).toContainText('ลำดับขั้นตอนไม่ถูกต้อง');
+  await pick(page, 'od_us');
+  await group(page, 'วินิจฉัย').click();
+  await pick(page, 'dx_lactational_abscess');
+  await group(page, 'รักษา').click();
+  await pick(page, 'tx_antibiotics_emptying');
+  await role(page, 'summary').waitFor({ timeout: 15_000 });
+  await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]20/);
+  await expect(role(page, 'reason')).toContainText('ทำผิดลำดับ');
+  await shot(page, `07b-summary-out-of-order-${p}`);
   expect(errors).toEqual([]);
 });
 
@@ -150,6 +171,8 @@ test('abscess on 390x844: menu never covers HUD/log; bubbles never block options
   await startCase(page);
   const check = async () => {
     await noPageRefs(page);
+    // layout at rest: the menu-height observer (log button position) settles within two frames
+    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
     const r = await page.evaluate(() => {
       const rect = (e: Element) => e.getBoundingClientRect();
       const hud = rect(document.querySelector('.cs-hud') as Element);

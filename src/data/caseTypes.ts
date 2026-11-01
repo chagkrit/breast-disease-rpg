@@ -24,6 +24,8 @@ export interface CaseOption {
   teammate: Teammate;
   source_page: number;
   scene_cue: SceneCue;
+  /** Option ids that must already be chosen before this one (correct step order); choosing it earlier costs XP. Optional. */
+  requires_before?: string[];
 }
 
 export interface PageText {

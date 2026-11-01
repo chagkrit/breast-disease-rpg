@@ -23,11 +23,11 @@ const q = (role: string) => root.querySelector<HTMLElement>(`[data-role="${role}
 const items = () => [...root.querySelectorAll<HTMLElement>('[data-role="rule"]')];
 
 describe('mountRules', () => {
-  it('showsSixRulesWithBudgetAndTuningNumbers', () => {
-    const t: Tuning = { ...DEFAULT_TUNING, xp_correct: 111, xp_penalty_not_indicated: 22, xp_penalty_missing_required: 33, xp_penalty_wrong_diagnosis: 44, xp_penalty_wrong_treatment: 55 };
+  it('showsSevenRulesWithBudgetAndTuningNumbers', () => {
+    const t: Tuning = { ...DEFAULT_TUNING, xp_correct: 111, xp_penalty_not_indicated: 22, xp_penalty_missing_required: 33, xp_penalty_wrong_diagnosis: 44, xp_penalty_wrong_treatment: 55, xp_penalty_out_of_order: 66 };
     mountRules(root, data(12), t, () => {});
     const rows = items();
-    expect(rows).toHaveLength(6);
+    expect(rows).toHaveLength(7);
     expect(rows[0]!.textContent).toBe('คุณมีโควตา 12 ครั้ง ตั้งแต่ซักประวัติ ตรวจร่างกาย สั่งตรวจ วินิจฉัย จนถึงรักษา — ทุกการเลือกใช้โควตา 1 ครั้ง ถ้าโควตาหมดก่อนเลือกการรักษา ผู้ป่วยจะล่าช้า');
     expect(rows[0]!.querySelector('b')!.textContent).toBe('12 ครั้ง');
     expect(rows[1]!.textContent).toContain('เสีย 22 XP');
@@ -37,9 +37,11 @@ describe('mountRules', () => {
     expect(rows[3]!.textContent).toContain('เสีย 33 XP ต่อข้อ');
     expect(rows[3]!.textContent).toContain('วินิจฉัยผิดเสีย 44 XP');
     expect(rows[3]!.textContent).toContain('รักษาผิดเสีย 55 XP');
-    expect(rows[4]!.textContent).toContain('+111 XP');
-    expect(rows[4]!.querySelector('b')!.textContent).toBe('+111 XP');
-    expect(rows[5]!.textContent).toBe('หน้าอ้างอิงจาก textbook และเหตุผลที่เสียคะแนนจะแสดงในหน้าสรุปหลังจบเคส');
+    expect(rows[4]!.textContent).toContain('ซักประวัติ → ตรวจร่างกาย → สั่งตรวจ → วินิจฉัย → รักษา');
+    expect(rows[4]!.querySelector('b')!.textContent).toBe('เสีย 66 XP');
+    expect(rows[5]!.textContent).toContain('+111 XP');
+    expect(rows[5]!.querySelector('b')!.textContent).toBe('+111 XP');
+    expect(rows[6]!.textContent).toBe('หน้าอ้างอิงจาก textbook และเหตุผลที่เสียคะแนนจะแสดงในหน้าสรุปหลังจบเคส');
   });
 
   it('numbersFollowDefaultTuningAndCaseBudget_notHardCoded', () => {

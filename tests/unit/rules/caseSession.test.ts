@@ -61,6 +61,7 @@ describe('CaseSession', () => {
 
   it('acceptableOptionNeverPenalized', () => {
     const s = session();
+    run(s, ['hx_1', 'ex_1']); // in stage order (out-of-order steps cost XP since 2026-11-01)
     expect(s.choose('od_ok').penalized).toBe(false);
     run(s, FULL);
     const o = s.outcome();
@@ -72,6 +73,7 @@ describe('CaseSession', () => {
   it('optionNotInTextbookIsNeverPenalized', () => {
     // A choice the textbook does not list is authored as `acceptable`: no XP cost, no delay.
     const s = session(retag('od_bad', 'acceptable'));
+    run(s, ['hx_1', 'ex_1']);
     expect(s.choose('od_bad').penalized).toBe(false);
     run(s, FULL);
     const o = s.outcome();
@@ -98,9 +100,9 @@ describe('CaseSession', () => {
     run(s, ['od_ok', 'dx_1']);
     expect(s.isFinished()).toBe(true);
     const o = s.outcome();
-    // 2 missing required (hx_1, ex_1) + 1 for no treatment
-    expect(o.delay_steps).toBe(3);
-    expect(o.xp_delta).toBe(-60);
+    // 2 out-of-order stages (order, diagnosis entered before hx_1/ex_1) + 2 missing required (hx_1, ex_1) + 1 for no treatment
+    expect(o.delay_steps).toBe(5);
+    expect(o.xp_delta).toBe(-100);
     expect(o.diagnosis_correct).toBe(true);
     expect(o.delay_text_th).toBe('ล่าช้ามาก');
   });
@@ -109,12 +111,15 @@ describe('CaseSession', () => {
     const s = session();
     run(s, ['hx_1', 'dx_1', 'tx_1']);
     const o = s.outcome();
-    expect(o.delay_steps).toBe(1);
-    expect(o.xp_delta).toBe(-30);
-    expect(o.stability).toBe(75);
-    expect(o.reasons).toHaveLength(1);
-    expect(o.reasons[0]?.source_page).toBe(830);
-    expect(o.reasons[0]?.text_th).toBe('ตรวจร่างกายสมมติ');
+    // ex_1 skipped: diagnosis and treatment stages each entered out of order (-20 x2) + missing required (-30)
+    expect(o.delay_steps).toBe(3);
+    expect(o.xp_delta).toBe(-70);
+    expect(o.stability).toBe(25);
+    expect(o.reasons).toHaveLength(3);
+    expect(o.reasons[2]?.source_page).toBe(830);
+    expect(o.reasons[2]?.text_th).toBe('ตรวจร่างกายสมมติ');
+    expect(o.reasons[0]?.text_th).toContain('ทำผิดลำดับ');
+    expect(o.reasons[1]?.text_th).toContain('ทำผิดลำดับ');
   });
 
   it('wrongDiagnosisPenalized', () => {
@@ -136,7 +141,9 @@ describe('CaseSession', () => {
     const o = s.outcome();
     expect(o.diagnosis_correct).toBe(false);
     expect(o.treatment_correct).toBe(true);
-    expect(o.xp_delta).toBe(0);
+    // treatment before any diagnosis is out of order
+    expect(o.xp_delta).toBe(-DEFAULT_TUNING.xp_penalty_out_of_order);
+    expect(o.reasons[0]?.text_th).toContain('การวินิจฉัย');
   });
 
   it('wrongTreatmentEndsCase', () => {
@@ -251,6 +258,7 @@ describe('CaseSession', () => {
 
   it('acceptableDiagnosisNoPenaltyNoCreditCaseContinues', () => {
     const s = session(retag('dx_2', 'acceptable'));
+    run(s, ['hx_1', 'ex_1']);
     const r = s.choose('dx_2');
     expect(r.penalized).toBe(false);
     expect(r.finished).toBe(false);
@@ -384,5 +392,38 @@ describe('CaseSession', () => {
     const b = s.outcome();
     expect(b.reasons).toHaveLength(1);
     expect(b.xp_delta).toBe(-20);
+  });
+
+  it('out-of-order step (requires_before not yet chosen) costs XP and a delay step; in order costs nothing', () => {
+    const order = (d: CaseData): void => {
+      d.options.find((o) => o.id === 'ex_1')!.requires_before = ['hx_1'];
+    };
+    const early = session(order);
+    const r = early.choose('ex_1');
+    expect(r.penalized).toBe(true);
+    expect(r.result_th).toContain('ลำดับขั้นตอนไม่ถูกต้อง');
+    run(early, ['hx_1', 'dx_1', 'tx_1']);
+    const o = early.outcome();
+    expect(o.delay_steps).toBe(1);
+    expect(o.xp_delta).toBe(-DEFAULT_TUNING.xp_penalty_out_of_order);
+    expect(o.reasons[0]?.text_th).toContain('ทำผิดลำดับ');
+
+    const ok = session(order);
+    expect(ok.choose('hx_1').penalized).toBe(false);
+    expect(ok.choose('ex_1').penalized).toBe(false);
+    run(ok, ['dx_1', 'tx_1']);
+    expect(ok.outcome().xp_delta).toBe(100);
+  });
+
+  it('stage order: a stage entered before earlier required steps costs XP once per stage; in order costs nothing', () => {
+    const s = session();
+    const r = s.choose('od_ok'); // order stage before hx_1 / ex_1
+    expect(r.penalized).toBe(true);
+    expect(r.result_th).toContain('ลำดับขั้นตอนไม่ถูกต้อง');
+    expect(s.choose('od_bad').penalized).toBe(true); // not_indicated penalty only, no second order penalty
+    run(s, ['hx_1', 'ex_1', 'dx_1', 'tx_1']);
+    const o = s.outcome();
+    expect(o.xp_delta).toBe(-DEFAULT_TUNING.xp_penalty_out_of_order - DEFAULT_TUNING.xp_penalty_not_indicated);
+    expect(o.delay_steps).toBe(2);
   });
 });

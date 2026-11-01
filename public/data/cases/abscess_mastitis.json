@@ -109,7 +109,7 @@
       "stage": "order",
       "label_th": "ส่งตรวจอัลตราซาวนด์เต้านม (breast ultrasonography)",
       "tag": "required",
-      "result_th": "รังสีแพทย์: พบลักษณะเข้าได้กับฝี (abscess) ขนาดประมาณ 3.5 ซม. ที่เต้านมขวาด้านนอก ใช้อัลตราซาวนด์นำทางการเจาะดูดหนองได้ — BI-RADS 2 (ไม่ร้าย) การเจาะดูดหนองทำเพื่อรักษาฝี ไม่ได้ทำเพราะหมวด BI-RADS",
+      "result_th": "รังสีแพทย์: พบลักษณะเข้าได้กับฝี (abscess) ขนาดประมาณ 3.5 ซม. ที่เต้านมขวาด้านนอก",
       "teammate": "radiologist",
       "source_page": 835,
       "scene_cue": "imaging"
@@ -119,7 +119,7 @@
       "stage": "order",
       "label_th": "ส่งตรวจ mammography",
       "tag": "not_indicated",
-      "result_th": "รังสีแพทย์: ไม่จำเป็นในผู้ป่วยรายนี้ (เต้านมที่ปวดและกำลังให้นมบุตร) อัลตราซาวนด์ช่วยบอกลักษณะของฝีและใช้นำทางการเจาะดูดหนองได้",
+      "result_th": "รังสีแพทย์: ไม่จำเป็นในผู้ป่วยรายนี้ (เต้านมที่ปวดและกำลังให้นมบุตร)",
       "teammate": "radiologist",
       "source_page": 835,
       "scene_cue": "imaging"
@@ -132,7 +132,8 @@
       "result_th": "รังสีแพทย์: เจาะดูดได้หนองข้นประมาณ 10 มล. ก้อนยุบลง ส่งหนองเพาะเชื้อ ผลเพาะเชื้อพบ Staphylococcus aureus",
       "teammate": "radiologist",
       "source_page": 835,
-      "scene_cue": "biopsy"
+      "scene_cue": "biopsy",
+      "requires_before": ["od_us"]
     },
     {
       "id": "od_cbc",
@@ -293,11 +294,6 @@
       "text_th": "การผ่าตัดเปิดระบายหนองสงวนไว้สำหรับฝีที่ไม่หายหลังเจาะดูดและให้ยาปฏิชีวนะ ซึ่งมักเป็นฝีหลายช่อง",
       "source_page": 835,
       "quote_en": "surgical incision and drainage should be reserved for abscesses that do not resolve after aspiration and treatment with antibiotics"
-    },
-    {
-      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 2 (ไม่ร้าย) ตรวจคัดกรองปีละครั้งตามปกติ หมวด 3 (น่าจะไม่ร้าย <2%) ติดตามระยะสั้น 6 เดือน หมวด 4–5 ต้องเจาะชิ้นเนื้อ — ในเคสนี้รังสีแพทย์ประเมินฝีเป็น BI-RADS 2 ส่วนการเจาะดูดหนองทำเพื่อรักษาฝี ไม่ได้ทำเพราะหมวด BI-RADS หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
-      "source_page": 828,
-      "quote_en": "Benign finding (0% chance of malignancy) … Annual screening"
     },
     {
       "text_th": "ผิวบวมแบบเปลือกส้ม (peau d'orange) เป็นลักษณะเด่นของมะเร็งเต้านมชนิดอักเสบ แต่ก็พบใน mastitis เฉียบพลันได้ จึงต้องแยกสองภาวะนี้ออกจากกัน",
