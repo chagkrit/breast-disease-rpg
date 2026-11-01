@@ -1,0 +1,298 @@
+{
+  "id": "abscess_mastitis",
+  "title_th": "เต้านมขวาปวด บวม แดง",
+  "vignette_th": "คุณนภัสสร (นามสมมติ) อายุ 29 ปี มาห้องตรวจเพราะเต้านมขวาปวด บวม และแดง เธอบอกว่า \"ปวดมากจนนอนไม่ค่อยหลับเลยค่ะ ไม่รู้ว่าเป็นอะไร\"",
+  "action_budget": 12,
+  "options": [
+    {
+      "id": "hx_symptom_course",
+      "stage": "history",
+      "label_th": "ถามประวัติอาการ: เริ่มเมื่อไร มีไข้หรือไม่ คลำได้ก้อนหรือไม่ มีน้ำออกจากหัวนมหรือไม่",
+      "tag": "required",
+      "result_th": "\"เริ่มปวดเต้านมขวา แดงและบวมมา 5 วันค่ะ 2 วันนี้มีไข้ด้วย คลำแล้วเจอเป็นก้อนเจ็บ ๆ ไม่มีน้ำแปลก ๆ ออกจากหัวนมค่ะ\"",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_pregnancy_lactation",
+      "stage": "history",
+      "label_th": "ถามประวัติการตั้งครรภ์และการให้นมบุตรในช่วงที่ผ่านมา",
+      "tag": "required",
+      "result_th": "\"คลอดลูกคนแรกเมื่อ 4 สัปดาห์ก่อนค่ะ ให้นมแม่ทั้งสองข้างทุก 2–3 ชั่วโมง ก่อนเริ่มปวดหัวนมขวามีรอยแตกเป็นแผลเล็กน้อยค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_smoking_diabetes",
+      "stage": "history",
+      "label_th": "ถามประวัติการสูบบุหรี่และโรคเบาหวาน",
+      "tag": "acceptable",
+      "result_th": "\"ไม่สูบบุหรี่ ไม่เป็นเบาหวานค่ะ\"",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_prior_breast",
+      "stage": "history",
+      "label_th": "ถามประวัติโรคเต้านมเดิม การตรวจภาพเต้านม หรือการเจาะชิ้นเนื้อที่เคยทำ",
+      "tag": "acceptable",
+      "result_th": "\"ไม่เคยเป็นโรคเต้านม ไม่เคยตรวจภาพหรือเจาะชิ้นเนื้อมาก่อนค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_family",
+      "stage": "history",
+      "label_th": "ถามประวัติมะเร็งในครอบครัว โดยเฉพาะมะเร็งเต้านมและมะเร็งรังไข่",
+      "tag": "acceptable",
+      "result_th": "\"ไม่มีญาติเป็นมะเร็งเต้านมหรือมะเร็งรังไข่ค่ะ\"",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "ex_vitals",
+      "stage": "exam",
+      "label_th": "วัดสัญญาณชีพ โดยเฉพาะอุณหภูมิร่างกาย",
+      "tag": "required",
+      "result_th": "มีไข้ อุณหภูมิร่างกาย 38.6 °C",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "inspect"
+    },
+    {
+      "id": "ex_inspection",
+      "stage": "exam",
+      "label_th": "ตรวจดูเต้านมในท่านั่ง: ความไม่สมมาตร ผิวหนัง และหัวนม",
+      "tag": "required",
+      "result_th": "เต้านมขวาบวมกว่าข้างซ้าย ผิวหนังด้านนอกของเต้านมขวาแดง หัวนมขวามีรอยแตกเล็กน้อย หัวนมไม่บุ๋ม ไม่มีแผลที่ผิวหนัง ไม่มีผิวบวมแบบเปลือกส้ม (peau d'orange)",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "inspect"
+    },
+    {
+      "id": "ex_palpation",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านอนหงาย ยกแขนเหนือศีรษะ และบรรยายสิ่งที่คลำพบ",
+      "tag": "required",
+      "result_th": "เต้านมขวาด้านนอกบวมและกดเจ็บมาก คลำได้ก้อนกดเจ็บขนาดประมาณ 4 ซม. เต้านมซ้ายปกติ",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "ex_nodes",
+      "stage": "exam",
+      "label_th": "คลำต่อมน้ำเหลืองที่รักแร้ เหนือไหปลาร้า และใต้ไหปลาร้า",
+      "tag": "acceptable",
+      "result_th": "ไม่คลำพบต่อมน้ำเหลืองโตทั้งสองข้าง",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_axilla"
+    },
+    {
+      "id": "ex_sitting_only",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านั่งอย่างเดียว ไม่ให้ผู้ป่วยนอนราบ",
+      "tag": "not_indicated",
+      "result_th": "ไม่ใช่วิธีที่ถูก: ตำราระบุว่าการคลำเต้านมทำในท่านอนหงายบนพื้นแข็งเสมอ โดยยกแขนเหนือศีรษะ และกดเนื้อเต้านมเข้าหาผนังทรวงอก คลำทีละส่วนอย่างเป็นระบบ",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "od_us",
+      "stage": "order",
+      "label_th": "ส่งตรวจอัลตราซาวนด์เต้านม (breast ultrasonography)",
+      "tag": "required",
+      "result_th": "รังสีแพทย์: พบลักษณะเข้าได้กับฝี (abscess) ขนาดประมาณ 3.5 ซม. ที่เต้านมขวาด้านนอก ร่วมกับการอักเสบของเนื้อเต้านมโดยรอบ ใช้อัลตราซาวนด์นำทางการเจาะดูดหนองได้ — BI-RADS 3 (น่าจะไม่ร้าย) แนะนำตรวจติดตามระยะสั้น การเจาะดูดหนองทำเพื่อรักษาฝี ไม่ได้ทำเพราะหมวด BI-RADS",
+      "teammate": "radiologist",
+      "source_page": 835,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "od_aspiration",
+      "stage": "order",
+      "label_th": "เจาะดูดหนองด้วยเข็ม นำทางด้วยอัลตราซาวนด์ (US-guided needle aspiration)",
+      "tag": "required",
+      "result_th": "รังสีแพทย์: เจาะดูดได้หนองข้นประมาณ 10 มล. ก้อนยุบลง ส่งหนองเพาะเชื้อ ผลเพาะเชื้อพบ Staphylococcus aureus",
+      "teammate": "radiologist",
+      "source_page": 835,
+      "scene_cue": "biopsy"
+    },
+    {
+      "id": "od_cbc",
+      "stage": "order",
+      "label_th": "ส่งตรวจความสมบูรณ์ของเม็ดเลือด (CBC)",
+      "tag": "acceptable",
+      "result_th": "เม็ดเลือดขาวสูง (leukocytosis)",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "none"
+    },
+    {
+      "id": "od_prolactin",
+      "stage": "order",
+      "label_th": "ส่งตรวจระดับฮอร์โมน prolactin ในเลือด",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราให้ตรวจ prolactin ในเลือดเมื่อมีน้ำนมไหลจากหัวนมทั้งสองข้าง (galactorrhea) ในผู้ที่ไม่ได้ให้นมบุตรและไม่ได้เพิ่งให้นมบุตร ผู้ป่วยรายนี้กำลังให้นมบุตรและไม่มีอาการนี้",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "none"
+    },
+    {
+      "id": "od_staging_ct_bone",
+      "stage": "order",
+      "label_th": "ส่งตรวจ CT scan และ bone scan เพื่อหาการแพร่กระจาย",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่า CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยมะเร็งที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory ผู้ป่วยรายนี้ยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็ง",
+      "teammate": "radiologist",
+      "source_page": 843,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "dx_lactational_abscess",
+      "stage": "diagnosis",
+      "label_th": "เต้านมอักเสบติดเชื้อจากการให้นมบุตร ร่วมกับฝีเต้านม (lactational mastitis with breast abscess)",
+      "tag": "required",
+      "result_th": "การติดเชื้อของเต้านมจากการให้นมบุตรเชื่อว่าเกิดจากเชื้อแบคทีเรียเข้าทางหัวนมสู่ระบบท่อน้ำนม มีไข้ เม็ดเลือดขาวสูง ผิวแดง และกดเจ็บ เชื้อที่พบบ่อยที่สุดคือ Staphylococcus aureus หรือ streptococci การอักเสบของเนื้อเต้านมเรียกว่า mastitis ซึ่งอาจมีหรือไม่มีฝีร่วมด้วย",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_periductal",
+      "stage": "diagnosis",
+      "label_th": "เต้านมอักเสบรอบท่อน้ำนม (periductal mastitis / duct ectasia)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: periductal mastitis เป็นการติดเชื้อเรื้อรังที่กลับเป็นซ้ำในท่อน้ำนมใต้ลานหัวนม เกิดในผู้หญิงที่ไม่ได้ให้นมบุตร และสัมพันธ์กับการสูบบุหรี่และเบาหวาน ผู้ป่วยรายนี้กำลังให้นมบุตร",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_galactocele",
+      "stage": "diagnosis",
+      "label_th": "ถุงน้ำนมค้าง (galactocele)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: galactocele เป็นถุงน้ำนมค้างที่กลม ขอบเขตชัด และเลื่อนไปมาได้ง่าย ส่วนผู้ป่วยรายนี้มีไข้ เต้านมแดง บวม กดเจ็บ และเจาะได้หนอง",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_igm",
+      "stage": "diagnosis",
+      "label_th": "Idiopathic granulomatous mastitis (IGM)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: IGM เป็นการอักเสบชนิดไม่ร้าย (benign inflammatory process) ชิ้นเนื้อพบ granuloma ชนิดไม่มีเนื้อตาย และการเพาะเชื้อแทบไม่ขึ้นเชื้อ ส่วนผู้ป่วยรายนี้กำลังให้นมบุตร มีไข้ และหนองเพาะเชื้อพบ Staphylococcus aureus",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_inflammatory_cancer",
+      "stage": "diagnosis",
+      "label_th": "มะเร็งเต้านมชนิดอักเสบ (inflammatory breast cancer)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: inflammatory breast cancer ทำให้เต้านมแดง บวม และร้อน จากเซลล์มะเร็งอุดท่อน้ำเหลืองในผิวหนัง แต่ผู้ป่วยรายนี้กำลังให้นมบุตร มีไข้ และอัลตราซาวนด์พบฝีที่เจาะได้หนอง ซึ่งเข้ากับการติดเชื้อจากการให้นมบุตร",
+      "teammate": "",
+      "source_page": 862,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_antibiotics_emptying",
+      "stage": "treatment",
+      "label_th": "ให้ยาปฏิชีวนะ (เลือกยาตามความเสี่ยงเชื้อ MRSA) ร่วมกับระบายน้ำนมออกจากเต้านมอย่างสม่ำเสมอ",
+      "tag": "required",
+      "result_th": "การรักษาต้องใช้ยาปฏิชีวนะ (เลือกตามความเสี่ยงของเชื้อ MRSA) ร่วมกับระบายน้ำนมออกจากเต้านมอย่างสม่ำเสมอ ฝีจริงต้องระบาย โดยเริ่มด้วยการเจาะดูดด้วยเข็มซึ่งทำไปแล้ว การผ่าตัดเปิดระบายหนองสงวนไว้สำหรับฝีที่ไม่หายหลังเจาะดูดและให้ยาปฏิชีวนะ คุณนภัสสรอาการดีขึ้น",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_incision_drainage",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดเปิดระบายหนอง (incision and drainage) ทันที",
+      "tag": "not_indicated",
+      "result_th": "ยังไม่ควรทำ: ตำราระบุว่าการระบายฝีควรเริ่มด้วยการเจาะดูดด้วยเข็ม การผ่าตัดเปิดระบายหนองสงวนไว้สำหรับฝีที่ไม่หายหลังเจาะดูดและให้ยาปฏิชีวนะ ซึ่งมักเป็นฝีหลายช่อง",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_stop_emptying",
+      "stage": "treatment",
+      "label_th": "ให้ยาปฏิชีวนะ และให้หยุดให้นมและหยุดปั๊มนมข้างขวาจนกว่าจะหาย",
+      "tag": "not_indicated",
+      "result_th": "ไม่ถูกต้อง: ตำราระบุว่าการรักษาต้องใช้ยาปฏิชีวนะร่วมกับการระบายน้ำนมออกจากเต้านมอย่างสม่ำเสมอ การหยุดระบายน้ำนมจึงขัดกับหลักการรักษา",
+      "teammate": "",
+      "source_page": 835,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_duct_excision",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดเอาท่อน้ำนมใต้ลานหัวนมออกทั้งหมด (subareolar duct excision)",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราใช้การผ่าตัดเอาท่อน้ำนมใต้ลานหัวนมออกทั้งหมดสำหรับการติดเชื้อใต้ลานหัวนมที่เป็นซ้ำหลายครั้ง (ในผู้ที่ไม่ได้ให้นมบุตร) และทำหลังการติดเชื้อเฉียบพลันหายสนิทแล้ว ผู้ป่วยรายนี้เป็นการติดเชื้อจากการให้นมบุตรครั้งแรกและยังอักเสบอยู่",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    }
+  ],
+  "correct_diagnosis_id": "dx_lactational_abscess",
+  "correct_treatment_id": "tx_antibiotics_emptying",
+  "delay_outcomes": [],
+  "summary_points": [
+    {
+      "text_th": "การติดเชื้อของเต้านมแบ่งเป็น 2 กลุ่ม: การติดเชื้อจากการให้นมบุตร และการติดเชื้อเรื้อรังใต้ลานหัวนมที่สัมพันธ์กับ duct ectasia",
+      "source_page": 835,
+      "quote_en": "There are two general categories of infections of the breast: lactational infections and chronic subareolar infections associated with duct ectasia."
+    },
+    {
+      "text_th": "การติดเชื้อจากการให้นมบุตรเชื่อว่าเกิดจากเชื้อแบคทีเรียเข้าทางหัวนม มีลักษณะเด่นคือ ไข้ เม็ดเลือดขาวสูง ผิวแดง และกดเจ็บ",
+      "source_page": 835,
+      "quote_en": "characterized by fever, leukocytosis, erythema, and tenderness"
+    },
+    {
+      "text_th": "เชื้อที่พบบ่อยที่สุดคือ Staphylococcus aureus หรือ streptococci อาจเป็น mastitis (เนื้อเต้านมอักเสบ บวม) โดยมีหรือไม่มีฝีร่วมด้วย",
+      "source_page": 835,
+      "quote_en": "most often caused by Staphylococcus aureus or streptococci species"
+    },
+    {
+      "text_th": "อัลตราซาวนด์ช่วยบอกลักษณะของฝีเต้านมและใช้นำทางการเจาะดูดหนองด้วยเข็ม",
+      "source_page": 835,
+      "quote_en": "US evaluation can assist in characterizing a breast abscess and help to guide needle aspiration."
+    },
+    {
+      "text_th": "การรักษาต้องใช้ยาปฏิชีวนะ (เลือกตามความเสี่ยงเชื้อ MRSA) ร่วมกับระบายน้ำนมออกจากเต้านมอย่างสม่ำเสมอ ฝีจริงต้องระบาย โดยเริ่มด้วยการเจาะดูดด้วยเข็ม",
+      "source_page": 835,
+      "quote_en": "True abscesses require drainage. Initial attempts at drainage should include needle aspiration"
+    },
+    {
+      "text_th": "การผ่าตัดเปิดระบายหนองสงวนไว้สำหรับฝีที่ไม่หายหลังเจาะดูดและให้ยาปฏิชีวนะ ซึ่งมักเป็นฝีหลายช่อง",
+      "source_page": 835,
+      "quote_en": "surgical incision and drainage should be reserved for abscesses that do not resolve after aspiration and treatment with antibiotics"
+    },
+    {
+      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 2 (ไม่ร้าย) ตรวจคัดกรองปีละครั้ง หมวด 3 (น่าจะไม่ร้าย <2%) ติดตามระยะสั้น 6 เดือน หมวด 4–5 ต้องเจาะชิ้นเนื้อ — ในเคสนี้รังสีแพทย์ประเมินเป็น BI-RADS 3 ส่วนการเจาะดูดหนองทำเพื่อรักษาฝี ไม่ได้ทำเพราะหมวด BI-RADS หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
+      "source_page": 828,
+      "quote_en": "Probably benign finding (<2% malignant) … Short-interval follow-up (6 months)"
+    },
+    {
+      "text_th": "ผิวบวมแบบเปลือกส้ม (peau d'orange) เป็นลักษณะเด่นของมะเร็งเต้านมชนิดอักเสบ แต่ก็พบใน mastitis เฉียบพลันได้ จึงต้องแยกสองภาวะนี้ออกจากกัน",
+      "source_page": 824,
+      "quote_en": "Peau d’orange is one of the hallmarks of inflammatory carcinoma … but also of acute mastitis"
+    },
+    {
+      "text_th": "ในผู้หญิงที่ไม่ได้ให้นมบุตร อาจเกิดการติดเชื้อเรื้อรังที่กลับเป็นซ้ำในท่อน้ำนมใต้ลานหัวนม (periductal mastitis / duct ectasia) ซึ่งสัมพันธ์กับการสูบบุหรี่และเบาหวาน",
+      "source_page": 835,
+      "quote_en": "In females who are not lactating, a chronic relapsing form of infection may develop in the subareolar ducts"
+    }
+  ]
+}
