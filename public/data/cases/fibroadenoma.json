@@ -109,7 +109,7 @@
       "stage": "order",
       "label_th": "ส่งตรวจอัลตราซาวนด์เต้านม (breast ultrasonography)",
       "tag": "required",
-      "result_th": "รังสีแพทย์: ก้อนเป็นเนื้อตัน (solid) ไม่ใช่ถุงน้ำ (cyst) ขนาดประมาณ 2 ซม.",
+      "result_th": "รังสีแพทย์: ก้อนเป็นเนื้อตัน (solid) ไม่ใช่ถุงน้ำ (cyst) ขนาดประมาณ 2 ซม. — BI-RADS 4A (สงสัยเล็กน้อย) แนะนำให้เจาะชิ้นเนื้อ",
       "teammate": "radiologist",
       "source_page": 835,
       "scene_cue": "imaging"
@@ -129,7 +129,7 @@
       "stage": "order",
       "label_th": "ส่งเจาะชิ้นเนื้อด้วยเข็มแกน (core-needle biopsy, CNB) นำทางด้วยอัลตราซาวนด์",
       "tag": "required",
-      "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อเข้าได้กับ fibroadenoma ไม่พบมะเร็ง",
+      "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อจากก้อน BI-RADS 4A เข้าได้กับ fibroadenoma ไม่พบมะเร็ง",
       "teammate": "pathologist",
       "source_page": 829,
       "scene_cue": "biopsy"
@@ -233,6 +233,11 @@
       "text_th": "Mammography ช่วยแยกถุงน้ำกับ fibroadenoma ได้น้อย แต่อัลตราซาวนด์แยกได้ชัดเจน",
       "source_page": 835,
       "quote_en": "ultrasonography can readily distinguish between them"
+    },
+    {
+      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 4 (สงสัยมะเร็ง แบ่งเป็น 4A 2–10%, 4B 10–50%, 4C 50–95%) และหมวด 5 ต้องเจาะชิ้นเนื้อ ส่วนหมวด 3 (น่าจะไม่ร้าย <2%) ให้ติดตามระยะสั้น 6 เดือน — ก้อนในเคสนี้ได้ BI-RADS 4A จึงเจาะชิ้นเนื้อ",
+      "source_page": 828,
+      "quote_en": "Probably benign finding (<2% malignant) … Short-interval follow-up (6 months); Suspicious abnormality … Perform biopsy"
     },
     {
       "text_th": "การเจาะชิ้นเนื้อด้วยเข็มแกน (CNB) เป็นวิธีหลักในการเก็บชิ้นเนื้อจากรอยโรคเต้านม",
