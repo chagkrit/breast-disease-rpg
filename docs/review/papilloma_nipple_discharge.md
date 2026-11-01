@@ -63,5 +63,7 @@
    - ข้อความอ้างอิงจากตำรา: "Excision is also recommended when papillomas are accompanied by bloody discharge or a palpable mass."
 8. วิธีผ่าตัด: ลงแผลรอบลานนม หาท่อที่มีรอยโรคด้วย lacrimal probe หรือสี แล้วตัดท่อนั้นออก (หน้า 836)
    - ข้อความอ้างอิงจากตำรา: "circumareolar incision, identification of the involved duct using a lacrimal probe or dye, and excision of that duct"
-9. Papilloma ขนาดเล็กที่พบโดยบังเอิญและไม่มี atypia ติดตามอย่างใกล้ชิดได้ ส่วนน้ำปนเลือดจากท่อเดียวที่ยังไม่ได้การวินิจฉัย มักต้องผ่าตัดเอาท่อนั้นออกเพื่อวินิจฉัยและควบคุมอาการ (หน้า 836)
+9. Papilloma ขนาดเล็กที่พบโดยบังเอิญและไม่มี atypia (upgrade น้อยกว่า 10%) ติดตามอย่างใกล้ชิดได้ (หน้า 836)
    - ข้อความอ้างอิงจากตำรา: "Small incidental papillomas with no atypia have an upgrade rate of less than 10% and can therefore be closely followed."
+10. ถ้ายังไม่ได้การวินิจฉัย น้ำปนเลือดที่ออกจากท่อเดียวมักต้องผ่าตัดเอาท่อนั้นออก เพื่อให้ได้การวินิจฉัยและควบคุมน้ำที่ออก (หน้า 836)
+   - ข้อความอ้างอิงจากตำรา: "Without a diagnosis, bloody discharge from a single duct often requires surgical excision of the involved duct"

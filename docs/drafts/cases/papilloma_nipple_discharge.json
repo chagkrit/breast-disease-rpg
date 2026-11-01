@@ -281,9 +281,14 @@
       "quote_en": "circumareolar incision, identification of the involved duct using a lacrimal probe or dye, and excision of that duct"
     },
     {
-      "text_th": "Papilloma ขนาดเล็กที่พบโดยบังเอิญและไม่มี atypia ติดตามอย่างใกล้ชิดได้ ส่วนน้ำปนเลือดจากท่อเดียวที่ยังไม่ได้การวินิจฉัย มักต้องผ่าตัดเอาท่อนั้นออกเพื่อวินิจฉัยและควบคุมอาการ",
+      "text_th": "Papilloma ขนาดเล็กที่พบโดยบังเอิญและไม่มี atypia (upgrade น้อยกว่า 10%) ติดตามอย่างใกล้ชิดได้",
       "source_page": 836,
       "quote_en": "Small incidental papillomas with no atypia have an upgrade rate of less than 10% and can therefore be closely followed."
+    },
+    {
+      "text_th": "ถ้ายังไม่ได้การวินิจฉัย น้ำปนเลือดที่ออกจากท่อเดียวมักต้องผ่าตัดเอาท่อนั้นออก เพื่อให้ได้การวินิจฉัยและควบคุมน้ำที่ออก",
+      "source_page": 836,
+      "quote_en": "Without a diagnosis, bloody discharge from a single duct often requires surgical excision of the involved duct"
     }
   ]
 }
