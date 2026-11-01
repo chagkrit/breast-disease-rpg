@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadCase } from '../../../src/data/caseLoader';
 
 const CASE_DIRS = ['public/data/cases', 'docs/drafts/cases'];
-const FIBROADENOMA_PATHS = ['docs/drafts/cases/fibroadenoma.json', 'public/data/cases/fibroadenoma.json'];
+const FIBROADENOMA_PATH = 'public/data/cases/fibroadenoma.json'; // owner-approved 2026-10-31 (Task 11b)
 
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -29,12 +29,14 @@ describe('case files on disk', () => {
   });
 
   it('fibroadenomaCaseLoads', () => {
-    const found = FIBROADENOMA_PATHS.find((p) => existsSync(p));
-    expect(found, `fibroadenoma.json not found in ${FIBROADENOMA_PATHS.join(', ')}`).toBeTruthy();
-    if (!found) return;
-    const r = loadCase(readJson(found));
-    expect(r.ok, `${found}:\n${r.errors.join('\n')}`).toBe(true);
+    expect(existsSync(FIBROADENOMA_PATH), `${FIBROADENOMA_PATH} must exist (real, owner-approved case)`).toBe(true);
+    const r = loadCase(readJson(FIBROADENOMA_PATH));
+    expect(r.ok, `${FIBROADENOMA_PATH}:\n${r.errors.join('\n')}`).toBe(true);
     expect(r.data?.id).toBe('fibroadenoma');
+  });
+
+  it('publicIndexListsFibroadenoma', () => {
+    expect(readJson('public/data/cases/index.json')).toEqual(['fibroadenoma']);
   });
 
   it('indexIsAStringArrayAndEveryIdHasAFile', () => {
