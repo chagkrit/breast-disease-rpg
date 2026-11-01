@@ -1,4 +1,6 @@
-# บันทึกสำหรับเจ้าของ: ร่างเคส Breast abscess / Lactational mastitis (ฉบับแก้ 2 — ยังไม่อนุมัติ)
+# บันทึกสำหรับเจ้าของ: ร่างเคส Breast abscess / Lactational mastitis (ฉบับแก้ 2 — เจ้าของอนุมัติ 2026-11-01)
+
+**เจ้าของอนุมัติ 2026-11-01** — ย้ายไฟล์เคสไป `public/data/cases/abscess_mastitis.json` และใส่ใน `public/data/cases/index.json` แล้ว (ไม่แก้เนื้อหาทางการแพทย์); ไฟล์นี้เก็บเป็นบันทึกประกอบ
 
 ## 0. ฉบับแก้ 2 (2026-11-01) — ผู้ตรวจ PDF อิสระ (`.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/abscess-verification.md`) + การตัดสินของเจ้าของ (ศัลยแพทย์เต้านม, 2026-11-01)
 
