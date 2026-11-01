@@ -33,6 +33,17 @@
   #pBubble { top:22%; left:calc(50% + 90px); border-bottom-left-radius:4px; }
   #dBubble { position:static; margin:0 auto 8px; background:#d9f2ee; border-bottom-right-radius:4px; max-width:min(560px, 92%); width:fit-content; box-shadow:0 4px 14px rgba(0,0,0,.25); }
   @media (max-width: 700px) { #pBubble { position:static; margin:0 auto 8px; max-width:92%; width:fit-content; } .banner { font-size:10px; } .opts { max-height:26vh; overflow-y:auto; } .bottom { max-height:calc(100% - 140px); overflow-y:auto; } }
+  @media (min-width: 900px) {
+    .bottom { left:auto; top:0; width:min(440px, 38vw); padding:78px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background:rgba(10,14,20,.88); overflow-y:auto; display:flex; flex-direction:column; }
+    .hud { right:min(440px, 38vw); }
+    #pBubble { position:static; margin:0 0 8px; max-width:100%; width:auto; }
+    #dBubble { max-width:100%; margin:0 0 8px auto; }
+    .result { max-width:none; margin:0 0 8px; }
+    .groups { justify-content:flex-start; max-width:none; margin:0; }
+    .groups button { padding:7px 10px; }
+    .opts { flex-direction:column; flex-wrap:nowrap; max-width:none; margin:10px 0 0; }
+    .opts button { width:100%; }
+  }
   @media (prefers-reduced-motion: no-preference) { .bubble { animation:pop .18s ease-out; } @keyframes pop { from { opacity:0; translate:0 6px; } } }
   button.chip { border:none; cursor:pointer; }
   .logrow { padding:6px 0; border-bottom:1px solid #34465a; font-size:14px; line-height:1.5; }
@@ -153,7 +164,11 @@ function useHands(g) {
 function resize() {
   const w = innerWidth, h = innerHeight, a = w / h;
   renderer.setSize(w, h, false);
-  camera.aspect = a; camera.fov = a >= 1.25 ? 45 : a >= 1 ? 52 : 68; camera.updateProjectionMatrix();
+  camera.aspect = a; camera.fov = a >= 1.25 ? 45 : a >= 1 ? 52 : 68;
+  // wide screens: the menu is a right-side panel, so centre the patient in the free area on the left
+  const panel = w >= 900 ? Math.min(440, w * 0.38) : 0;
+  if (panel) camera.setViewOffset(w, h, panel / 2, 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
   if (active) { // pull hands toward the centre on narrow screens
     const k = Math.min(1, a / 1.6), dx = (1 - k) * 0.11;
     active.getObjectByName('Hand_L').position.x = handHome.L.x + dx;

@@ -287,3 +287,11 @@
 - **เจ้าของ:** ลองเล่น v7; อ่าน `docs/deploy.md`; สิทธิ์ใช้ textbook (PDF "For personal use only" — ลิงก์ทดลองแชร์สาธารณะแล้ว ควรตรวจ); อุปกรณ์นักศึกษา
 - **คำถามค้างเจ้าของ:** เริ่ม Task 12 เลยไหม
 - ไม่มีเอเจนต์ที่กำลังรัน
+
+## รอบที่ 54 (2026-11-01) — เจ้าของสั่ง "เริ่ม Task 12"; ร่างเคส abscess/mastitis กำลังรัน
+- เอเจนต์ผู้ร่างเนื้อหา (opus) อ่าน PDF ร่าง `docs/drafts/cases/abscess_mastitis.json` + `abscess_mastitis.notes.md` + เอกสารตรวจ draft; brief: `$ROOT/.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-12-content-brief.md`; รายงานจะอยู่ `task-12-report.md` โฟลเดอร์เดียวกัน; BASE 35583c1
+- กฎที่ใส่ใน brief: ตัวหลอก not_indicated ทุกขั้นเท่าที่มีหน้ารองรับ; **ทุกผล imaging มี BI-RADS (หมวด = เจ้าของตัดสิน, ความหมาย p828)**; scene_cue ทุกข้อ; เต้านมขวา; delay_outcomes เฉพาะที่บทระบุ; งบ = จำเป็น + 3–4
+- ถัดไป: ผู้ตรวจ PDF อิสระ → ถามเจ้าของ (เฉลย/BI-RADS/ตัวหลอก) → อนุมัติ → ย้ายเข้า public + e2e
+- ถ้า session ตัด: ดู `git log` หลัง 35583c1 หา commit `content: abscess_mastitis draft` ถ้าไม่มีให้ dispatch ใหม่จาก brief
+- **เจ้าของสั่ง (2026-11-01, แนบภาพลิงก์ทดลอง):** "ปรับ tab เลือกคำถามมาไว้ฝั่งขวา เพื่อจะได้เห็นผู้ป่วยทั้งตัว" → ลิงก์ทดลอง **เวอร์ชัน 8**: จอกว้าง ≥900px เมนู (บอลลูน ผล แท็บ ตัวเลือก) เป็นแผงขวา กว้าง min(440px, 38vw) ตัวเลือกเรียงแนวตั้ง; กล้องเลื่อน view offset ให้ผู้ป่วยอยู่กลางพื้นที่ซ้าย เห็นทั้งตัว; จอมือถือ (<900px) คงแบบเดิม (ล่าง) — ตรวจ headless 1440×900 + 390×844 ไม่มี error; ภาพ `$ROOT/prototypes/playtest/v8-menu-right-1440.png`; template ใน `prototypes/playtest/` อัปเดตแล้ว
+- **ค้าง (Claude):** ทำแผงขวาแบบเดียวกันใน **เกมจริง** (`src/ui/caseScreen.ts`/`styles.css` + กล้อง/hand placement ใน `src/scene/examRoom.ts` ให้ผู้ป่วยอยู่กลางพื้นที่ซ้าย) + e2e 1280×800/16:10/4:3 + 390×844 ไม่เปลี่ยน — dispatch หลังร่าง Task 12 เสร็จ (กันชนกัน) หรือคู่ขนานได้เพราะไฟล์ไม่ทับกัน
