@@ -32,10 +32,10 @@
   .bubble .pg { color:#6c7a88; }
   #pBubble { top:22%; left:calc(50% + 90px); border-bottom-left-radius:4px; }
   #dBubble { position:static; margin:0 auto 8px; background:#d9f2ee; border-bottom-right-radius:4px; max-width:min(560px, 92%); width:fit-content; box-shadow:0 4px 14px rgba(0,0,0,.25); }
-  @media (max-width: 700px) { #pBubble { position:static; margin:0 auto 8px; max-width:92%; width:fit-content; } .banner { font-size:10px; } .opts { max-height:22vh; overflow-y:auto; } .bottom { max-height:46vh; overflow-y:auto; } }
-  #menuToggle { display:block; margin:0 0 6px auto; font-size:13px; padding:4px 10px; }
+  @media (max-width: 700px) { #pBubble { position:static; margin:0 auto 8px; max-width:92%; width:fit-content; } .banner { font-size:10px; } .opts { max-height:22vh; max-height:22dvh; overflow-y:auto; } .bottom { max-height:46vh; max-height:46dvh; overflow-y:auto; } }
+  #menuToggle { display:block; position:sticky; top:0; z-index:2; margin:0 0 6px auto; font-size:14px; padding:8px 12px; min-height:40px; background:#2e3d4e; }
   @media (min-width: 900px) { #menuToggle { display:none; } }
-  .bottom.collapsed > :not(#menuToggle) { display:none !important; }
+  .bottom.collapsed .groups, .bottom.collapsed .opts { display:none !important; }
   @media (min-width: 900px) {
     .bottom { left:auto; top:0; width:min(440px, 38vw); padding:78px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background:rgba(10,14,20,.88); overflow-y:auto; display:flex; flex-direction:column; }
     .hud { right:min(440px, 38vw); }
