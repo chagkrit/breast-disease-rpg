@@ -55,7 +55,7 @@
 
 /* Speech bubbles + conversation log (Task 8b, spec §18) */
 .cs-root .cs-log-btn { pointer-events: auto; position: absolute; top: 46px; right: 12px; font-size: 13px; padding: 4px 10px; background: var(--cs-panel); }
-.cs-bubble-zone { position: absolute; top: 24%; left: calc(50% + 78px); width: min(300px, calc(50vw - 90px)); }
+.cs-bubble-zone { pointer-events: none; position: fixed; top: 24%; left: calc(50% + 78px); width: min(300px, calc(50vw - 90px)); }
 .cs-doctor-zone { max-width: 960px; margin: 0 auto 8px; display: flex; justify-content: flex-end; }
 .cs-bubble { position: relative; border-radius: 16px; padding: 8px 14px; line-height: 1.7; box-sizing: border-box; max-width: 100%; overflow-wrap: anywhere; animation: cs-pop 0.18s ease-out; }
 .cs-bubble-patient { background: #fffdf6; color: #1b2430; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35); }
@@ -78,6 +78,24 @@
   .cs-log { left: 5%; right: auto; width: 90%; top: 136px; }
 }
 @media (prefers-reduced-motion: reduce) { .cs-bubble { animation: none; } }
+
+/* Wide screens (owner 2026-11-01): the whole in-case menu is a right-side panel so the patient is
+   visible head to legs. 900px / 440px / 38vw must match src/scene/viewInset.ts (unit-tested). */
+@media (min-width: 900px) {
+  .cs-bottom { left: auto; top: 0; width: min(440px, 38vw); box-sizing: border-box; padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px)); background: rgba(10, 14, 20, 0.88); overflow-y: auto; display: flex; flex-direction: column; }
+  .cs-hud { right: min(440px, 38vw); }
+  .cs-bottom { pointer-events: auto; }
+  .cs-root .cs-log-btn { right: calc(min(440px, 38vw) + 12px); }
+  .cs-log { right: calc(min(440px, 38vw) + 12px); bottom: 12px; max-height: calc(100vh - 88px); }
+  .cs-bubble-zone { position: static; width: auto; margin: 0 0 8px; }
+  .cs-bubble-patient::before { display: none; }
+  .cs-doctor-zone { max-width: none; margin: 0 0 8px; }
+  .cs-bubble-doctor { max-width: 100%; }
+  .cs-result { max-width: none; margin: 0 0 8px; flex: none; }
+  .cs-groups { justify-content: flex-start; max-width: none; margin: 0; }
+  .cs-opts { flex-direction: column; flex-wrap: nowrap; max-width: none; margin: 10px 0 0; max-height: none; overflow: visible; }
+  .cs-opts .cs-btn { width: 100%; }
+}
 
 /* Menus + summary (Task 9) */
 .mn-root { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; overflow-y: auto; color: #f2f5f8; font-family: 'Noto Sans Thai', 'Sukhumvit Set', 'Thonburi', system-ui, sans-serif; font-size: 15px; line-height: 1.6; background: rgba(10, 14, 20, 0.72); pointer-events: auto; }

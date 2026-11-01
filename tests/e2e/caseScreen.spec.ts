@@ -110,6 +110,11 @@ test('log panel never overlaps the bottom menu even when options wrap', async ({
     const panel = (await page.locator('[data-role="log-panel"]').boundingBox())!;
     const menu = (await page.locator('[data-role="group"]').first().boundingBox())!;
     const resultBox = (await page.locator('[data-role="result"]').boundingBox())!;
+    if (w >= 900) {
+      // wide: the menu is a right-side panel, the log sits beside it
+      expect(panel.x + panel.width).toBeLessThanOrEqual(menu.x + 0.5);
+      continue;
+    }
     expect(panel.y + panel.height).toBeLessThanOrEqual(resultBox.y + 0.5);
     expect(panel.y + panel.height).toBeLessThanOrEqual(menu.y);
   }

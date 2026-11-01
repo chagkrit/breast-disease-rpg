@@ -67,6 +67,11 @@ export interface ExamRoom {
   showMarker(cue: SceneCue, side?: Side): void;
   /** Remove every marker. */
   clearMarkers(): void;
+  /**
+   * Width in px of a right-side UI panel (0 = none, bottom menu band instead). The patient
+   * is centred in the free area to its left and the hands stay inside that area.
+   */
+  setViewInset(px: number): void;
   /** Stop rendering and free GPU resources. Safe to call more than once. */
   dispose(): void;
 }
@@ -384,23 +389,34 @@ function buildRoom(
   // ---- framing -----------------------------------------------------------
   let width = 1;
   let height = 1;
+  /** Right-side panel width (px); >0 replaces the bottom band (see setViewInset). */
+  let inset = 0;
   const visibleToCamera = (nx: number, ny: number, depth: number): Vector3 => {
-    // NDC of the area above the band -> NDC of the whole canvas.
-    const band = FRAMING.bandFrac;
+    // NDC of the visible area (above the band, or left of the panel) -> NDC of the whole canvas.
+    const band = inset > 0 ? 0 : FRAMING.bandFrac;
     const fullY = -1 + 2 * band + ((ny + 1) / 2) * 2 * (1 - band);
-    const v = new Vector3(nx, fullY, 0.5).applyMatrix4(camera.projectionMatrixInverse);
+    const f = inset > 0 ? Math.max(0.05, (width - inset) / width) : 1;
+    const fullX = inset > 0 ? -inset / width + nx * f : nx;
+    const v = new Vector3(fullX, fullY, 0.5).applyMatrix4(camera.projectionMatrixInverse);
     return v.multiplyScalar(depth / -v.z);
   };
   const applyFraming = (): void => {
     const aspect = width / height;
-    const minV = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(FRAMING.minHfovDeg / 2)) / aspect));
+    inset = Math.min(Math.max(0, inset), width * 0.8);
+    const freeAspect = (width - inset) / height; // aspect of the area the player can see the patient in
+    const minV = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(FRAMING.minHfovDeg / 2)) / freeAspect));
     camera.fov = Math.max(FRAMING.baseVfovDeg, minV);
     camera.aspect = aspect;
-    // Shift the principal point up into the middle of the area above the band.
-    camera.setViewOffset(width, height, 0, (height * FRAMING.bandFrac) / 2, width, height);
+    if (inset > 0) {
+      // Right-side panel: shift the principal point into the middle of the free area on the left.
+      camera.setViewOffset(width, height, inset / 2, 0, width, height);
+    } else {
+      // Shift the principal point up into the middle of the area above the band.
+      camera.setViewOffset(width, height, 0, (height * FRAMING.bandFrac) / 2, width, height);
+    }
     camera.updateProjectionMatrix();
     const k = MathUtils.clamp(
-      (aspect - FRAMING.portraitAspect) / (FRAMING.landscapeAspect - FRAMING.portraitAspect),
+      (freeAspect - FRAMING.portraitAspect) / (FRAMING.landscapeAspect - FRAMING.portraitAspect),
       0,
       1,
     );
@@ -532,7 +548,7 @@ function buildRoom(
     return { pose: lookPose(restPose.pos, look), hand, tipWorld: centre, far: true };
   };
 
-  const room: ExamRoom & { debugInfo(): unknown; debugProject(name: string): number[] | null } = {
+  const room: ExamRoom & { debugInfo(): unknown; debugProject(name: string): number[] | null; debugProjectWorld(x: number, y: number, z: number): number[] } = {
     async setDoctorGender(g) {
       if (disposed || g === gender) return;
       const prev = rigsByGender[gender];
@@ -546,6 +562,13 @@ function buildRoom(
       prev.root.visible = false;
       next.root.visible = true;
       gender = g;
+    },
+    setViewInset(px) {
+      if (disposed) return;
+      const v = Number.isFinite(px) ? Math.max(0, px) : 0;
+      if (v === inset) return;
+      inset = v;
+      applyFraming();
     },
     setPatientLook(look) {
       if (disposed) return;
@@ -671,6 +694,11 @@ function buildRoom(
       return { framesRendered, renderedSize, fov: camera.fov, gender, disposed, markers: markers.length };
     },
     /** Test/dev only: NDC (x, y) of a node's centre in the current view, or null. */
+    /** Test/dev only: NDC (x, y, z) of a world point in the current view. */
+    debugProjectWorld(x, y, z) {
+      const v = new Vector3(x, y, z).project(camera);
+      return [v.x, v.y, v.z];
+    },
     debugProject(name) {
       const node = anchor(name);
       if (!node) return null;

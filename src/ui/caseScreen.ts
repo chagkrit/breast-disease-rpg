@@ -5,6 +5,7 @@ import { STAGES } from '../data/caseTypes';
 import { CaseSession, type CaseOutcome } from '../rules/caseSession';
 import type { Tuning } from '../rules/tuning';
 import type { ExamRoom } from '../scene/examRoom';
+import { panelInsetPx } from '../scene/viewInset';
 import './styles.css';
 
 export const NO_3D_NOTICE_TH = 'ไม่สามารถแสดงภาพ 3 มิติได้ เล่นต่อด้วยข้อความ';
@@ -97,7 +98,9 @@ export function mountCaseScreen(
   patientLive.setAttribute('aria-live', 'polite');
   const doctorLive = el('div', 'cs-doctor-zone', 'bubble-zone-doctor');
   doctorLive.setAttribute('aria-live', 'polite');
-  bottom.prepend(doctorLive);
+  // Both zones live in the bottom menu: narrow screens pin the patient zone near the head (fixed),
+  // wide screens stack them at the top of the right-side panel (styles.css).
+  bottom.prepend(patientLive, doctorLive);
 
   // Conversation log (every accepted choice, all stages).
   const logBtn = el('button', 'cs-btn cs-log-btn', 'log-button', 'ประวัติบทสนทนา');
@@ -166,7 +169,7 @@ export function mountCaseScreen(
     patientLive.replaceChildren(pb);
   }
 
-  screen.append(top, patientLive, logBtn);
+  screen.append(top, logBtn);
   if (room === null) screen.append(notice);
   screen.append(bottom);
 
@@ -266,9 +269,26 @@ export function mountCaseScreen(
   showResult(data.vignette_th, null, false);
   root.append(screen);
 
+  // Wide screens: the menu is a right-side panel, so tell the room to centre the patient in the free area.
+  const syncInset = (): void => {
+    try {
+      room?.setViewInset(panelInsetPx(window.innerWidth));
+    } catch {
+      /* a broken room must never strand the case */
+    }
+  };
+  syncInset();
+  window.addEventListener('resize', syncInset);
+
   return () => {
     if (!mounted && !screen.isConnected) return;
     mounted = false;
+    window.removeEventListener('resize', syncInset);
+    try {
+      room?.setViewInset(0);
+    } catch {
+      /* ignore */
+    }
     closeLog();
     if (timer !== undefined) clearTimeout(timer);
     screen.remove();

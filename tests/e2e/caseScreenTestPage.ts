@@ -22,6 +22,7 @@ if (!loaded.ok || loaded.data === null) {
   createExamRoom(canvas)
     .then((room) => {
       mountCaseScreen(ui, data, DEFAULT_TUNING, room, () => {}, { xp: 120, level: 2, title: 'พญ.' });
+      (window as unknown as { __roomDbg: unknown }).__roomDbg = room;
       window.__case = { state: 'ready' };
     })
     .catch((err: unknown) => {
