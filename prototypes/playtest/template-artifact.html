@@ -46,7 +46,7 @@
 } }
 </script>
 <canvas id="scene"></canvas>
-<div class="banner">ทดลองเล่น: ร่างเคส fibroadenoma (ยังไม่ผ่านการอนุมัติขั้นสุดท้าย) · ป้าย mammography = ยอมรับได้ ตามที่คุณตัดสิน · การแก้เลขหน้า/ถ้อยคำตามผู้ตรวจยังไม่ได้ใส่</div>
+<div class="banner">ทดลองเล่น: เคส fibroadenoma ฉบับที่ 2 (เจ้าของอนุมัติ 2026-11-01) · มีตัวหลอกที่หัก XP ทุกขั้น · หน้าอ้างอิงแสดงเฉพาะหน้าสรุป</div>
 <div id="loading">กำลังโหลดห้องตรวจ…</div>
 
 <div class="hud hidden" id="hud">
@@ -77,6 +77,14 @@
   </div>
 </div>
 
+<div class="overlay hidden" id="rules">
+  <div class="card">
+    <h2>คำชี้แจงก่อนเริ่มเคส</h2>
+    <ul id="rulesList"></ul>
+    <div class="pick"><button type="button" id="rulesGo">เข้าใจแล้ว เริ่มเคส</button></div>
+  </div>
+</div>
+
 <div class="overlay hidden" id="summary">
   <div class="card">
     <h2>สรุปเคส</h2>
@@ -99,7 +107,8 @@ const BUDGET_OUT = 'ยังไม่ได้เลือกการรัก
 const TEAM = { radiologist:'รังสีแพทย์', pathologist:'พยาธิแพทย์' };
 // scene cue per option (visual only; the right breast is affected in this vignette)
 const CUE = { hx_:'talk', ex_inspection:'inspect', ex_nodes:'axillaR', ex_palpation:'breastR', od_us:'imaging', od_mammo:'imaging', od_cnb:'biopsy', od_excisional_dx:'biopsy', dx_:'talk', tx_:'talk' };
-const cueOf = (o) => CUE[o.id] ?? CUE[o.id.slice(0, 3)] ?? 'none';
+const CUE_MAP = { talk:'talk', inspect:'inspect', palpate_breast:'breastR', palpate_axilla:'axillaR', imaging:'imaging', biopsy:'biopsy', none:'none' };
+const cueOf = (o) => (o.scene_cue && CUE_MAP[o.scene_cue]) ?? CUE[o.id] ?? CUE[o.id.slice(0, 3)] ?? 'none';
 
 // ---------- three.js ----------
 const $ = (id) => document.getElementById(id);
@@ -217,14 +226,13 @@ function choose(o) {
   st.log.push(o);
   if (o.stage === 'history') {
     $('dBubble').innerHTML = '<span class="who">คุณหมอ</span>'; $('dBubble').append(o.label_th); $('dBubble').classList.remove('hidden');
-    $('pBubble').innerHTML = '<span class="who">ผู้ป่วย</span>'; $('pBubble').append(o.result_th + ' ');
-    const pg = document.createElement('span'); pg.className = 'pg'; pg.textContent = `(หน้า ${o.source_page})`; $('pBubble').append(pg);
+    $('pBubble').innerHTML = '<span class="who">ผู้ป่วย</span>'; $('pBubble').append(o.result_th);
     $('pBubble').classList.remove('hidden');
     setResult('<small>ดูคำตอบในบอลลูนคำพูด · ย้อนดูทั้งหมดได้ที่ 📜 ประวัติบทสนทนา</small>');
   } else {
     $('dBubble').classList.add('hidden'); $('pBubble').classList.add('hidden');
     const who = o.teammate ? `<small>${TEAM[o.teammate]}:</small> ` : '';
-    setResult(`${who}${o.result_th} <small>— Sabiston Ch.68 หน้า ${o.source_page}</small>`);
+    setResult(`${who}${o.result_th}`);
   }
   refreshOpts(); hud();
 }
@@ -275,21 +283,36 @@ $('logBtn').onclick = () => {
     const row = document.createElement('div'); row.className = 'logrow';
     const a = document.createElement('div'); a.className = 'st'; a.textContent = STAGE_TH[o.stage] + (o.teammate ? ' · ' + TEAM[o.teammate] : '');
     const q = document.createElement('div'); q.textContent = (o.stage === 'history' ? 'ถาม: ' : '') + o.label_th;
-    const r = document.createElement('div'); r.textContent = (o.stage === 'history' ? 'ตอบ: ' : 'ผล: ') + o.result_th + ` (หน้า ${o.source_page})`;
+    const r = document.createElement('div'); r.textContent = (o.stage === 'history' ? 'ตอบ: ' : 'ผล: ') + o.result_th;
     row.append(a, q, r); list.append(row);
   }
   $('log').classList.remove('hidden');
 };
 $('logClose').onclick = () => $('log').classList.add('hidden');
 addEventListener('keydown', (e) => { if (e.key === 'Escape') $('log').classList.add('hidden'); });
-$('replay').onclick = () => { $('summary').classList.add('hidden'); curStage = 'history'; reset(); };
+$('replay').onclick = () => { $('summary').classList.add('hidden'); curStage = 'history'; showRules(); };
 $('caseTitle').textContent = CASE.title_th;
 $('vignette').textContent = CASE.vignette_th;
 document.querySelectorAll('#start [data-g]').forEach(b => b.onclick = () => {
   profile.gender = b.dataset.g; useHands(profile.gender);
-  $('start').classList.add('hidden'); $('hud').classList.remove('hidden'); $('bottom').classList.remove('hidden');
-  reset();
+  $('start').classList.add('hidden'); showRules();
 });
+function showRules() {
+  $('hud').classList.add('hidden'); $('bottom').classList.add('hidden');
+  $('rulesList').innerHTML = [
+    `คุณมีโควตา <b>${CASE.action_budget} ครั้ง</b> ตั้งแต่ซักประวัติ ตรวจร่างกาย สั่งตรวจ วินิจฉัย จนถึงรักษา — ทุกการเลือกใช้โควตา 1 ครั้ง ถ้าโควตาหมดก่อนเลือกการรักษา ผู้ป่วยจะล่าช้า`,
+    `เลือกสิ่งที่ไม่ควรทำ (เช่น ถามหรือส่งตรวจที่ไม่จำเป็นสำหรับผู้ป่วยรายนี้) <b>เสีย ${T.not_indicated} XP</b> และนับเป็นความล่าช้า`,
+    `ถามหรือตรวจสิ่งที่ไม่ผิดแต่ไม่จำเป็น ไม่เสีย XP แต่เปลืองโควตา — เลือกเท่าที่จำเป็น`,
+    `ข้ามขั้นที่จำเป็น (ซักประวัติ/ตรวจร่างกาย/สั่งตรวจ) เสีย ${T.missing} XP ต่อข้อ; วินิจฉัยผิดเสีย ${T.wrong_dx} XP; รักษาผิดเสีย ${T.wrong_tx} XP`,
+    `เลือกการรักษาแล้วเคสจบทันที — ทำครบ วินิจฉัยและรักษาถูก ไม่ล่าช้าเลย ได้ <b>+${T.xp_correct} XP</b>`,
+    `หน้าอ้างอิงจาก textbook และเหตุผลที่เสียคะแนนจะแสดงในหน้าสรุปหลังจบเคส`
+  ].map(s => `<li>${s}</li>`).join('');
+  $('rules').classList.remove('hidden');
+}
+$('rulesGo').onclick = () => {
+  $('rules').classList.add('hidden'); $('hud').classList.remove('hidden'); $('bottom').classList.remove('hidden');
+  reset();
+};
 st = { chosen:new Set(), budget:CASE.action_budget, delay:0, log:[] };
 init().then(() => $('loading').classList.add('hidden')).catch(e => { $('loading').textContent = 'โหลดฉาก 3 มิติไม่สำเร็จ: ' + e; });
 </script>
