@@ -84,6 +84,8 @@ export function mountCaseScreen(
   notice.setAttribute('role', 'status');
 
   const bottom = el('div', 'cs-bottom');
+  // Collapsed (cs-empty) whenever it has no text: an empty bar is only a stray border (reviewer,
+  // Task 11d). It stays in the accessibility tree (not display:none) so aria-live keeps announcing.
   const result = el('div', 'cs-result', 'result');
   result.setAttribute('aria-live', 'polite');
   const groups = el('div', 'cs-groups', 'groups');
@@ -187,6 +189,8 @@ export function mountCaseScreen(
     result.append(el('span', 'cs-result-text', undefined, text));
     // Page references are shown only on the end-of-case summary (owner 2026-11-01).
     if (opt !== null && opt.teammate !== '') result.append(' ', el('b', 'cs-team', undefined, `${TEAMMATE_NAMES_TH[opt.teammate]}`));
+    // History answers live in the speech bubbles, so the bar would otherwise render empty.
+    result.classList.toggle('cs-empty', (result.textContent ?? '').trim() === '');
   }
 
   function renderHud(): void {

@@ -124,3 +124,20 @@ test('speech bubble evidence at 1024x768', async ({ page }, info) => {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: resolve(EVIDENCE, 'case-screen-bubble-chromium-4x3.png') });
 });
+
+test('empty result bar collapses after a history question at 390x844 (Task 11d)', async ({ page }, info) => {
+  test.skip(info.project.name !== 'chromium', 'evidence is Chromium only');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await ready(page);
+  await firstHistory(page).nth(0).click();
+  await page.waitForTimeout(800);
+  const bar = page.locator('[data-role="result"]');
+  await expect(bar).toHaveClass(/cs-empty/);
+  expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(0.5);
+  const doctor = (await page.locator('[data-role="bubble-doctor"]').boundingBox())!;
+  const menu = (await page.locator('[data-role="group"]').first().boundingBox())!;
+  expect(doctor.y + doctor.height).toBeLessThanOrEqual(menu.y); // bubble stays above the menu
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: resolve(EVIDENCE, 'case-screen-empty-result-390x844.png') });
+});

@@ -289,6 +289,19 @@ describe('speech bubbles and conversation log (Task 8b)', () => {
     expect(bubble('doctor')[0]!.closest('[aria-live="polite"],[role="status"]')).not.toBeNull();
   });
 
+  it('resultBarCollapsedWhenEmpty', () => {
+    mount(null);
+    const bar = q('[data-role="result"]');
+    expect(bar.classList.contains('cs-empty')).toBe(false); // the vignette is shown first
+    pick('ซักประวัติ', 'hx_1');
+    expect((bar.textContent ?? '').trim()).toBe('');
+    expect(bar.classList.contains('cs-empty')).toBe(true); // answer is in the bubble, bar stays hidden
+    expect(bar.getAttribute('aria-live')).toBe('polite'); // still a live region, not removed
+    pick('ตรวจร่างกาย', 'ex_1');
+    expect(bar.classList.contains('cs-empty')).toBe(false);
+    expect(bar.textContent).toContain('ผลตรวจร่างกาย');
+  });
+
   it('nonHistoryChoiceKeepsResultLine', () => {
     mount(null);
     pick('ตรวจร่างกาย', 'ex_1');
