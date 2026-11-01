@@ -39,7 +39,7 @@ async function noPageRefs(page: Page) {
 
 async function startReal(page: Page, label: string, p: string) {
   await expect(page.locator('[data-role="case-item"]')).toHaveCount(1);
-  await expect(page.locator('[data-case-id="fibroadenoma"]')).toContainText('ก้อนที่เต้านมขวาของนักศึกษาสาว');
+  await expect(page.locator('[data-case-id="fibroadenoma"]')).toContainText('ก้อนที่เต้านมขวาของผู้ป่วยหญิง 22 ปี');
   await page.locator('[data-case-id="fibroadenoma"]').click();
   await role(page, 'rules').waitFor();
   await expect(role(page, 'options')).toHaveCount(0);
