@@ -35,8 +35,15 @@ describe('case files on disk', () => {
     expect(r.data?.id).toBe('fibroadenoma');
   });
 
-  it('publicIndexListsFibroadenoma', () => {
-    expect(readJson('public/data/cases/index.json')).toEqual(['fibroadenoma']);
+  it('abscessMastitisCaseLoads', () => {
+    const path = 'public/data/cases/abscess_mastitis.json'; // owner-approved 2026-11-01
+    const r = loadCase(readJson(path));
+    expect(r.ok, `${path}:\n${r.errors.join('\n')}`).toBe(true);
+    expect(r.data?.id).toBe('abscess_mastitis');
+  });
+
+  it('publicIndexListsApprovedCases', () => {
+    expect(readJson('public/data/cases/index.json')).toEqual(['fibroadenoma', 'abscess_mastitis']);
   });
 
   it('indexIsAStringArrayAndEveryIdHasAFile', () => {
