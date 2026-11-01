@@ -57,7 +57,7 @@
 | เจาะดูด | หนองข้น ~10 มล. ก้อนยุบ **ส่งเพาะเชื้อ → S. aureus** | 835 (needle aspiration; S. aureus พบบ่อยสุด) — **การส่งเพาะเชื้อตำราไม่ได้เขียนสำหรับฝีจากการให้นม** (คำถาม Q3) ไม่ใส่ผล MRSA |
 | CBC | เม็ดเลือดขาวสูง (ไม่ใส่ตัวเลข) | 835 "leukocytosis" |
 
-## 3. ตัวเลือกทั้งหมด (24 ข้อ) — ป้าย หน้า ข้อความต้นฉบับ (≤20 คำ ตรวจกับภาพหน้า PDF)
+## 3. ตัวเลือกทั้งหมด (25 ข้อ — ฉบับแก้ 2 รวม od_mammo) — ป้าย หน้า ข้อความต้นฉบับ (≤20 คำ ตรวจกับภาพหน้า PDF)
 
 | id | ขั้น | ป้าย | หน้า | ข้อความต้นฉบับ / เหตุผล |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@
 | hx_smoking_diabetes | history | acceptable | 835 | "This condition appears to be associated with smoking and diabetes." (ใช้แยก periductal mastitis) |
 | hx_prior_breast | history | acceptable | 823 | "asked about any prior breast conditions, including prior breast imaging and biopsies" |
 | hx_family | history | acceptable | 824 | "The family history should detail any known genetic abnormalities as well as any cancer" |
-| ex_vitals | exam | required | 835 | "fever" (835) — **ส่วนตรวจร่างกาย 824–825 ไม่ได้พูดถึงสัญญาณชีพ การตั้งเป็น required เป็นการออกแบบของผู้สร้าง** (Q6); scene_cue = `inspect` (ไม่มี cue เฉพาะสำหรับวัดไข้) |
+| ex_vitals | exam | required | 835 | "fever" (835) — **ส่วนตรวจร่างกาย 824–825 ไม่ได้พูดถึงสัญญาณชีพ การตั้งเป็น required เป็นการตัดสินทางคลินิกของเจ้าของ 2026-11-01** (ข้อ 0.5); scene_cue = `inspect` (ไม่มี cue เฉพาะสำหรับวัดไข้) |
 | ex_inspection | exam | required | 824 | "The breasts are visually inspected for obvious masses, asymmetries, and skin changes" |
 | ex_palpation | exam | required | 835 | ผล: tenderness/swelling (835); เทคนิคท่านอนหงาย 825 |
 | ex_nodes | exam | acceptable | 825 | "palpates each axilla … The supraclavicular and infraclavicular spaces are similarly palpated" |
@@ -74,7 +74,7 @@
 | od_us | order | required | 835 | "US evaluation can assist in characterizing a breast abscess and help to guide needle aspiration." |
 | od_aspiration | order | required | 835 | "True abscesses require drainage. Initial attempts at drainage should include needle aspiration" — teammate radiologist, cue `biopsy` |
 | od_cbc | order | acceptable | 835 | "leukocytosis" (835) |
-| od_prolactin | order | not_indicated | 836 | "In the absence of lactation or a history of recent lactation, galactorrhea may be associated with increased production of prolactin" — ผู้ป่วยกำลังให้นม และไม่มี galactorrhea (Q4: ยืนยัน not_indicated หรือเอาออก) |
+| od_prolactin | order | not_indicated | 836 | "In the absence of lactation or a history of recent lactation, galactorrhea may be associated with increased production of prolactin" — ผู้ป่วยกำลังให้นม และไม่มี galactorrhea (เจ้าของอนุมัติ not_indicated 2026-11-01, ข้อ 0.3) |
 | od_staging_ct_bone | order | not_indicated | 843 | "CT scans, bone scans, and other imaging studies are generally reserved for patients with clinically positive nodes" (ข้อความผลเดียวกับเคส fibroadenoma ที่เจ้าของยืนยัน; ตัดท้าย "ไม่มีข้อใดเลย" ออก เพราะ "inflammatory" อยู่ในรายการ — เขียนเพียงว่ายังไม่ได้วินิจฉัยมะเร็ง) |
 | dx_lactational_abscess | diagnosis | required | 835 | "Lactational infections are thought to arise from the entry of bacteria through the nipple into the duct system" |
 | dx_periductal | diagnosis | not_indicated | 835 | "In females who are not lactating, a chronic relapsing form of infection may develop in the subareolar ducts" |
