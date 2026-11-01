@@ -32,7 +32,11 @@
 
 .cs-notice { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); background: #7a4b12; color: #fff; border-radius: 8px; padding: 4px 14px; font-size: 13px; text-align: center; max-width: 92vw; }
 
-.cs-bottom { position: absolute; left: 0; right: 0; bottom: 0; max-height: var(--cs-menu-max-h); overflow-y: auto; box-sizing: border-box; padding: 10px 12px 14px; background: linear-gradient(transparent, rgba(10, 14, 20, 0.94) 22%); }
+.cs-bottom { position: absolute; left: 0; right: 0; bottom: 0; max-height: var(--cs-menu-max-h); overflow-y: auto; box-sizing: border-box; padding: 10px calc(12px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)); background: linear-gradient(transparent, rgba(10, 14, 20, 0.94) 22%); }
+@supports (height: 1dvh) {
+  .cs-bottom { max-height: var(--cs-menu-max-dh); }
+  .cs-opts { max-height: var(--cs-opts-max-dh); }
+}
 .cs-result { background: var(--cs-panel); border-left: 4px solid var(--cs-warn); border-radius: 8px; padding: 6px 12px; margin: 0 auto 8px; max-width: 960px; min-height: 1.6em; max-height: 7.5em; overflow-y: auto; }
 .cs-result.cs-penalized { border-left-color: var(--cs-bad); }
 .cs-result.cs-empty { min-height: 0; height: 0; padding: 0; margin-bottom: 0; border: 0; overflow: hidden; }
@@ -80,8 +84,9 @@
 @media (prefers-reduced-motion: reduce) { .cs-bubble { animation: none; } }
 
 /* Phones (owner 2026-11-01): the toggle collapses the menu to just this button (breakpoint = WIDE_MIN_PX - 1). */
-.cs-root .cs-menu-toggle { display: block; margin: 0 0 6px auto; font-size: 13px; padding: 4px 10px; }
-@media (max-width: 899px) { .cs-bottom.cs-collapsed > :not(.cs-menu-toggle) { display: none !important; } }
+.cs-root .cs-menu-toggle { display: block; position: sticky; top: 0; z-index: 1; min-height: 40px; margin: 0 0 6px auto; font-size: 13px; padding: 6px 12px; background: #2e3d4e; }
+/* Collapsed hides only the stage tabs and the options; patient/doctor speech and the result stay visible. */
+@media (max-width: 899px) { .cs-bottom.cs-collapsed > .cs-groups, .cs-bottom.cs-collapsed > .cs-opts { display: none !important; } }
 
 /* Wide screens (owner 2026-11-01): the whole in-case menu is a right-side panel so the patient is
    visible head to legs. Width = --cs-panel-w (set from src/scene/viewInset.ts); 900px must match WIDE_MIN_PX (unit-tested). */
@@ -128,7 +133,7 @@
 .mn-loading { gap: 12px; flex-direction: column; }
 /* Save-failed warning: a strip at the bottom edge; the case bottom panel / menus make room for it so it never covers the HUD or options. */
 .mn-warning { position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; background: #7a4b12; color: #fff; text-align: center; padding: 4px 12px; font-family: 'Noto Sans Thai', system-ui, sans-serif; font-size: 13px; line-height: 1.5; pointer-events: auto; }
-body:has(.mn-warning) .cs-bottom { padding-bottom: 42px; }
+body:has(.mn-warning) .cs-bottom { padding-bottom: calc(42px + env(safe-area-inset-bottom, 0px)); }
 body:has(.mn-warning) .mn-root { padding-bottom: 42px; }
 
 /* Rules screen (owner 2026-11-01): the card scrolls on small phones, start button stays reachable. */

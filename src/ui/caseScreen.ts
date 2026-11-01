@@ -9,8 +9,12 @@ import {
   PANEL_WIDTH_CSS,
   PANEL_WIDTH_VAR,
   PHONE_MENU_MAX_CSS,
+  PHONE_MENU_MAX_DVH_CSS,
+  PHONE_MENU_MAX_DVH_VAR,
   PHONE_MENU_MAX_VAR,
   PHONE_OPTS_MAX_CSS,
+  PHONE_OPTS_MAX_DVH_CSS,
+  PHONE_OPTS_MAX_DVH_VAR,
   PHONE_OPTS_MAX_VAR,
   bottomInsetPx,
   panelInsetPx,
@@ -74,6 +78,8 @@ export function mountCaseScreen(
   screen.style.setProperty(PANEL_WIDTH_VAR, PANEL_WIDTH_CSS);
   screen.style.setProperty(PHONE_MENU_MAX_VAR, PHONE_MENU_MAX_CSS);
   screen.style.setProperty(PHONE_OPTS_MAX_VAR, PHONE_OPTS_MAX_CSS);
+  screen.style.setProperty(PHONE_MENU_MAX_DVH_VAR, PHONE_MENU_MAX_DVH_CSS);
+  screen.style.setProperty(PHONE_OPTS_MAX_DVH_VAR, PHONE_OPTS_MAX_DVH_CSS);
   const top = el('div', 'cs-hud');
   const stabChip = el('div', 'cs-chip');
   stabChip.append(el('span', '', undefined, 'เสถียรภาพผู้ป่วย '));

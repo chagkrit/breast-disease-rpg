@@ -101,9 +101,20 @@ for (const vp of sizes) {
       await expect(page.locator('[data-role="option"]').first()).toBeHidden();
       await page.waitForTimeout(500);
       const collapsedBox = (await box(page, '.cs-bottom'))[0]!;
-      expect(collapsedBox.h).toBeLessThan(70);
+      expect(collapsedBox.h).toBeLessThan(vp.height * 0.46 + 1);
+      expect((await box(page, '[data-role="menu-toggle"]'))[0]!.h).toBeGreaterThanOrEqual(40);
       const visibleKids = await page.locator('.cs-bottom > *').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.getAttribute('data-role')));
-      expect(visibleKids).toEqual(['menu-toggle']);
+      expect(visibleKids).not.toContain('options');
+      expect(visibleKids).not.toContain('groups');
+      expect(visibleKids).toContain('menu-toggle');
+      // speech and result stay visible (and announced) while collapsed
+      await expect(page.locator('[data-role="bubble-patient"]')).toBeVisible();
+      await expect(page.locator('[data-role="bubble-doctor"]')).toBeVisible();
+      // the result line is only empty (cs-empty) in this fixture; it is never display:none while collapsed
+      expect(await page.locator('[data-role="result"]').evaluate((e) => getComputedStyle(e).display)).not.toBe('none');
+      expect(await page.locator('[data-role="result"]').getAttribute('aria-live')).toBe('polite');
+      expect(await page.locator('[data-role="bubble-zone-patient"]').getAttribute('aria-live')).toBe('polite');
+      expect(await page.locator('[data-role="bubble-patient"]').innerText()).not.toBe('');
       const col = await points(page);
       for (const [name, p] of Object.entries(col)) {
         const [x, y] = p as [number, number];
@@ -113,6 +124,7 @@ for (const vp of sizes) {
         expect(y, `${name}.y`).toBeLessThan(0.98);
       }
       expect(overlap(hud, collapsedBox)).toBe(false);
+      expect(overlap(logBtn, collapsedBox)).toBe(false);
       if (info.project.name === 'chromium') await page.screenshot({ path: resolve(EVIDENCE, `phone-collapsed-${tag}.png`) });
 
       // restore

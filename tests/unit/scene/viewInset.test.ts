@@ -29,6 +29,9 @@ import {
   BOTTOM_INSET_MAX_FRAC,
   PHONE_MENU_MAX_CSS,
   PHONE_MENU_MAX_VAR,
+  PHONE_MENU_MAX_DVH_CSS,
+  PHONE_MENU_MAX_DVH_VAR,
+  PHONE_OPTS_MAX_DVH_VAR,
   PHONE_OPTS_MAX_CSS,
   PHONE_OPTS_MAX_VAR,
   bottomInsetPx,
@@ -74,11 +77,28 @@ describe('phone menu caps share one source', () => {
     const css = readFileSync('src/ui/styles.css', 'utf8');
     expect(css).toContain(`var(${PHONE_MENU_MAX_VAR}`);
     expect(css).toContain(`var(${PHONE_OPTS_MAX_VAR}`);
+    expect(css).toContain(`var(${PHONE_MENU_MAX_DVH_VAR})`);
+    expect(css).toContain(`var(${PHONE_OPTS_MAX_DVH_VAR})`);
+    expect(css).not.toContain(PHONE_MENU_MAX_DVH_CSS);
+    expect(css).toContain('env(safe-area-inset-bottom');
     expect(css).not.toContain(PHONE_MENU_MAX_CSS);
     expect(css).not.toContain(PHONE_OPTS_MAX_CSS);
     expect(css).toContain(`@media (max-width: ${WIDE_MIN_PX - 1}px)`);
     const src = readFileSync('src/ui/caseScreen.ts', 'utf8');
     expect(src).toContain('PHONE_MENU_MAX_VAR, PHONE_MENU_MAX_CSS');
     expect(src).toContain('PHONE_OPTS_MAX_VAR, PHONE_OPTS_MAX_CSS');
+  });
+});
+
+describe('phone viewport meta', () => {
+  it('index.html uses viewport-fit=cover so safe-area insets work', () => {
+    expect(readFileSync('index.html', 'utf8')).toContain('viewport-fit=cover');
+  });
+});
+describe('collapsed menu CSS', () => {
+  it('hides only tabs and options, never bubbles/result', () => {
+    const css = readFileSync('src/ui/styles.css', 'utf8');
+    expect(css).toContain('.cs-bottom.cs-collapsed > .cs-groups, .cs-bottom.cs-collapsed > .cs-opts');
+    expect(css).not.toContain(':not(.cs-menu-toggle)');
   });
 });

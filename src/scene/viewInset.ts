@@ -39,3 +39,8 @@ export function widenFovForBottomInset(fovDeg: number, insetPx: number, viewport
   const k = viewportHeight / (viewportHeight - insetPx);
   return (2 * Math.atan(Math.tan((fovDeg * Math.PI) / 360) * k) * 180) / Math.PI;
 }
+/** Dynamic-viewport (iOS toolbar-aware) variants of the same caps; CSS applies them under @supports (height: 1dvh). */
+export const PHONE_MENU_MAX_DVH_VAR = '--cs-menu-max-dh';
+export const PHONE_OPTS_MAX_DVH_VAR = '--cs-opts-max-dh';
+export const PHONE_MENU_MAX_DVH_CSS = `${PHONE_MENU_MAX_VH}dvh`;
+export const PHONE_OPTS_MAX_DVH_CSS = `${PHONE_OPTS_MAX_VH}dvh`;
