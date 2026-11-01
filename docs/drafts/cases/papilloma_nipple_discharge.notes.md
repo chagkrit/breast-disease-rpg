@@ -1,0 +1,146 @@
+# บันทึกสำหรับเจ้าของ: ร่างเคส Intraductal papilloma / น้ำออกจากหัวนม (ร่างแรก 2026-11-01 — ยังไม่อนุมัติ)
+
+ไฟล์เคส: `docs/drafts/cases/papilloma_nipple_discharge.json` (ร่าง เกมโหลดไม่ได้จนกว่าเจ้าของอนุมัติและย้ายไป `public/data/cases/` + ใส่ชื่อใน `public/data/cases/index.json`)
+เอกสารตรวจ: `docs/review/papilloma_nipple_discharge.md` (สร้างด้วย `npm run review -- papilloma_nipple_discharge --draft`)
+แหล่งอ้างอิง: Sabiston 22nd ed., Ch.68 "Diseases of the breast" — เลขหน้าในเคสคือ **เลขหน้าพิมพ์** (หน้า PDF = หน้าพิมพ์ − 818)
+หน้าที่ใช้: 821 (Fig 68.3 ductogram — ไม่ได้ใส่ในเคส ดูข้อ 3.2), 823–825 (ซักประวัติ/ตรวจร่างกาย; Fig 68.6A น้ำออกจากรูท่อเดียว หน้า 824), 826 (diagnostic mammography), 828 (Table 68.2 BI-RADS), 829 (CNB), **836 (ส่วน "Nipple Discharge" + "Papillomas and Papillomatosis" — เนื้อหาหลักทั้งหมดของเคสนี้อยู่หน้านี้)**, 843 (CT/bone scan), 853 (DCIS อาจมาด้วยน้ำออกจากหัวนมท่อเดียว — ใช้ประกอบการปฏิเสธ hx_metastatic), 863 (Paget disease)
+ตรวจข้อความกับภาพหน้า PDF 18 (836) และข้อความ pdftotext ของ 821, 823–829, 835, 843, 853, 863; quote_en ของ summary ทุกข้อตรวจด้วยสคริปต์เทียบข้อความหน้า (ยกเว้นข้อ 6 หน้า 828 ซึ่งเป็นตาราง ใช้ quote เดียวกับเคส fibroadenoma ที่ผู้ตรวจยืนยันกับภาพหน้าแล้ว)
+
+---
+
+## 0. ข้อจำกัดสำคัญของตำราสำหรับเคสนี้ (อ่านก่อน)
+
+ส่วน "Nipple Discharge" และ "Papillomas and Papillomatosis" (836) ระบุ:
+- น้ำออกจากหัวนมในผู้หญิงที่ไม่ได้ให้นมบุตรพบบ่อย และน้อยครั้งที่สัมพันธ์กับมะเร็ง (ชุดข้อมูล 5.9% และ 4% ในผู้ที่มีน้ำออกจากท่อเดียว; มะเร็งเหล่านั้นน้ำเป็นเลือดหรือ occult hemoglobin บวกแรง และส่วนใหญ่มีก้อนร่วม)
+- ต้องหาว่า ข้างเดียว/สองข้าง, ท่อเดียว/หลายท่อ, มีเลือดปนหรือไม่
+- สองข้าง + หลายท่อ มักไม่ต้องผ่าตัด; galactorrhea (น้ำนมสองข้าง) → ตรวจ prolactin ในเลือดถ้าไม่ได้ให้นม; น้ำปนเลือดสองข้างออกเอง → น่าจะจากต่อมไร้ท่อ สัมพันธ์กับการตั้งครรภ์และ hypothyroidism
+- สาเหตุบ่อยสุดของน้ำออกเองจากท่อเดียว = solitary intraductal papilloma (60%–80%) ในท่อใหญ่ใต้หัวนม; duct ectasia 20% (น้ำออกหลายท่อ); มะเร็งพบน้อยมากถ้าไม่มีอาการแสดงอื่น; papilloma ที่อยู่ห่าง NAC เสี่ยงมะเร็งสูงกว่า (20%)
+- "Physical exam and imaging should be performed to identify any underlying pathology that can be sampled and acted upon."
+- ไม่มีการวินิจฉัย + น้ำปนเลือดจากท่อเดียว → มักต้องผ่าตัดเอาท่อนั้นออกเพื่อวินิจฉัยและควบคุมอาการ
+- Papilloma: ส่วนใหญ่ <1 ซม., ใกล้หัวนมมักมีน้ำปนเลือด; มี atypia → upgrade ~50% → ผ่าตัด; มีน้ำปนเลือดหรือคลำได้ก้อน → แนะนำผ่าตัด; วิธี = แผลรอบลานนม หาท่อด้วย lacrimal probe หรือสี ตัดท่อนั้น; papilloma เล็กที่พบโดยบังเอิญไม่มี atypia (upgrade <10%) ติดตามใกล้ชิดได้
+
+**ตำราไม่ได้ระบุ** (จึงไม่เขียนเป็นข้อความตำราในเคส): **อายุ**ที่พบบ่อยของ papilloma, ลักษณะอัลตราซาวนด์/mammography ของ papilloma (บอกเพียงว่า "น้อยครั้ง" เห็นเป็น density ใน mammogram), หมวด BI-RADS, วิธีกดหัวนมหาท่อ (trigger point), cytology ของน้ำจากหัวนม, การตรวจ occult blood ตามขั้นตอน, MRI สำหรับน้ำออกจากหัวนม, คำว่า "microdochectomy", ผลหลังผ่าตัด (น้ำหยุดหรือไม่), การติดตามหลังผ่าตัด, ผลเสียของการรักษาล่าช้า
+
+## 1. รายละเอียดที่แต่งขึ้นเอง (ไม่ใช่ข้อมูลทางการแพทย์)
+- ชื่อ "คุณสุดารัตน์ (นามสมมติ)" อายุ 45 ปี พนักงานบัญชี; ถ้อยคำผู้ป่วยทั้งหมด
+- ชื่อเคส "น้ำออกจากหัวนมขวา" — ตั้งใจไม่บอกคำวินิจฉัย และ **vignette ไม่บอกว่าน้ำเป็นเลือด ออกเอง หรือออกท่อเดียว** เพื่อให้ `hx_discharge_character` และ `ex_nipple_duct` (required) มีความหมาย
+- ข้าง = ขวา (ตรงกับข้างเริ่มต้นของฉาก 3 มิติ ไม่มีเหตุผลทางการแพทย์)
+- ผู้ป่วยอยู่ในชุดคลุม ผลตรวจบรรยายเป็นข้อความเท่านั้น ไม่มีภาพ
+
+## 2. รายละเอียดทางคลินิกที่ผู้สร้างเลือก (ขออนุมัติทีละข้อ)
+
+| รายละเอียด | ค่าที่เลือก | เหตุผล / หน้า |
+|---|---|---|
+| ชนิดโรค | solitary intraductal papilloma ใกล้หัวนม มีน้ำปนเลือดออกเองจากท่อเดียว ข้างเดียว ไม่มีก้อน | 836: สาเหตุบ่อยสุดของน้ำออกเองจากท่อเดียว; papilloma ใกล้หัวนมมักมีน้ำปนเลือด; ตั้งใจ **ไม่** ให้อยู่ห่าง NAC (836: ห่าง NAC เสี่ยงมะเร็ง 20% — ทำให้เคสสับสน) |
+| อายุ | **45 ปี (ยังมีประจำเดือน)** | **ตำราไม่ระบุอายุของ papilloma** — ผู้สร้างเลือกช่วง 40 ปี เพื่อให้ diagnostic mammography สมเหตุผล (826) และไม่ซ้ำประเด็น "อายุน้อยทำ mammogram เกิน" ของเคส fibroadenoma (Q1) |
+| ไม่ได้ให้นมบุตร/ไม่ตั้งครรภ์ | ลูกคนเล็ก 10 ขวบ เลิกให้นมนานแล้ว ไม่ใช้ฮอร์โมน | 836 กล่าวถึง "nonlactating female"; ตัด galactorrhea/สาเหตุจากการตั้งครรภ์ |
+| ระยะเวลา | ~1 เดือน | ผู้สร้างเลือก (ตำราไม่ได้กำหนด) |
+| ลักษณะน้ำ | สีแดงคล้ำคล้ายเลือด ออกเอง (คราบติดเสื้อชั้นใน) | 836 "spontaneous", "bloody discharge from a single duct"; สี "แดงคล้ำ" ผู้สร้างเลือก |
+| ตรวจดู | ปกติ หัวนมไม่บุ๋ม ไม่มีผื่น รอยถลอก หรือสะเก็ด | 824 (หัวข้อตรวจ: retraction, inversion, excoriation/Paget) — ผลปกติที่แต่ง ใช้ตัด Paget (863) |
+| ตรวจหัวนม | น้ำสีแดงคล้ำออกจากรูท่อเดียวที่หัวนมขวา | 836 + Fig 68.6A (824) — **ไม่เขียนวิธีกด/บีบหัวนม เพราะตำราไม่ได้บรรยาย** |
+| คลำ | ไม่พบก้อน รวมใต้หัวนม/ลานนม | 825 ("the tissue under the NAC"); ไม่มีก้อนทำให้ประโยค 836 "in the absence of a palpable mass" ใช้ได้ |
+| ต่อมน้ำเหลือง | ไม่โต | ผลปกติที่แต่ง |
+| Mammography | ไม่พบก้อน/ความหนาแน่นผิดปกติ/หินปูน — **BI-RADS 1** (ข้อเสนอ, ข้อ 5) | 836: papilloma "น้อยครั้ง" เห็นเป็น density ใน mammogram; ผลจึงปกติ — ผลที่แต่ง |
+| อัลตราซาวนด์ | "รอยโรคเนื้อตันขนาดประมาณ 0.8 ซม. อยู่ในท่อน้ำนมใหญ่ใต้หัวนมขวา" — **BI-RADS 4A** (ข้อเสนอ, ข้อ 5) | **คำบรรยาย US เป็นของผู้สร้าง ตำราไม่ได้บรรยายลักษณะ US ของ papilloma** — ตำแหน่ง (ท่อใหญ่ใต้หัวนม) และขนาด (<1 ซม.) มาจาก 836; source_page ใส่ 836 ("imaging should be performed to identify any underlying pathology that can be sampled") ไม่ใส่คำว่าท่อขยาย/echo descriptor |
+| ผล CNB | intraductal papilloma **ไม่พบ atypia** ไม่พบมะเร็ง | ผลที่กำหนดให้เป็นคำตอบของเคส (แต่ง); เลือก "ไม่มี atypia" เพื่อสอนว่า **แม้ไม่มี atypia ก็ยังแนะนำผ่าตัดเพราะมีน้ำปนเลือด** (836) และแยกจาก "papilloma เล็กที่พบโดยบังเอิญ → ติดตาม" |
+
+## 3. ตัวเลือกทั้งหมด (23 ข้อ) — ป้าย หน้า ข้อความต้นฉบับ (≤20 คำ)
+
+| id | ขั้น | ป้าย | หน้า | ข้อความต้นฉบับ / เหตุผล |
+|---|---|---|---|---|
+| hx_discharge_character | history | **required** | 836 | "It is important to establish whether the discharge comes from one breast or both breasts" + "specifically whether it contains blood" |
+| hx_other_symptoms | history | acceptable | 823 | "asked about the history of a mass, breast pain, nipple discharge, swelling of the breast, and any skin changes" |
+| hx_reproductive | history | acceptable | 823 | "In premenopausal females, a recent history of pregnancy and lactation should be" [noted — 824]; 836 "nonlactating female" |
+| hx_prior_breast | history | acceptable | 823 | "prior breast conditions, including prior breast imaging and biopsies" |
+| hx_family | history | acceptable | 824 | "any cancer, but especially of the breast and ovaries" |
+| ex_inspection | exam | **required** | 824 | "The breasts are visually inspected for obvious masses, asymmetries, and skin changes" + "The nipples are examined … for the presence of retraction, nipple inversion, or excoriation" — required เพื่อให้สอดคล้องกับการตัดสินของเจ้าของในเคส fibroadenoma/abscess และใช้ตัด Paget |
+| ex_nipple_duct | exam | **required** | 836 | "determine whether it comes from multiple duct orifices or just one; and characterize the discharge" (Fig 68.6A หน้า 824: "the discharge is from a single duct orifice and may signify underlying disease") — **scene_cue = `inspect`** (ไม่มี cue สำหรับตรวจหัวนม; ไม่ใช้ `palpate_breast` เพราะตำราไม่ได้บรรยายการกด — Q9) |
+| ex_palpation | exam | **required** | 825 | "systematic palpation of each quadrant and the tissue under the NAC" — การไม่พบก้อนสำคัญต่อการแปลผล (836 "in the absence of a palpable mass…") |
+| ex_nodes | exam | acceptable | 825 | "palpates each axilla … The supraclavicular and infraclavicular spaces are similarly palpated" |
+| ex_sitting_only | exam | not_indicated | 825 | "Palpation of the breast is always done with the patient lying supine on a solid examining surface" (ตัวหลอกเดียวกับ 2 เคสที่อนุมัติแล้ว) |
+| od_mammo | order | acceptable | 826 | "of clinical findings or symptoms, diagnostic mammography is indicated" — BI-RADS 1 (Q2, Q4) |
+| od_us | order | **required** | 836 | "Physical exam and imaging should be performed to identify any underlying pathology that can be sampled and acted upon." — BI-RADS 4A (Q2); เหตุที่เป็น US: 829 "Mass lesions that are visualized by US can be sampled under US guidance" + 826 "US is most useful for image-guided aspirations, biopsies" |
+| od_cnb | order | **required** | 829 | "CNB is the method of choice for sampling breast lesions." / "Mass lesions that are visualized by US can be sampled under US guidance" — `requires_before: ["od_us"]` (Q5) |
+| od_prolactin | order | not_indicated | 836 | "In the absence of lactation or a history of recent lactation, galactorrhea may be associated with increased production of prolactin" — ผู้ป่วยมีน้ำปนเลือดข้างเดียว ไม่ใช่น้ำนม ("diagnosed only when the discharge is milky") |
+| od_staging_ct_bone | order | not_indicated | 843 | "CT scans, bone scans, and other imaging studies are generally reserved for patients with clinically positive nodes" — ข้อความผลเดียวกับเคส fibroadenoma ที่เจ้าของยืนยัน (ผู้ป่วยรายนี้ไม่มีข้อใดเลย: ต่อมน้ำเหลืองไม่โต ไม่มีอาการ ไม่ใช่ inflammatory) |
+| dx_papilloma | diagnosis | **required** | 836 | "The most common cause of spontaneous nipple discharge from a single duct is a solitary intraductal papilloma (60%–80%)"; "true polyps of epithelial-lined breast ducts"; "Papillomas located close to the nipple are often accompanied by bloody nipple discharge" |
+| dx_duct_ectasia | diagnosis | not_indicated | 836 | "subareolar duct ectasia producing inflammation and dilatation of large collecting ducts under the nipple, yielding discharge from multiple ducts" — ผู้ป่วยออกท่อเดียว + CNB = papilloma |
+| dx_galactorrhea | diagnosis | not_indicated | 836 | "A milky discharge from both breasts is termed galactorrhea" / "diagnosed only when the discharge is milky" |
+| dx_carcinoma | diagnosis | not_indicated | 836 | "Cancer is a very unusual cause of discharge in the absence of other signs." — เหตุผลอิง: คลำไม่พบก้อน + CNB ไม่พบมะเร็ง (ไม่อ้างว่าตัดมะเร็งได้ 100%; ไม่อ้างผล mammography เพราะเป็น acceptable ผู้เล่นอาจไม่ได้สั่ง) |
+| dx_paget | diagnosis | not_indicated | 863 | "characterized clinically by nipple erythema and irritation with associated pruritus and may progress to crusting and ulceration" — หัวนมผู้ป่วยปกติ (ex_inspection) |
+| tx_duct_excision | treatment | **required** | 836 | "Excision is also recommended when papillomas are accompanied by bloody discharge or a palpable mass." + "circumareolar incision, identification of the involved duct using a lacrimal probe or dye, and excision of that duct" — **ไม่ใช้คำ microdochectomy (ไม่มีในตำรา)** และไม่เขียนผลหลังผ่าตัด |
+| tx_observe | treatment | not_indicated | 836 | "Small incidental papillomas with no atypia have an upgrade rate of less than 10% and can therefore be closely followed." — ผู้ป่วยรายนี้ไม่ใช่ "พบโดยบังเอิญ" และมีน้ำปนเลือด → ตำราแนะนำผ่าตัด |
+| tx_warm_soaks_abx | treatment | not_indicated | 836 | "Subareolar infections may initially manifest as subareolar pain and mild erythema. Warm soaks and oral antibiotics may be effective" — ผู้ป่วยไม่ปวด/ไม่แดง + CNB = papilloma (Q10) |
+
+**สรุปจำนวน:** required **8** (ซักประวัติ 1, ตรวจร่างกาย 3, สั่งตรวจ 2, วินิจฉัย 1, รักษา 1); acceptable 6; not_indicated 9 (ซักประวัติ **0**, ตรวจร่างกาย 1, สั่งตรวจ 2, วินิจฉัย 4, รักษา 2); รวม 23 ตัวเลือก
+
+### 3.1 ทำไมขั้นซักประวัติไม่มีตัวหลอก
+ตัวเลือกที่พิจารณา: `hx_metastatic` (ถามอาการแพร่กระจาย) เหมือนเคส fibroadenoma — **ไม่ใส่**: ตำรา 823 ให้ถาม "If a cancer diagnosis is suspected" และเคสนี้ต่างจาก fibroadenoma ตรงที่ **น้ำปนเลือดจากท่อเดียวเป็นลักษณะที่ตำราโยงกับมะเร็ง** (836: มะเร็งที่พบ 5.9% "the fluid was bloody or tested strongly positive for occult hemoglobin"; 853: DCIS "Rarely … manifests … as unilateral, single-duct nipple discharge") จึงไม่มีหลักฐานชัดว่าการถามเป็นสิ่งผิด — การตัดสินของเจ้าของในเคส fibroadenoma (อายุน้อย) ไม่ได้ใช้กับเคสนี้โดยตรง (Q6) ค้นหัวข้อซักประวัติอื่นที่ตำราว่า "ไม่ควรถาม" แล้ว ไม่พบ
+
+### 3.2 ตัวเลือกที่พิจารณาแล้วปฏิเสธ
+| ตัวเลือก | เหตุผล |
+|---|---|
+| ผ่าตัดเอาท่อออกเพื่อวินิจฉัยเป็นขั้นแรก = not_indicated | **ห้ามตั้งเป็น not_indicated**: 836 "Without a diagnosis, bloody discharge from a single duct often requires surgical excision of the involved duct to establish a diagnosis" ตำรารับรองเส้นทางนี้เมื่อภาพไม่พบรอยโรค ในเคสนี้ US พบรอยโรคที่เจาะได้จึงใช้ CNB ก่อน (836 "can be sampled and acted upon"; 829) — ไม่ใส่เป็นตัวเลือก (Q5) |
+| `hx_metastatic` | ดู 3.1 |
+| Ductography (ductogram) | 821 Fig 68.3 "Occasionally used to evaluate surgically significant nipple discharge" = ตำรารับรอง (acceptable) **แต่ต้องแต่งผล** (ตำราไม่บรรยายผล ductogram ของ papilloma) และ 826 ระบุ BI-RADS สำหรับ "mammography, US, or MRI" เท่านั้น — ไม่ใส่ ขอเจ้าของตัดสิน (Q8) |
+| MRI | 827–828 รายการข้อบ่งชี้ไม่มีน้ำออกจากหัวนม แต่ก็ไม่ได้ห้าม; ต้องแต่งผล → ไม่ใส่ |
+| Cytology ของน้ำจากหัวนม | ตำราไม่พูดถึง (cytology ใน 835 เป็นของน้ำจากถุงน้ำ) |
+| ตรวจ occult blood ในน้ำ | 836 กล่าวว่า "tested strongly positive for occult hemoglobin" เป็นข้อมูลของชุดผู้ป่วย ไม่ใช่ขั้นตอนที่แนะนำ; น้ำในเคสเป็นเลือดชัดอยู่แล้ว → ไม่ใส่ |
+| ตรวจ TSH / ไทรอยด์ | 836 โยง hypothyroidism กับน้ำปนเลือด **สองข้าง** แต่ไม่ได้บอกให้ตรวจ TSH → ไม่ใส่ (ต่างจาก prolactin ที่ตำราบอกให้ตรวจชัดเจน) |
+| FNA | 828 ใช้ "Historically"; CNB เป็นวิธีหลัก (829) แต่ไม่ได้ห้าม; ต้องแต่งผล → ไม่ใส่ |
+| Mastectomy / ผ่าตัดท่อน้ำนมใต้ลานนมทั้งหมด (central duct excision) | ตำราไม่ได้บอกว่าผิดสำหรับ papilloma (การตัดท่อทั้งหมดใช้กับ subareolar infection ซ้ำ 836) — ไม่มีหลักฐานพอสำหรับ not_indicated → ไม่ใส่ |
+| ให้ความมั่นใจเท่านั้น (ไม่ทำอะไร) | ซ้ำกับ `tx_observe` |
+
+## 4. จุดที่ตำราไม่ชัด/เงียบ
+- อายุ, ลักษณะภาพ, หมวด BI-RADS ของ papilloma — ไม่มีในตำรา (ข้อ 2, 5)
+- แต่ละตัวเลือกใส่หน้าได้หน้าเดียว: `ex_nipple_duct` ใส่ 836 (Fig 68.6A หน้า 824 เป็นหลักฐานรอง); `od_us` ใส่ 836 (ความหมาย BI-RADS อยู่ 828; US นำทาง CNB อยู่ 826/829); `od_cnb` ใส่ 829 (papilloma/atypia อยู่ 836)
+- ตำราไม่ได้บอกว่าผ่าตัดแล้วน้ำหยุด — ผลการรักษาจึงเขียนเฉพาะคำแนะนำและวิธีผ่าตัด
+
+## 5. BI-RADS (กฎเจ้าของ: ผลตรวจภาพทุกตัวเลือกต้องมีหมวด BI-RADS) — **ข้อเสนอของผู้สร้าง รอเจ้าของตัดสิน**
+ตำรา **ไม่ได้กำหนดหมวด BI-RADS ให้ papilloma/น้ำออกจากหัวนม** (836 ไม่มีคำว่า BI-RADS; ดู `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/birads-ch68.md`) หน้า 828 (Table 68.2) ใช้อธิบายความหมายของหมวดเท่านั้น
+
+**อัลตราซาวนด์ (`od_us`) — เสนอ BI-RADS 4A** (828: "Suspicious abnormality; 4a (2%—10% malignant)" → "Perform biopsy")
+| ตัวเลือก | ผลต่อเคส |
+|---|---|
+| **4A (ข้อเสนอ)** | สอดคล้องกับ `od_cnb` = required (หมวด 4 → เจาะชิ้นเนื้อ) และแนวทางเดียวกับเคส fibroadenoma ที่เจ้าของเลือก 4A |
+| 4B | การดูแลเหมือนกัน (เจาะชิ้นเนื้อ) สื่อความสงสัยมากขึ้น — แก้เฉพาะข้อความ |
+| 3 | ตาราง = ติดตาม 6 เดือน ขัดกับ CNB required และขัดกับ 836 ที่แนะนำผ่าตัดเมื่อมีน้ำปนเลือด → ต้องเปลี่ยนโครงเคส |
+| 1/2 (ภาพไม่พบรอยโรค) | เปลี่ยนเป็นเส้นทาง 836 "Without a diagnosis … surgical excision of the involved duct to establish a diagnosis" → ตัด CNB ออก และการวินิจฉัยต้องมาจากผลผ่าตัด ซึ่งชนกับกฎเกม "วินิจฉัยก่อนรักษา" (Q5) |
+
+**Mammography (`od_mammo`) — เสนอ BI-RADS 1 (Negative)** (828: "Negative (0% chance of malignancy)" → "Annual screening"); ทางเลือก: 2 (benign finding) หรือ 0 (incomplete — ต้องตรวจเพิ่มด้วย US; 828 "Obtain additional … modality (ultrasound…)") ซึ่งจะสอนว่าต้องทำ US ต่อ แต่ผู้เล่นทำ US ได้อยู่แล้ว
+- `od_staging_ct_bone` ผลเป็นข้อความ "ไม่มีข้อบ่งชี้" จึงไม่ใส่ BI-RADS (เหมือน 2 เคสก่อน)
+
+**กฎ round 62:** ผลตรวจภาพเขียนเฉพาะสิ่งที่พบ + หมวด BI-RADS ไม่มีประโยคหัตถการ — ร่างนี้ **ไม่ใส่** วลี "แนะนำให้เจาะชิ้นเนื้อ" ต่อท้าย BI-RADS 4A ใน `od_us` (ต่างจาก `od_us` ของ fibroadenoma ที่มีวลีนี้) — ขอเจ้าของตัดสินว่าให้ใส่วลีสั้นนี้ได้หรือไม่ (Q3)
+
+summary ข้อ 6 (828) ใช้คำชี้แจงเดียวกับเคส fibroadenoma ที่เจ้าของอนุมัติ ("หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง") และเพิ่มความหมายหมวด 1 ("Annual screening") เพราะ mammography ในเคสเป็น BI-RADS 1
+
+## 6. `requires_before` (การตัดสินของเจ้าของ)
+- `od_cnb` → `requires_before: ["od_us"]` (CNB นำทางด้วย US ต้องมี US ที่เห็นรอยโรคก่อน — 829 "Mass lesions that are visualized by US can be sampled under US guidance") — ใช้ที่เดียว
+- ไม่ใส่ `od_us` ← `od_mammo` (826 "US is useful in determining whether a lesion detected by mammography is solid or cystic" ไม่ได้บังคับลำดับ และ mammography เป็น acceptable)
+- ไม่ใส่ `tx_duct_excision` ← `od_cnb` (เกมบังคับ required ขั้นสั่งตรวจก่อนวินิจฉัย/รักษาอยู่แล้ว)
+
+## 7. ผลของความล่าช้า (delay_outcomes)
+**ว่าง** — ตำรา 836 ไม่ได้ระบุผลเสียของการวินิจฉัย/รักษาล่าช้าของ papilloma (ประโยค upgrade 50% เป็นของ papilloma ที่มี atypia ไม่ได้โยงกับความล่าช้า) เกมจะแสดงคำว่า "ล่าช้า" — เจ้าของต้องการกำหนดข้อความเองหรือไม่ (เหมือนเคส abscess) (Q7)
+
+## 8. action_budget = 11
+- required 8 ข้อ → เผื่อ **3** (เท่ากับ 2 เคสก่อน)
+- จำลองด้วย CaseSession + `public/data/tuning.json` (สคริปต์ชั่วคราวในสแครชแพด สร้างใหม่ได้ด้วย tsx + loadCase/CaseSession/parseTuning):
+  - required 8 ข้อตามลำดับ → เหลืองบ 3, XP **+100**, delay 0
+  - required + acceptable 3 ข้อ (11) → งบหมดพอดีที่การรักษา, XP **+100**
+  - required + acceptable 4 ข้อ (12) → งบหมดก่อนรักษา, XP 0, delay 1 (R13)
+  - ข้ามขั้น: สั่ง US หลังซักประวัติ ก่อนตรวจร่างกาย → **−20** "ทำผิดลำดับ: ส่งตรวจอัลตราซาวนด์เต้านม … (ต้องทำ ตรวจดูเต้านมในท่านั่ง… ก่อน)" XP สุทธิ −20 (เสียโบนัส 100 เพราะ delay 1)
+  - `requires_before`: CNB ก่อน US → **−20** "ลำดับขั้นตอนไม่ถูกต้อง: ต้องทำ ส่งตรวจอัลตราซาวนด์เต้านม … ก่อน แล้วจึงทำ ส่งเจาะชิ้นเนื้อ…" XP สุทธิ −20
+  - ตัวหลอก tx_observe → XP −40; od_prolactin → XP −20
+
+## 9. คำถามค้างถึงเจ้าของ
+1. **Q1 ผู้ป่วย:** อายุ 45 ปี (ตำราไม่ระบุอายุ), น้ำปนเลือดออกเองข้างเดียวท่อเดียว ~1 เดือน, ไม่มีก้อน, papilloma ใกล้หัวนม — ใช้ได้ไหม
+2. **Q2 BI-RADS:** อัลตราซาวนด์ = 4A, mammography = 1 (ทางเลือกและผลต่อเคสในข้อ 5)
+3. **Q3:** ให้ต่อท้าย "แนะนำให้เจาะชิ้นเนื้อ" หลัง BI-RADS 4A ใน `od_us` ได้หรือไม่ (ร่างนี้ไม่ใส่ตามกฎ round 62; fibroadenoma มีวลีนี้)
+4. **Q4 `od_mammo`:** acceptable (ร่าง) หรือ required (826 "diagnostic mammography is indicated" สำหรับผู้มีอาการ; ถ้า required ต้องเพิ่มงบเป็น 12 และผู้เล่นต้องสั่งก่อนวินิจฉัย)
+5. **Q5 เส้นทางวินิจฉัย:** US พบรอยโรค → CNB (papilloma ไม่มี atypia) → ผ่าตัดท่อ (ร่าง) หรือ ภาพไม่พบรอยโรค → ผ่าตัดท่อเพื่อวินิจฉัย (836) ซึ่งต้องปรับโครงเคส; และยืนยันคำบรรยาย US ที่แต่ง + ผล CNB "ไม่พบ atypia"
+6. **Q6 ขั้นซักประวัติไม่มีตัวหลอก:** ยอมรับ หรือให้ใส่ `hx_metastatic` เป็น not_indicated/acceptable ตามดุลยพินิจเจ้าของ (ข้อ 3.1 — ตำราไม่รองรับ not_indicated ในเคสนี้)
+7. **Q7 delay_outcomes:** ว่าง หรือเจ้าของกำหนดข้อความ
+8. **Q8 Ductography:** เพิ่มเป็น acceptable หรือไม่ (ต้องแต่งผล และตำราไม่ระบุ BI-RADS ให้ ductogram)
+9. **Q9 scene_cue ของ `ex_nipple_duct`:** `inspect` (ร่าง) หรือ `palpate_breast`; ไม่ได้เพิ่ม cue ใหม่ (ห้ามแก้ `src/`)
+10. **Q10 `tx_warm_soaks_abx`:** ตัวหลอกนี้ (836 การรักษา subareolar infection ระยะแรก) ใช้ได้ไหม
+11. **Q11 งบ 11** (เผื่อ 3) พอไหม

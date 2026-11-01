@@ -1,0 +1,289 @@
+{
+  "id": "papilloma_nipple_discharge",
+  "title_th": "น้ำออกจากหัวนมขวา",
+  "vignette_th": "คุณสุดารัตน์ (นามสมมติ) อายุ 45 ปี พนักงานบัญชี มาห้องตรวจเพราะมีน้ำออกจากหัวนมขวา เธอบอกว่า \"ตกใจมากค่ะ ไม่เคยเป็นแบบนี้มาก่อน กลัวว่าจะเป็นมะเร็งค่ะ\"",
+  "action_budget": 11,
+  "options": [
+    {
+      "id": "hx_discharge_character",
+      "stage": "history",
+      "label_th": "ถามลักษณะน้ำจากหัวนม: ข้างเดียวหรือสองข้าง ออกเองหรือไม่ มีเลือดปนหรือไม่ เป็นมานานเท่าไร",
+      "tag": "required",
+      "result_th": "\"น้ำออกจากหัวนมขวาข้างเดียวค่ะ เป็นมาประมาณ 1 เดือน ออกมาเองโดยไม่ได้บีบ เห็นเป็นคราบสีแดงคล้ำเหมือนเลือดติดเสื้อชั้นใน ข้างซ้ายไม่มีค่ะ\"",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_other_symptoms",
+      "stage": "history",
+      "label_th": "ถามอาการอื่น: คลำพบก้อน เจ็บเต้านม เต้านมบวม ผิวหนังเปลี่ยน",
+      "tag": "acceptable",
+      "result_th": "\"ไม่เคยคลำเจอก้อนค่ะ ไม่เจ็บ เต้านมไม่บวม ผิวก็ปกติค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_reproductive",
+      "stage": "history",
+      "label_th": "ถามประวัติประจำเดือน การตั้งครรภ์ การให้นมบุตร และการใช้ยาคุมกำเนิดหรือฮอร์โมน",
+      "tag": "acceptable",
+      "result_th": "\"ประจำเดือนยังมาสม่ำเสมอค่ะ มีลูก 2 คน คนเล็กอายุ 10 ขวบ เลิกให้นมนานแล้ว ตอนนี้ไม่ได้ตั้งครรภ์ ไม่ได้ใช้ยาคุมหรือฮอร์โมนค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_prior_breast",
+      "stage": "history",
+      "label_th": "ถามประวัติโรคเต้านมเดิม การตรวจภาพเต้านม หรือการเจาะชิ้นเนื้อที่เคยทำ",
+      "tag": "acceptable",
+      "result_th": "\"ไม่เคยเป็นโรคเต้านม ไม่เคยตรวจภาพหรือเจาะชิ้นเนื้อมาก่อนค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_family",
+      "stage": "history",
+      "label_th": "ถามประวัติมะเร็งในครอบครัว โดยเฉพาะมะเร็งเต้านมและมะเร็งรังไข่",
+      "tag": "acceptable",
+      "result_th": "\"ไม่มีญาติเป็นมะเร็งเต้านมหรือมะเร็งรังไข่ค่ะ\"",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "ex_inspection",
+      "stage": "exam",
+      "label_th": "ตรวจดูเต้านมในท่านั่ง: ความไม่สมมาตร ผิวหนัง และหัวนม",
+      "tag": "required",
+      "result_th": "เต้านมสองข้างไม่ต่างกันชัดเจน ไม่มีผิวหนังบุ๋มหรือแผล หัวนมทั้งสองข้างไม่บุ๋ม ไม่มีผื่น รอยถลอก หรือสะเก็ดที่หัวนม",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "inspect"
+    },
+    {
+      "id": "ex_nipple_duct",
+      "stage": "exam",
+      "label_th": "ตรวจหัวนม: น้ำออกจากรูท่อน้ำนมรูเดียวหรือหลายรู และลักษณะของน้ำ",
+      "tag": "required",
+      "result_th": "มีน้ำสีแดงคล้ำคล้ายเลือดออกจากรูท่อน้ำนมรูเดียวที่หัวนมขวา หัวนมซ้ายไม่มีน้ำออก",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "inspect"
+    },
+    {
+      "id": "ex_palpation",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านอนหงาย ยกแขนเหนือศีรษะ รวมถึงใต้หัวนมและลานนม",
+      "tag": "required",
+      "result_th": "คลำไม่พบก้อนในเต้านมทั้งสองข้าง รวมถึงบริเวณใต้หัวนมและลานนม",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "ex_nodes",
+      "stage": "exam",
+      "label_th": "คลำต่อมน้ำเหลืองที่รักแร้ เหนือไหปลาร้า และใต้ไหปลาร้า",
+      "tag": "acceptable",
+      "result_th": "ไม่คลำพบต่อมน้ำเหลืองโตทั้งสองข้าง",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_axilla"
+    },
+    {
+      "id": "ex_sitting_only",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านั่งอย่างเดียว ไม่ให้ผู้ป่วยนอนราบ",
+      "tag": "not_indicated",
+      "result_th": "ไม่ใช่วิธีที่ถูก: ตำราระบุว่าการคลำเต้านมทำในท่านอนหงายบนพื้นแข็งเสมอ โดยยกแขนเหนือศีรษะ และกดเนื้อเต้านมเข้าหาผนังทรวงอก คลำทีละส่วนอย่างเป็นระบบ",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "od_mammo",
+      "stage": "order",
+      "label_th": "ส่งตรวจ mammography",
+      "tag": "acceptable",
+      "result_th": "รังสีแพทย์: ไม่พบก้อน ความหนาแน่นผิดปกติ หรือหินปูนที่น่าสงสัยในเต้านมทั้งสองข้าง — BI-RADS 1 (ปกติ)",
+      "teammate": "radiologist",
+      "source_page": 826,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "od_us",
+      "stage": "order",
+      "label_th": "ส่งตรวจอัลตราซาวนด์เต้านม (breast ultrasonography)",
+      "tag": "required",
+      "result_th": "รังสีแพทย์: พบรอยโรคเนื้อตันขนาดประมาณ 0.8 ซม. อยู่ในท่อน้ำนมใหญ่ใต้หัวนมขวา — BI-RADS 4A (สงสัยเล็กน้อย)",
+      "teammate": "radiologist",
+      "source_page": 836,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "od_cnb",
+      "stage": "order",
+      "label_th": "ส่งเจาะชิ้นเนื้อด้วยเข็มแกน (core-needle biopsy, CNB) นำทางด้วยอัลตราซาวนด์",
+      "tag": "required",
+      "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อจากรอยโรค BI-RADS 4A เป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง",
+      "teammate": "pathologist",
+      "source_page": 829,
+      "scene_cue": "biopsy",
+      "requires_before": ["od_us"]
+    },
+    {
+      "id": "od_prolactin",
+      "stage": "order",
+      "label_th": "ส่งตรวจระดับฮอร์โมน prolactin ในเลือด",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราให้ตรวจ prolactin ในเลือดเมื่อมีน้ำนมไหลจากหัวนมทั้งสองข้าง (galactorrhea) ในผู้ที่ไม่ได้ให้นมบุตรและไม่ได้เพิ่งให้นมบุตร ผู้ป่วยรายนี้มีน้ำปนเลือดออกจากหัวนมข้างเดียว ไม่ใช่น้ำนม",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "none"
+    },
+    {
+      "id": "od_staging_ct_bone",
+      "stage": "order",
+      "label_th": "ส่งตรวจ CT scan และ bone scan เพื่อหาการแพร่กระจาย",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่า CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยมะเร็งที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory ผู้ป่วยรายนี้ยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็งและไม่มีข้อใดเลย",
+      "teammate": "radiologist",
+      "source_page": 843,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "dx_papilloma",
+      "stage": "diagnosis",
+      "label_th": "Intraductal papilloma (เนื้องอกในท่อน้ำนม)",
+      "tag": "required",
+      "result_th": "Solitary intraductal papilloma เป็นติ่งเนื้อ (polyp) ของเยื่อบุท่อน้ำนม เป็นสาเหตุที่พบบ่อยที่สุด (60%–80%) ของน้ำออกจากหัวนมเองจากท่อเดียว มักอยู่ในท่อน้ำนมใหญ่ใต้หัวนม ส่วนใหญ่ขนาดเล็กกว่า 1 ซม. และ papilloma ที่อยู่ใกล้หัวนมมักมีน้ำปนเลือดออกจากหัวนม",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_duct_ectasia",
+      "stage": "diagnosis",
+      "label_th": "ท่อน้ำนมใต้ลานนมขยาย (subareolar duct ectasia)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: subareolar duct ectasia ทำให้ท่อน้ำนมใหญ่ใต้หัวนมอักเสบและขยาย และมีน้ำออกจากหลายท่อ ส่วนผู้ป่วยรายนี้มีน้ำออกจากรูท่อเดียว และผลชิ้นเนื้อเป็น intraductal papilloma",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_galactorrhea",
+      "stage": "diagnosis",
+      "label_th": "ภาวะน้ำนมไหล (galactorrhea) จากฮอร์โมน prolactin สูง",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: galactorrhea คือน้ำนมไหลจากเต้านมทั้งสองข้าง และวินิจฉัยเมื่อน้ำที่ออกเป็นน้ำนมเท่านั้น ส่วนผู้ป่วยรายนี้มีน้ำปนเลือดออกจากหัวนมข้างเดียว ท่อเดียว",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_carcinoma",
+      "stage": "diagnosis",
+      "label_th": "มะเร็งเต้านม (breast carcinoma)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: ตำราระบุว่ามะเร็งเป็นสาเหตุที่พบน้อยมากของน้ำออกจากหัวนมเมื่อไม่มีอาการแสดงอื่น ผู้ป่วยรายนี้คลำไม่พบก้อน และผลชิ้นเนื้อเป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_paget",
+      "stage": "diagnosis",
+      "label_th": "Paget disease ของหัวนม",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: Paget disease มีหัวนมแดง ระคายเคือง และคัน อาจเป็นสะเก็ดและแผล เริ่มที่หัวนมแล้วลามไปลานนม ส่วนหัวนมของผู้ป่วยรายนี้ไม่มีผื่น รอยถลอก หรือสะเก็ด",
+      "teammate": "",
+      "source_page": 863,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_duct_excision",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดเอาท่อน้ำนมที่มีรอยโรคออก (excision of the involved duct) ผ่านแผลรอบลานนม",
+      "tag": "required",
+      "result_th": "ตำราแนะนำให้ผ่าตัดเอา papilloma ออกเมื่อมีน้ำปนเลือดออกจากหัวนมหรือคลำได้ก้อน ทำโดยลงแผลรอบลานนม (circumareolar incision) หาท่อที่มีรอยโรคด้วย lacrimal probe หรือสี แล้วตัดท่อนั้นออก",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_observe",
+      "stage": "treatment",
+      "label_th": "นัดติดตามอาการอย่างใกล้ชิด ยังไม่ผ่าตัด",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ตำราให้ติดตามอย่างใกล้ชิดได้เฉพาะ papilloma ขนาดเล็กที่พบโดยบังเอิญและไม่มี atypia ส่วน papilloma ที่มีน้ำปนเลือดออกจากหัวนมหรือคลำได้ก้อน ตำราแนะนำให้ผ่าตัดออก",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_warm_soaks_abx",
+      "stage": "treatment",
+      "label_th": "ประคบอุ่นและให้ยาปฏิชีวนะชนิดกิน",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราใช้การประคบอุ่นและยาปฏิชีวนะชนิดกินกับการติดเชื้อใต้ลานนมระยะแรก ซึ่งมีอาการปวดและแดงเล็กน้อยใต้ลานนม ผู้ป่วยรายนี้ไม่มีอาการเหล่านี้ และผลชิ้นเนื้อเป็น intraductal papilloma",
+      "teammate": "",
+      "source_page": 836,
+      "scene_cue": "talk"
+    }
+  ],
+  "correct_diagnosis_id": "dx_papilloma",
+  "correct_treatment_id": "tx_duct_excision",
+  "delay_outcomes": [],
+  "summary_points": [
+    {
+      "text_th": "น้ำออกจากหัวนมในผู้หญิงที่ไม่ได้ให้นมบุตรพบได้บ่อย และน้อยครั้งที่สัมพันธ์กับมะเร็ง",
+      "source_page": 836,
+      "quote_en": "is a common condition and is rarely associated with an underlying carcinoma"
+    },
+    {
+      "text_th": "ต้องซักประวัติและตรวจให้ได้ว่า น้ำออกจากเต้านมข้างเดียวหรือสองข้าง ออกจากรูท่อเดียวหรือหลายท่อ และมีเลือดปนหรือไม่",
+      "source_page": 836,
+      "quote_en": "whether the discharge comes from one breast or both breasts; … multiple duct orifices or just one; … whether it contains blood"
+    },
+    {
+      "text_th": "น้ำออกจากหัวนมทั้งสองข้างและออกจากหลายท่อมักไม่ต้องผ่าตัด น้ำนมไหลจากเต้านมทั้งสองข้างเรียกว่า galactorrhea ซึ่งถ้าไม่ได้ให้นมบุตร ให้ตรวจ prolactin ในเลือด",
+      "source_page": 836,
+      "quote_en": "Nipple discharge that is bilateral and comes from multiple ducts is not usually a cause for surgery."
+    },
+    {
+      "text_th": "สาเหตุที่พบบ่อยที่สุดของน้ำออกจากหัวนมเองจากท่อเดียวคือ solitary intraductal papilloma (60%–80%) ในท่อน้ำนมใหญ่ใต้หัวนม รองลงมาคือ subareolar duct ectasia (20%) ซึ่งมีน้ำออกจากหลายท่อ",
+      "source_page": 836,
+      "quote_en": "The most common cause of spontaneous nipple discharge from a single duct is a solitary intraductal papilloma (60%–80%)"
+    },
+    {
+      "text_th": "มะเร็งเป็นสาเหตุที่พบน้อยมากเมื่อไม่มีอาการแสดงอื่น แต่ต้องตรวจร่างกายและตรวจภาพเพื่อหารอยโรคที่เจาะชิ้นเนื้อและรักษาได้",
+      "source_page": 836,
+      "quote_en": "Physical exam and imaging should be performed to identify any underlying pathology that can be sampled and acted upon."
+    },
+    {
+      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 4 (ผิดปกติที่น่าสงสัย แบ่งเป็น 4A 2–10%, 4B 10–50%, 4C 50–95% เป็นมะเร็ง) และหมวด 5 ต้องเจาะชิ้นเนื้อ ส่วนหมวด 1 (ปกติ) ให้ตรวจคัดกรองปีละครั้ง — ในเคสนี้รังสีแพทย์ประเมินรอยโรคในอัลตราซาวนด์เป็น BI-RADS 4A จึงต้องเจาะชิ้นเนื้อ หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
+      "source_page": 828,
+      "quote_en": "Suspicious abnormality; 4a (2%—10% malignant) … Perform biopsy"
+    },
+    {
+      "text_th": "ควรผ่าตัดเอา papilloma ออกเมื่อมีน้ำปนเลือดออกจากหัวนมหรือคลำได้ก้อน และเมื่อชิ้นเนื้อพบ atypia (พบ DCIS หรือมะเร็งชนิดลุกลามเมื่อผ่าตัดประมาณ 50%)",
+      "source_page": 836,
+      "quote_en": "Excision is also recommended when papillomas are accompanied by bloody discharge or a palpable mass."
+    },
+    {
+      "text_th": "วิธีผ่าตัด: ลงแผลรอบลานนม หาท่อที่มีรอยโรคด้วย lacrimal probe หรือสี แล้วตัดท่อนั้นออก",
+      "source_page": 836,
+      "quote_en": "circumareolar incision, identification of the involved duct using a lacrimal probe or dye, and excision of that duct"
+    },
+    {
+      "text_th": "Papilloma ขนาดเล็กที่พบโดยบังเอิญและไม่มี atypia ติดตามอย่างใกล้ชิดได้ ส่วนน้ำปนเลือดจากท่อเดียวที่ยังไม่ได้การวินิจฉัย มักต้องผ่าตัดเอาท่อนั้นออกเพื่อวินิจฉัยและควบคุมอาการ",
+      "source_page": 836,
+      "quote_en": "Small incidental papillomas with no atypia have an upgrade rate of less than 10% and can therefore be closely followed."
+    }
+  ]
+}
