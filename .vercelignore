@@ -1,0 +1,14 @@
+*.pdf
+.superpowers
+.godot
+.claude
+node_modules
+dist
+build
+blender
+production
+prototypes
+test-results
+studio-tests
+docs/drafts
+.env*

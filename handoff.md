@@ -625,3 +625,15 @@
 - **Claude แนะนำ:** วางเกมเป็น static ใต้ sub-path ของเว็บ logbook (เช่น `/breast-rpg/`, build มี `base: './'` และ e2e sub-path ผ่านแล้ว) + เมนูลิงก์ไป → เกมโหลดเฉพาะตอนกดเมนู ไม่ทำให้หน้า logbook ช้า; ทางเลือก: โปรเจกต์ Vercel แยกแล้วเมนูลิงก์ออก (แยกสะอาดที่สุด) หรือ iframe ในหน้า React; ไม่ต้องมี migration Supabase
 - **ก่อนทำต้องให้เจ้าของตัดสิน:** สิทธิ์ใช้เนื้อหา textbook (PDF "For personal use only"), เว็บไหนแน่ (repo logbook ใน memory มี Resident Logbook และ Med-student Logbook — ต้องตรวจว่า URL นี้คือ repo ไหนก่อน), เปิดเฉพาะผู้ล็อกอินหรือไม่; **ห้าม push/deploy จนเจ้าของสั่ง**
 - สถานะ: เจ้าของยังไม่ตอบ (ถามแบบปุ่มในรอบนี้)
+
+## รอบที่ 81 (2026-11-02) — เจ้าของสั่ง "สร้าง repo ใหม่ ... ใน account chagkrit แล้ว push and deploy vercel" → เสร็จ (LIVE)
+- **GitHub:** repo **private** https://github.com/chagkrit/breast-disease-rpg (ตั้งชื่อตาม package.json) — push branch `build/threejs-v1` → remote `main` + tag `godot-final`; local `build/threejs-v1` track `origin/main`; ตรวจก่อน push: ไม่มี PDF/.env ใน git ทั้งประวัติ, ไฟล์ใหญ่สุด ~1.2 MB (ภาพ evidence); gh ใช้ token บัญชี chagkrit เฉพาะคำสั่ง (บัญชี active ของ gh ยังเป็น edusurgcmu ไม่ได้สลับ)
+- **Vercel:** โปรเจกต์ `breast-disease-rpg` ในบัญชี CLI `chagkritd-cmuacths-projects` (hobby — บัญชีเดียวกับ logbook-surgery-website); เชื่อม GitHub repo แล้ว (push ไป main = deploy อัตโนมัติ); `vercel.json` (npm ci, `npm run build && npm run check:dist`, dist); `.vercelignore` กัน *.pdf, .env*, .superpowers, production, prototypes, docs/drafts ฯลฯ; `.vercel/` + `.env.local` (OIDC token ที่ CLI สร้าง) อยู่ใน .gitignore — **ห้าม commit**
+- **LIVE (ยืนยันแล้ว):** https://breast-disease-rpg.vercel.app — HTTP 200, `/data/cases/index.json` = 5 เคส, URL ของ PDF = 404; เปิดจริงด้วย Chromium+WebKit 390×844: หน้าเลือกแพทย์แสดงไทยถูก ไม่มี error/request ล้ม (ภาพ scratchpad `live-webkit.png` ชั่วคราว); สาธารณะ (ไม่มี deployment protection) — ใครมีลิงก์เปิดได้
+- Vercel connector (MCP) ไม่มีสิทธิ์ team `surgery-cmu` → ใช้ Vercel CLI (`npx vercel@latest`, ล็อกอินไว้แล้วเป็น chagkritd-2093)
+- **ยังไม่ได้ทำ:** เพิ่มเมนูในเว็บ logbook-surgery-website (เจ้าของยังไม่ได้สั่ง — แนะนำเมนูลิงก์ไป https://breast-disease-rpg.vercel.app); ยังไม่ได้ final whole-branch review; ลิงก์ Artifact ทดลองเล่นยังอยู่ (v17)
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 81 — แทนรอบ 78)
+1. **เจ้าของ:** เปิด https://breast-disease-rpg.vercel.app บนคอม + iPhone ลองครบ 5 เคส; ตัดสินเรื่องสิทธิ์ใช้เนื้อหา textbook เพราะเว็บเปิดสาธารณะแล้ว (ถ้าต้องการจำกัดผู้เข้า: Vercel Deployment Protection หรือย้ายไปหลังล็อกอินของ logbook)
+2. **Claude (รอสั่ง):** เพิ่มเมนูลิงก์ในเว็บ logbook-surgery-website (ต้องหา repo ของเว็บนั้นก่อน); final whole-branch review (opus) ; เคสมะเร็งชนิดอื่น
+- การแก้ไขต่อไป: commit + push ไป `origin main` = deploy production อัตโนมัติ — **push ทุกครั้งต้องได้คำสั่งเจ้าของ**
