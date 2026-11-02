@@ -1,7 +1,7 @@
 {
   "id": "dcis",
   "title_th": "ผลแมมโมแกรมคัดกรองผิดปกติที่เต้านมขวา",
-  "vignette_th": "คุณวิไลวรรณ (นามสมมติ) อายุ 52 ปี ครูโรงเรียนประถม มาห้องตรวจตามนัด เพราะผลแมมโมแกรมคัดกรองประจำปีรายงานว่าพบความผิดปกติที่เต้านมขวา ยังประเมินไม่ครบ (BI-RADS 0) ต้องตรวจเพิ่มเติม เธอบอกว่า \"ห้องเอกซเรย์ให้มาพบหมอค่ะ กังวลมาก กลัวว่าจะเป็นมะเร็งค่ะ\"",
+  "vignette_th": "คุณวิไลวรรณ (นามสมมติ) อายุ 52 ปี ครูโรงเรียนประถม มาห้องตรวจตามนัด เพราะผลแมมโมแกรมคัดกรองประจำปีของเต้านมขวารายงานเป็น BI-RADS 0 เธอบอกว่า \"กังวลมากค่ะ กลัวว่าจะเป็นมะเร็งค่ะ\"",
   "action_budget": 10,
   "options": [
     {
@@ -99,7 +99,7 @@
       "stage": "order",
       "label_th": "ส่งตรวจ diagnostic mammography (ถ่ายภาพเพิ่ม เช่น ภาพขยาย)",
       "tag": "required",
-      "result_th": "รังสีแพทย์: พบกลุ่มหินปูนขนาดเล็กอยู่ชิดกัน รูปร่างหลากหลาย (pleomorphic) บางส่วนเรียงเป็นเส้นและแตกกิ่ง ในพื้นที่ประมาณ 1.5 ซม. ที่เต้านมขวาส่วนบนด้านนอก ไม่มีก้อนหรือความหนาแน่นผิดปกติร่วม — BI-RADS 4 (ผิดปกติที่น่าสงสัย)",
+      "result_th": "รังสีแพทย์: พบกลุ่มหินปูนขนาดเล็กอยู่ชิดกัน รูปร่างหลากหลาย (pleomorphic) บางส่วนเรียงเป็นเส้นและแตกกิ่ง ในพื้นที่ประมาณ 1.5 ซม. ที่เต้านมขวาส่วนบนด้านนอก ไม่มีก้อนหรือความหนาแน่นผิดปกติร่วม — BI-RADS 4C (ผิดปกติที่น่าสงสัย โอกาสเป็นมะเร็ง 50%–95%)",
       "teammate": "radiologist",
       "source_page": 826,
       "scene_cue": "imaging"
@@ -113,7 +113,9 @@
       "teammate": "pathologist",
       "source_page": 829,
       "scene_cue": "biopsy",
-      "requires_before": ["od_diag_mammo"]
+      "requires_before": [
+        "od_diag_mammo"
+      ]
     },
     {
       "id": "od_fna",
@@ -140,7 +142,7 @@
       "stage": "order",
       "label_th": "ส่งตรวจ CT scan และ bone scan เพื่อหาการแพร่กระจาย",
       "tag": "not_indicated",
-      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่า CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยมะเร็งที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory ผู้ป่วยรายนี้ไม่มีอาการจากการซักประวัติและตรวจร่างกาย และยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็ง",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราสงวน CT scan และ bone scan ไว้สำหรับผู้ป่วยที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory — ผู้ป่วยรายนี้ไม่มีข้อใดเข้าเกณฑ์จากข้อมูลที่มี และ DCIS ที่ไม่พบการลุกลามมีโอกาสแพร่ไปทางท่อน้ำเหลืองหรือแพร่กระจายต่ำมาก (น้อยกว่า 1%)",
       "teammate": "radiologist",
       "source_page": 843,
       "scene_cue": "imaging"
@@ -210,7 +212,7 @@
       "stage": "treatment",
       "label_th": "ผ่าตัดสงวนเต้า (BCS) อย่างเดียว ไม่ฉายรังสี",
       "tag": "not_indicated",
-      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ตำราระบุว่ากลุ่มเดียวที่ดูเหมือนได้ผลดีโดยไม่ฉายรังสีคือรอยโรคขนาดเล็กที่เป็น grade ต่ำหรือปานกลาง ส่วน DCIS high grade ขนาด 1 ซม. หรือเล็กกว่าที่ผ่าตัดโดยไม่ฉายรังสี มีอัตรากลับเป็นซ้ำในเต้านมข้างเดียวกัน 15.3% ที่ 5 ปี และ 24.6% ที่ 12 ปี",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ตำราแนะนำให้ฉายรังสีหลังผ่าตัดสงวนเต้าในผู้ป่วย DCIS ส่วนใหญ่ และระบุว่ากลุ่มเดียวที่ดูเหมือนได้ผลดีโดยไม่ฉายรังสีคือรอยโรคขนาดเล็กที่เป็น grade ต่ำหรือปานกลาง ผู้ป่วยรายนี้เป็น DCIS high grade จึงไม่อยู่ในกลุ่มนี้",
       "teammate": "",
       "source_page": 854,
       "scene_cue": "talk"
@@ -238,7 +240,12 @@
   ],
   "correct_diagnosis_id": "dx_dcis",
   "correct_treatment_id": "tx_bcs_rt",
-  "delay_outcomes": [],
+  "delay_outcomes": [
+    {
+      "text_th": "ถ้าไม่รักษา DCIS อาจเปลี่ยนเป็นมะเร็งชนิดลุกลาม",
+      "source_page": 838
+    }
+  ],
   "summary_points": [
     {
       "text_th": "DCIS ส่วนใหญ่ตรวจพบจากแมมโมแกรมคัดกรอง เป็นกลุ่มหินปูนโดยคลำไม่พบสิ่งผิดปกติ (น้อยครั้งมาด้วยก้อนหรือน้ำออกจากหัวนมท่อเดียว)",
@@ -256,9 +263,9 @@
       "quote_en": "For further evaluation of abnormalities identified on the two views of screening mammogram … diagnostic mammography is indicated."
     },
     {
-      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 0 = ประเมินไม่ครบ ให้ถ่ายภาพเพิ่มหรือตรวจด้วยวิธีอื่น; หมวด 4 = ผิดปกติที่น่าสงสัย ต้องเจาะตรวจรอยโรค (perform biopsy) — ในเคสนี้แมมโมแกรมคัดกรองเป็น BI-RADS 0 และ diagnostic mammography เป็น BI-RADS 4 หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละจุด ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
+      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 0 = ประเมินไม่ครบ (incomplete assessment) ต้องถ่ายภาพแมมโมแกรมเพิ่มหรือตรวจด้วยวิธีอื่น; หมวด 4 = ผิดปกติที่น่าสงสัย ต้องเจาะตรวจรอยโรค (perform biopsy) แบ่งย่อยเป็น 4A–4C ตามโอกาสเป็นมะเร็ง โดย 4C = 50%–95% — ในเคสนี้แมมโมแกรมคัดกรองเป็น BI-RADS 0 จึงทำ diagnostic mammography ซึ่งเป็น BI-RADS 4C หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละจุด ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
       "source_page": 828,
-      "quote_en": "Incomplete assessment … Obtain additional mammogram views … Suspicious abnormality … Perform biopsy"
+      "quote_en": "Incomplete assessment … Suspicious abnormality … 4c (50%–95% malignant) … Obtain additional mammogram views … Perform biopsy"
     },
     {
       "text_th": "หินปูนที่เห็นชัดในแมมโมแกรมเจาะชิ้นเนื้อด้วยเข็มแกนนำทางด้วยแมมโมแกรม (stereotactic CNB) และควรวาง clip ตรงตำแหน่งรอยโรคเพื่อใช้หาตำแหน่งตอนผ่าตัด",
@@ -286,9 +293,9 @@
       "quote_en": "adjuvant radiation should be recommended for most patients with DCIS undergoing BCS to lower the chances for ipsilateral in-breast recurrence"
     },
     {
-      "text_th": "DCIS ไม่ต้องให้ยาเคมีบำบัด ส่วนยาต้านฮอร์โมนแนะนำเฉพาะเมื่อ DCIS เป็น ER positive (เช่นผู้ป่วยรายนี้)",
+      "text_th": "ยาต้านฮอร์โมนเป็นการรักษาเสริมที่ \"อาจใช้\" หลังผ่าตัด และแนะนำเฉพาะ DCIS ที่เป็น ER positive — ตำราระบุว่าผู้ป่วยที่มี comedonecrosis อยู่ในกลุ่มที่น่าจะได้ประโยชน์จาก tamoxifen มากที่สุด ผู้ป่วยรายนี้ (ER positive, comedo) จึงควรได้รับการพิจารณาให้ยาต้านฮอร์โมนร่วมด้วย ซึ่งเป็นสิ่งที่พิจารณาเพิ่มเติม ไม่ใช่ขั้นตอนที่ต้องเลือกในเคสนี้",
       "source_page": 855,
-      "quote_en": "systemic chemotherapy is not required. Hormonal therapy … is generally recommended only when the DCIS is positive for ER"
+      "quote_en": "may be used … recommended only when the DCIS is positive for ER … most likely to benefit from tamoxifen … comedonecrosis"
     }
   ]
 }
