@@ -1,6 +1,7 @@
 // End-of-case summary (Task 9). Text via textContent only.
 import type { CaseData } from '../data/caseTypes';
 import type { CaseOutcome } from '../rules/caseSession';
+import { TEXTBOOK_REFERENCE } from '../data/textbookRef';
 import './styles.css';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, role?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -65,6 +66,9 @@ export function mountSummary(
     pts.append(li);
   }
   panel.append(pts);
+
+  panel.append(el('h2', 'mn-h2', undefined, 'อ้างอิง'));
+  panel.append(el('p', 'mn-ref', 'textbook-ref', TEXTBOOK_REFERENCE));
 
   const row = el('div', 'mn-row');
   const next = el('button', 'mn-btn', 'next', 'เคสถัดไป');

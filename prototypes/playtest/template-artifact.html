@@ -25,6 +25,7 @@
   .pick button { flex:1; padding:14px; font-size:16px; text-align:center; }
   ul { padding-left:20px; } li { margin:5px 0; font-size:14px; line-height:1.5; }
   .pg { color:var(--muted); font-size:12px; }
+  .ref { color:var(--muted); font-size:12px; overflow-wrap:anywhere; margin:4px 0 8px; }
   .q { color:#c8d6e5; font-style:italic; font-size:12px; }
   .hidden { display:none !important; }
   .bubble { position:fixed; z-index:12; background:#fbfdfe; color:#1d2733; border-radius:14px; padding:9px 13px; font-size:15px; line-height:1.55; box-shadow:0 6px 24px rgba(0,0,0,.25); max-width:min(400px, 42vw); pointer-events:none; }
@@ -116,6 +117,8 @@
     <div id="sumReasonsWrap"><b>ตัดสินใจที่ทำให้เสียคะแนน/ล่าช้า</b><ul id="sumReasons"></ul></div>
     <b>ประเด็นสำคัญจาก textbook</b>
     <ul id="sumPoints"></ul>
+    <b>อ้างอิง</b>
+    <p id="sumRef" class="ref"></p>
     <div class="pick"><button id="replay">เล่นเคสนี้ซ้ำ</button><button id="otherCase">เลือกเคสอื่น</button></div>
   </div>
 </div>
@@ -371,6 +374,7 @@ function showSummary() {
   $('sumReasonsWrap').classList.toggle('hidden', st.reasons.length === 0);
   $('sumReasons').innerHTML = st.reasons.map(r => `<li>${r.text} <span class="pg">(หน้า ${r.page})</span></li>`).join('');
   $('sumPoints').innerHTML = CASE.summary_points.map(p => `<li>${p.text_th} <span class="pg">(หน้า ${p.source_page})</span>${p.quote_en ? `<br><span class="q">“${p.quote_en}”</span>` : ''}</li>`).join('');
+  $('sumRef').textContent = 'Weiser R, Klimberg VS, Hunt KK. Chapter 68: Diseases of the breast. In: Sabiston Textbook of Surgery: The Biological Basis of Modern Surgical Practice. 22nd ed. Elsevier; 2026:819–865. doi:10.1016/B978-0-443-12434-1.00077-X';
   $('summary').classList.remove('hidden');
 }
 const STAGE_TH = { history:'ซักประวัติ', exam:'ตรวจร่างกาย', order:'สั่งตรวจ', diagnosis:'วินิจฉัย', treatment:'รักษา' };

@@ -97,6 +97,10 @@ test('real case: correct path -> +100 XP, no delay; od_mammo shows not_indicated
   await expect(role(page, 'xp-total')).toHaveText(/XP รวม 100/);
   await expect(role(page, 'reason')).toHaveCount(0);
   await expect(role(page, 'delay')).toHaveCount(0);
+  await expect(role(page, 'textbook-ref')).toContainText('Sabiston Textbook of Surgery');
+  await expect(role(page, 'textbook-ref')).toContainText('doi:10.1016/B978-0-443-12434-1.00077-X');
+  await role(page, 'textbook-ref').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: resolve(EVIDENCE, `summary-reference-${p}.png`) });
   await shot(page, `03-summary-${p}`);
 
   // Run 2: mammography (not_indicated) -> reason + page 835, -20 and the bonus forfeited
@@ -197,6 +201,10 @@ test('real case on 390x844: menu never covers HUD/log button; bubbles never cove
   await pick(page, 'tx_reassure', check);
   await role(page, 'summary').waitFor({ timeout: 15_000 });
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
+  await expect(role(page, 'textbook-ref')).toContainText('Sabiston Textbook of Surgery');
+  await role(page, 'textbook-ref').scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.screenshot({ path: resolve(EVIDENCE, `summary-reference-390x844-${p}.png`) });
   await shot(page, `10-mobile-summary-${p}`);
   expect(errors).toEqual([]);
 });

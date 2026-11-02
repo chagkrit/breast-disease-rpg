@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadCase } from '../../../src/data/caseLoader';
 import type { CaseData } from '../../../src/data/caseTypes';
 import type { CaseOutcome } from '../../../src/rules/caseSession';
+import { TEXTBOOK_REFERENCE } from '../../../src/data/textbookRef';
 import { mountSummary } from '../../../src/ui/summaryScreen';
 
 function data(): CaseData {
@@ -73,6 +74,17 @@ describe('mountSummary', () => {
     expect(pt?.textContent).toContain('ประเด็นสมมติ');
     expect(pt?.textContent).toContain('หน้า 860');
     expect(pt?.textContent).toContain('placeholder quote');
+  });
+
+  it('showsTextbookReferenceAsPlainText', () => {
+    mountSummary(root, data(), outcome(), 100, 1, () => {}, () => {});
+    const ref = q('textbook-ref');
+    expect(ref?.textContent).toBe(
+      'Weiser R, Klimberg VS, Hunt KK. Chapter 68: Diseases of the breast. In: Sabiston Textbook of Surgery: The Biological Basis of Modern Surgical Practice. 22nd ed. Elsevier; 2026:819–865. doi:10.1016/B978-0-443-12434-1.00077-X',
+    );
+    expect(ref?.textContent).toBe(TEXTBOOK_REFERENCE);
+    expect(ref?.previousElementSibling?.textContent).toBe('อ้างอิง');
+    expect(ref?.children).toHaveLength(0);
   });
 
   it('nextAndReplayButtonsCallBack', () => {
