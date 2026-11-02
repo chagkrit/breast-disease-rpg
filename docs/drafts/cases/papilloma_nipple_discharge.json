@@ -2,7 +2,7 @@
   "id": "papilloma_nipple_discharge",
   "title_th": "น้ำออกจากหัวนมขวา",
   "vignette_th": "คุณสุดารัตน์ (นามสมมติ) อายุ 45 ปี พนักงานบัญชี มาห้องตรวจเพราะมีน้ำออกจากหัวนมขวา เธอบอกว่า \"ตกใจมากค่ะ ไม่เคยเป็นแบบนี้มาก่อน กลัวว่าจะเป็นมะเร็งค่ะ\"",
-  "action_budget": 11,
+  "action_budget": 12,
   "options": [
     {
       "id": "hx_discharge_character",
@@ -59,7 +59,7 @@
       "stage": "exam",
       "label_th": "ตรวจดูเต้านมในท่านั่ง: ความไม่สมมาตร ผิวหนัง และหัวนม",
       "tag": "required",
-      "result_th": "เต้านมสองข้างไม่ต่างกันชัดเจน ไม่มีผิวหนังบุ๋มหรือแผล หัวนมทั้งสองข้างไม่บุ๋ม ไม่มีผื่น รอยถลอก หรือสะเก็ดที่หัวนม",
+      "result_th": "เต้านมสองข้างไม่ต่างกันชัดเจน ไม่มีผิวหนังบุ๋มหรือแผล ลานนมไม่แดง หัวนมทั้งสองข้างไม่บุ๋ม ไม่มีผื่น รอยถลอก หรือสะเก็ดที่หัวนม",
       "teammate": "",
       "source_page": 824,
       "scene_cue": "inspect"
@@ -108,7 +108,7 @@
       "id": "od_mammo",
       "stage": "order",
       "label_th": "ส่งตรวจ mammography",
-      "tag": "acceptable",
+      "tag": "required",
       "result_th": "รังสีแพทย์: ไม่พบก้อน ความหนาแน่นผิดปกติ หรือหินปูนที่น่าสงสัยในเต้านมทั้งสองข้าง — BI-RADS 1 (ปกติ)",
       "teammate": "radiologist",
       "source_page": 826,
@@ -119,17 +119,28 @@
       "stage": "order",
       "label_th": "ส่งตรวจอัลตราซาวนด์เต้านม (breast ultrasonography)",
       "tag": "required",
-      "result_th": "รังสีแพทย์: พบรอยโรคเนื้อตันขนาดประมาณ 0.8 ซม. อยู่ในท่อน้ำนมใหญ่ใต้หัวนมขวา — BI-RADS 4A (สงสัยเล็กน้อย)",
+      "result_th": "รังสีแพทย์: พบรอยโรคเนื้อตันขนาดประมาณ 0.8 ซม. อยู่ในท่อน้ำนมใหญ่ใต้หัวนมขวา — BI-RADS 4 (ผิดปกติที่น่าสงสัย)",
       "teammate": "radiologist",
-      "source_page": 836,
+      "source_page": 826,
       "scene_cue": "imaging"
+    },
+    {
+      "id": "od_fna",
+      "stage": "order",
+      "label_th": "เจาะดูดเซลล์ด้วยเข็มเล็ก (FNA) นำทางด้วยอัลตราซาวนด์",
+      "tag": "required",
+      "result_th": "พยาธิแพทย์: ผลตรวจเซลล์ (cytology) เข้าได้กับ papilloma ไม่พบเซลล์มะเร็ง",
+      "teammate": "pathologist",
+      "source_page": 828,
+      "scene_cue": "biopsy",
+      "requires_before": ["od_us"]
     },
     {
       "id": "od_cnb",
       "stage": "order",
       "label_th": "ส่งเจาะชิ้นเนื้อด้วยเข็มแกน (core-needle biopsy, CNB) นำทางด้วยอัลตราซาวนด์",
-      "tag": "required",
-      "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อจากรอยโรค BI-RADS 4A เป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง",
+      "tag": "acceptable",
+      "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อเป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง",
       "teammate": "pathologist",
       "source_page": 829,
       "scene_cue": "biopsy",
@@ -150,7 +161,7 @@
       "stage": "order",
       "label_th": "ส่งตรวจ CT scan และ bone scan เพื่อหาการแพร่กระจาย",
       "tag": "not_indicated",
-      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่า CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยมะเร็งที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory ผู้ป่วยรายนี้ยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็งและไม่มีข้อใดเลย",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่า CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยมะเร็งที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory ผู้ป่วยรายนี้ยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็ง",
       "teammate": "radiologist",
       "source_page": 843,
       "scene_cue": "imaging"
@@ -170,7 +181,7 @@
       "stage": "diagnosis",
       "label_th": "ท่อน้ำนมใต้ลานนมขยาย (subareolar duct ectasia)",
       "tag": "not_indicated",
-      "result_th": "ไม่เข้ากับข้อมูล: subareolar duct ectasia ทำให้ท่อน้ำนมใหญ่ใต้หัวนมอักเสบและขยาย และมีน้ำออกจากหลายท่อ ส่วนผู้ป่วยรายนี้มีน้ำออกจากรูท่อเดียว และผลชิ้นเนื้อเป็น intraductal papilloma",
+      "result_th": "ไม่เข้ากับข้อมูล: subareolar duct ectasia ทำให้ท่อน้ำนมใหญ่ใต้หัวนมอักเสบและขยาย และมีน้ำออกจากหลายท่อ ส่วนผู้ป่วยรายนี้มีน้ำออกจากรูท่อเดียว และผลเซลล์วิทยาเข้าได้กับ papilloma",
       "teammate": "",
       "source_page": 836,
       "scene_cue": "talk"
@@ -186,11 +197,21 @@
       "scene_cue": "talk"
     },
     {
+      "id": "dx_physiologic_discharge",
+      "stage": "diagnosis",
+      "label_th": "ภาวะน้ำนมไหลตามสรีระ (physiologic nipple discharge)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: ตำราระบุว่าน้ำออกจากหลายท่อหรือออกทั้งสองข้างพบได้บ่อยในเต้านมปกติ ส่วนน้ำที่ออกจากรูท่อเดียวอาจบ่งถึงโรคในท่อนั้น ผู้ป่วยรายนี้มีน้ำปนเลือดออกเองจากหัวนมข้างเดียว ท่อเดียว",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "talk"
+    },
+    {
       "id": "dx_carcinoma",
       "stage": "diagnosis",
       "label_th": "มะเร็งเต้านม (breast carcinoma)",
       "tag": "not_indicated",
-      "result_th": "ไม่เข้ากับข้อมูล: ตำราระบุว่ามะเร็งเป็นสาเหตุที่พบน้อยมากของน้ำออกจากหัวนมเมื่อไม่มีอาการแสดงอื่น ผู้ป่วยรายนี้คลำไม่พบก้อน และผลชิ้นเนื้อเป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง",
+      "result_th": "ไม่เข้ากับข้อมูล: ตำราระบุว่ามะเร็งเป็นสาเหตุที่พบน้อยมากของน้ำออกจากหัวนมเมื่อไม่มีอาการแสดงอื่น และเมื่อคลำไม่พบก้อนและ mammography ไม่พบสิ่งที่น่าสงสัย น้ำออกจากหัวนมน้อยครั้งที่สัมพันธ์กับมะเร็ง ผู้ป่วยรายนี้คลำไม่พบก้อน mammography ปกติ และผลเซลล์วิทยาเข้าได้กับ papilloma ไม่พบเซลล์มะเร็ง",
       "teammate": "",
       "source_page": 836,
       "scene_cue": "talk"
@@ -230,7 +251,7 @@
       "stage": "treatment",
       "label_th": "ประคบอุ่นและให้ยาปฏิชีวนะชนิดกิน",
       "tag": "not_indicated",
-      "result_th": "ไม่มีข้อบ่งชี้: ตำราใช้การประคบอุ่นและยาปฏิชีวนะชนิดกินกับการติดเชื้อใต้ลานนมระยะแรก ซึ่งมีอาการปวดและแดงเล็กน้อยใต้ลานนม ผู้ป่วยรายนี้ไม่มีอาการเหล่านี้ และผลชิ้นเนื้อเป็น intraductal papilloma",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราใช้การประคบอุ่นและยาปฏิชีวนะชนิดกินกับการติดเชื้อใต้ลานนมระยะแรก ซึ่งมีอาการปวดและแดงเล็กน้อยใต้ลานนม ผู้ป่วยรายนี้ลานนมไม่แดง และผลเซลล์วิทยาเข้าได้กับ papilloma",
       "teammate": "",
       "source_page": 836,
       "scene_cue": "talk"
@@ -266,9 +287,19 @@
       "quote_en": "Physical exam and imaging should be performed to identify any underlying pathology that can be sampled and acted upon."
     },
     {
-      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 4 (ผิดปกติที่น่าสงสัย แบ่งเป็น 4A 2–10%, 4B 10–50%, 4C 50–95% เป็นมะเร็ง) และหมวด 5 ต้องเจาะชิ้นเนื้อ ส่วนหมวด 1 (ปกติ) ให้ตรวจคัดกรองปีละครั้ง — ในเคสนี้รังสีแพทย์ประเมินรอยโรคในอัลตราซาวนด์เป็น BI-RADS 4A จึงต้องเจาะชิ้นเนื้อ หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
+      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 4 (ผิดปกติที่น่าสงสัย แบ่งย่อยเป็น 4A–4C ตามโอกาสเป็นมะเร็ง 2–95%) และหมวด 5 ต้องเจาะตรวจรอยโรค (perform biopsy) ส่วนหมวด 1 (ปกติ) ให้ตรวจคัดกรองปีละครั้ง — ในเคสนี้ mammography เป็น BI-RADS 1 และรังสีแพทย์ประเมินรอยโรคในอัลตราซาวนด์เป็น BI-RADS 4 จึงต้องเจาะตรวจรอยโรค หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
       "source_page": 828,
-      "quote_en": "Suspicious abnormality; 4a (2%—10% malignant) … Perform biopsy"
+      "quote_en": "Suspicious abnormality … Perform biopsy"
+    },
+    {
+      "text_th": "FNA เคยใช้กันมากในอดีต ข้อจำกัดคือผลตรวจเซลล์ (cytology) แยกรอยโรคชนิดไม่ลุกลามกับชนิดลุกลามไม่ได้ และถ้า FNA พบมะเร็ง ยังต้องทำ CNB เพื่อให้ได้การวินิจฉัยทางจุลพยาธิก่อนผ่าตัด",
+      "source_page": 828,
+      "quote_en": "cytologic evaluation does not differentiate noninvasive lesions from invasive lesions … core-needle biopsy (CNB) is still required for definitive histologic diagnosis"
+    },
+    {
+      "text_th": "ตำราระบุว่า CNB เป็นวิธีหลักในการเก็บชิ้นเนื้อจากรอยโรคเต้านม และวิธีรุกล้ำน้อยอย่าง CNB เป็นวิธีที่แนะนำสำหรับการวินิจฉัย",
+      "source_page": 829,
+      "quote_en": "CNB is the method of choice for sampling breast lesions. … minimally invasive procedure, such as CNB, is the preferred approach"
     },
     {
       "text_th": "ควรผ่าตัดเอา papilloma ออกเมื่อมีน้ำปนเลือดออกจากหัวนมหรือคลำได้ก้อน และเมื่อชิ้นเนื้อพบ atypia (พบ DCIS หรือมะเร็งชนิดลุกลามเมื่อผ่าตัดประมาณ 50%)",
