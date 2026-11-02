@@ -42,8 +42,15 @@ describe('case files on disk', () => {
     expect(r.data?.id).toBe('abscess_mastitis');
   });
 
+  it('papillomaNippleDischargeCaseLoads', () => {
+    const path = 'public/data/cases/papilloma_nipple_discharge.json'; // owner-approved 2026-11-02
+    const r = loadCase(readJson(path));
+    expect(r.ok, `${path}:\n${r.errors.join('\n')}`).toBe(true);
+    expect(r.data?.id).toBe('papilloma_nipple_discharge');
+  });
+
   it('publicIndexListsApprovedCases', () => {
-    expect(readJson('public/data/cases/index.json')).toEqual(['fibroadenoma', 'abscess_mastitis']);
+    expect(readJson('public/data/cases/index.json')).toEqual(['fibroadenoma', 'abscess_mastitis', 'papilloma_nipple_discharge']);
   });
 
   it('indexIsAStringArrayAndEveryIdHasAFile', () => {

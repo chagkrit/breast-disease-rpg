@@ -23,6 +23,7 @@ async function settle(page: Page) {
 async function openList(page: Page, vp: { width: number; height: number }) {
   await page.setViewportSize(vp);
   await page.goto('/');
+  await page.waitForLoadState('networkidle'); // let the 3 case fetches finish: reloading mid-fetch makes WebKit raise a pageerror
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await role(page, 'gender-select').waitFor();
@@ -38,7 +39,7 @@ async function noPageRefs(page: Page) {
 }
 
 async function startReal(page: Page, label: string, p: string) {
-  await expect(page.locator('[data-role="case-item"]')).toHaveCount(2); // fibroadenoma + abscess_mastitis
+  await expect(page.locator('[data-role="case-item"]')).toHaveCount(3); // fibroadenoma + abscess_mastitis + papilloma_nipple_discharge
   await expect(page.locator('[data-case-id="fibroadenoma"]')).toContainText('ก้อนที่เต้านมขวาของผู้ป่วยหญิง 22 ปี');
   await page.locator('[data-case-id="fibroadenoma"]').click();
   await role(page, 'rules').waitFor();
