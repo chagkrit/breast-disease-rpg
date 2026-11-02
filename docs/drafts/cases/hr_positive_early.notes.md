@@ -1,6 +1,43 @@
-# บันทึกสำหรับเจ้าของ: ร่างเคสมะเร็งเต้านมระยะเริ่มต้นชนิด HR+ / HER2− (`hr_positive_early`) — ร่างแรก
+# บันทึกสำหรับเจ้าของ: ร่างเคสมะเร็งเต้านมระยะเริ่มต้นชนิด HR+ / HER2− (`hr_positive_early`) — ฉบับแก้ 2
 
-**สถานะ:** ร่างแรก (2026-11-02) — รอผู้ตรวจ PDF อิสระ และรอเจ้าของอนุมัติ; เกมยังโหลดเคสนี้ไม่ได้ (ยังไม่อยู่ใน `public/data/cases/` และ `index.json`)
+**สถานะ:** ฉบับแก้ 2 (2026-11-02, ตามการตัดสินของเจ้าของ + ข้อเสนอของผู้ตรวจ PDF) — รอเจ้าของอนุมัติขั้นสุดท้าย; เกมยังโหลดเคสนี้ไม่ได้ (ยังไม่อยู่ใน `public/data/cases/` และ `index.json`)
+
+## 0. ฉบับแก้ 2 (2026-11-02) — การตัดสินของเจ้าของ + ข้อเสนอของผู้ตรวจ PDF
+
+ผู้ตรวจ PDF อิสระ (`.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/hr_positive_early-verification.md`): **SUPPORTED 41/41**, ไม่มีข้อต้องแก้; เห็นด้วยกับเส้นทางการรักษา
+
+**การตัดสินของเจ้าของ (2026-11-02)**
+1. **Q1 + Q14 ปิด:** ผู้ป่วยและผลพยาธิที่แต่งคงตามร่าง (58 ปี หมดประจำเดือน ก้อน 3 ซม. cN0; IDC grade 2 Nottingham 6, ER 90% PR 70% HER2 ลบ IHC 1+ Ki-67 10%) — **รวมถึงคำว่า "ชนิดไม่จำเพาะ" (no special type) ในผล CNB ซึ่งเป็นคำที่แต่งขึ้น ไม่มีในบทที่ 68**
+2. **Q2 ปิด:** diagnostic mammography = **BI-RADS 5** และอัลตราซาวนด์ = **BI-RADS 5**; ต่อมน้ำเหลืองรักแร้ในผลอัลตราซาวนด์ = ประโยคสิ่งที่พบเท่านั้น ไม่มีหมวด BI-RADS แยก (ไม่เปลี่ยนข้อความ)
+3. **Q3 ปิด:** `ex_nodes` คง **required** — เจ้าของ: "ข้อจำเป็นเฉพาะเคสมะเร็ง" (required ในเคสมะเร็งที่คลำได้ก้อน) เหตุผล: สถานะต่อมน้ำเหลืองทางคลินิก (cN0) ใช้จัดระยะและตัดสินการตรวจ CT/bone scan (843) และ SLNB vs ALND (851; 850 "management of the clinically positive versus the clinically negative axilla differs substantially") — **เคสก่อนหน้า (fibroadenoma, abscess, papilloma, DCIS) คง `ex_nodes` = acceptable ตามเดิม**
+4. **Q5 + Q6 ปิด:** **ตัดวลีเคมีบำบัดออกจากป้ายแผนการรักษาทุกข้อ** ป้ายทุกแผนเขียนคู่ขนานและสั้น (≤2 บรรทัดบนมือถือ); การตัดสินใจเรื่องเคมีบำบัดอยู่ใน result_th ของแผนที่เป็นคำตอบ และใน summary ข้อ 10 ด้วยถ้อยคำ "พิจารณาเคมีบำบัดตามอายุ ความเสี่ยง (รวมถึงขนาดก้อน) และ Oncotype DX" (858, ตามข้อเสนอ 4 ของผู้ตรวจ); **ไม่แต่งค่า recurrence score** — ป้ายใหม่:
+   - required `tx_bcs_slnb_rt_et`: "ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน"
+   - acceptable `tx_mastectomy_slnb_et`: "ผ่าตัดเต้านมออกทั้งเต้า (mastectomy) + sentinel node biopsy + ยาต้านฮอร์โมน" (result_th เพิ่มวงเล็บเคมีบำบัดเช่นเดียวกับแผน BCS)
+   - not_indicated `tx_bcs_no_rt`: "BCS + sentinel node biopsy + ยาต้านฮอร์โมน แต่ไม่ฉายรังสี"
+   - not_indicated `tx_bcs_alnd`: "BCS + เลาะต่อมน้ำเหลืองรักแร้ (ALND) → ฉายรังสี + ยาต้านฮอร์โมน"
+   - not_indicated `tx_bcs_no_et`: "BCS + sentinel node biopsy → ฉายรังสี แต่ไม่ให้ยาต้านฮอร์โมน"
+   - not_indicated `tx_et_alone`: "ให้ยาต้านฮอร์โมนอย่างเดียว ไม่ผ่าตัด" (ไม่เปลี่ยน)
+
+**ข้อเสนอของผู้ตรวจที่ใช้**
+5. (ข้อเสนอ 1) result_th ของ `tx_bcs_slnb_rt_et` เพิ่มประโยค "มะเร็งเต้านมระยะเริ่มต้นเริ่มด้วยการผ่าตัดเอาก้อนออกพร้อมผ่าตัดประเมินต่อมน้ำเหลือง" — 843 "surgery would be the first intervention, with resection of the tumor and surgical staging of the regional lymph nodes" (source_page คง 858)
+6. (ข้อเสนอ 2) เพิ่ม 863 เป็นหลักฐานรองของ `tx_bcs_no_rt` และ `tx_bcs_alnd` (ในบันทึกเท่านั้น): "patients either 65 or 70 years of age or older with hormone receptor–positive, HER2-negative tumors" และ "avoid routine SLND in clinically node-negative females 70 years or older" — ตำรายอมงดฉายรังสี/งด SLNB เฉพาะอายุ ≥65–70 ปี ผู้ป่วย 58 ปีจึงไม่เข้าเกณฑ์
+7. (ข้อเสนอ 4) ถ้อยคำเคมีบำบัดตามข้อ 4 ข้างบน; (ข้อเสนอ 5) ระบุ "ชนิดไม่จำเพาะ" ว่าแต่งขึ้นในข้อ 1; ข้อเสนอ 3 (ถ้อยคำ "ผู้ป่วยมะเร็งเต้านมที่…" ใน `od_staging_ct_bone`) **ไม่เปลี่ยน** — ผู้ตรวจระบุว่าใช้ได้ทั้งสองแบบ
+
+**ค่าเริ่มต้นของ Claude (เจ้าของเปลี่ยนได้)**
+- Q4: `hx_metastatic` คง acceptable (823 เป็นประโยคมีเงื่อนไข เหมือน DCIS)
+- Q7: delay_outcomes คง `[]` (ไม่มีประโยคในบท — เหมือน fibroadenoma และ papilloma)
+- Q8: ไม่ใส่ `requires_before` ระหว่าง mammography กับอัลตราซาวนด์ (คง CNB ← US ที่เดียว)
+- Q9: งบ 13 = required 9 + เผื่อ 4 (ตรวจซ้ำแล้ว: required ยังเป็น 9)
+- Q10: ไม่ใส่ตัวเลือก neoadjuvant
+- Q11: อัลตราซาวนด์คง required
+- Q12: คง `hx_rt_contraindication` เป็น acceptable
+- Q13: ตัวหลอกการรักษา 4 ข้อ + mastectomy acceptable คงตามร่าง (เปลี่ยนเฉพาะป้ายตามข้อ 4)
+
+**ตัวเลขฉบับแก้ 2 (ไม่เปลี่ยน):** ตัวเลือก 27; required 9 (1/3/3/1/1); acceptable 7; not_indicated 11; summary 10; งบ 13; `requires_before` 1; delay_outcomes 0
+
+**จำลองใหม่ (CaseSession + `public/data/tuning.json`):** ดูข้อ 8 (ตัวเลขเท่าเดิมทุกเส้นทาง)
+
+> ข้อ 1–9 ด้านล่างเป็นร่างแรก (แก้แถวที่เปลี่ยนแล้ว) ส่วนที่ขัดกับข้อ 0 ให้ถือข้อ 0
 
 ไฟล์เคส: `docs/drafts/cases/hr_positive_early.json`
 เอกสารตรวจ: `docs/review/hr_positive_early.md` (สร้างด้วย `npm run review -- hr_positive_early --draft`)
@@ -18,8 +55,8 @@
 
 ตำราให้แผนการรักษาของมะเร็ง ER/PR บวก HER2 ลบ ระยะ T1–2 N0–1 ไว้ใน **Fig 68.15 (858)**: ผ่าตัด → "Adjuvant endocrine therapy, with chemotherapy based on age and risk factors (including tumor size and Oncotype Dx recurrence score)"
 - **ปัญหา:** ตอนผู้เล่นเลือกแผน ยังไม่รู้ผลต่อมน้ำเหลืองทางพยาธิ (รู้หลัง SLNB) และยังไม่มี recurrence score — TAILORx (858) "chemotherapy is not recommended for … node-negative disease and recurrence scores of less than 25 for females over 50" ใช้ได้หลังผ่าตัดเท่านั้น
-- **ทางออกในร่าง (ค่าเริ่มต้นของ Claude, Q5):** ป้ายแผนการรักษาลงท้ายด้วย "(เคมีบำบัดพิจารณาตาม Oncotype DX)" และอธิบาย TAILORx ใน result_th; ไม่ใส่ตัวหลอก "เพิ่มเคมีบำบัด" เพราะตำราไม่ได้บอกว่าผิดสำหรับผู้ป่วยที่ยังไม่รู้ score
-- ใส่ "(เคมีบำบัดพิจารณาตาม Oncotype DX)" ในแผนที่ผ่าตัดทุกแผน (ยกเว้น `tx_bcs_alnd` ที่ป้ายยาวเกินไป — ดู Q6) เพื่อไม่ให้วลีนี้กลายเป็นคำใบ้ของคำตอบ
+- **ทางออก (ฉบับแก้ 2, เจ้าของ Q5/Q6):** ป้ายแผนการรักษา**ทุกข้อไม่มีวลีเคมีบำบัด**; result_th ของแผนที่เป็นคำตอบและ summary ข้อ 10 เขียนว่า "พิจารณาเคมีบำบัดตามอายุ ความเสี่ยง (รวมถึงขนาดก้อน) และ Oncotype DX" พร้อม TAILORx; ไม่ใส่ตัวหลอก "เพิ่มเคมีบำบัด" เพราะตำราไม่ได้บอกว่าผิดสำหรับผู้ป่วยที่ยังไม่รู้ score; ไม่แต่งค่า recurrence score
+- ~~ร่างแรก: ป้ายลงท้ายด้วย "(เคมีบำบัดพิจารณาตาม Oncotype DX)" ในแผนที่ผ่าตัดทุกแผน ยกเว้น `tx_bcs_alnd`~~ (ถูกแทนที่ในฉบับแก้ 2)
 
 **ตำราไม่ได้ระบุ** (จึงไม่เขียนเป็นข้อความตำรา): นิยามขนาด T1/T2 (มีเพียงตัวอย่าง 3 ซม. = cT2 ใน 842–843), หมวด BI-RADS ของมะเร็งชนิดลุกลาม, ค่า Ki-67 ที่ถือว่า "ต่ำ" (841 บอกเพียง "low levels of Ki-67" ของ luminal A), ผลเสียของการรักษาล่าช้า, ว่า Oncotype DX ส่งตรวจจากชิ้น CNB ได้หรือไม่
 
@@ -69,10 +106,10 @@
 | dx_dcis | diagnosis | not_indicated | 854 | "DCIS, by definition, represents breast cancer contained within an intact basement membrane" + 853 "Rarely, DCIS manifests as a palpable mass" (หลักฐานรอง) — ผล CNB ระบุการลุกลามเข้า stroma ชัดเจน |
 | dx_fibroadenoma | diagnosis | not_indicated | 825 | "usually, these benign entities are distinct, well circumscribed, and movable" (คู่กับประโยค carcinoma ในหน้าเดียวกัน) + ผล CNB เป็นมะเร็ง |
 | dx_inflammatory | diagnosis | not_indicated | 862 | "manifests clinically as erythema, edema, and warmth of the breast as a result of lymphatic obstruction" + "often without a discrete underlying tumor mass" |
-| tx_bcs_slnb_rt_et | treatment | **required** | 858 | Fig 68.15 "Adjuvant endocrine therapy, with chemotherapy based on age and risk factors" (แถว T1–2, N0–1, ER/PR+, HER2−: Surgery →) — ส่วนประกอบอื่นของแผน: BCT เทียบเท่า mastectomy (845, summary 8); "RT after BCS is considered as a standard" (855); SLNB มาตรฐานใน cN0 (851, summary 9); TAILORx (858) "chemotherapy is not recommended for … node-negative disease and recurrence scores of less than 25 for females over 50"; AI (861) "used only in postmenopausal females" + ATAC "5 years of anastrozole significantly improved DFS by 17% compared with 5 years of tamoxifen" — **ไม่มี "หลังระบุตำแหน่ง" แบบเคส DCIS** เพราะก้อนคลำได้ (846 ใช้การคลำหาตำแหน่ง) |
+| tx_bcs_slnb_rt_et | treatment | **required** | 858 | Fig 68.15 "Adjuvant endocrine therapy, with chemotherapy based on age and risk factors" (แถว T1–2, N0–1, ER/PR+, HER2−: Surgery →) — **ฉบับแก้ 2:** ป้าย "ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน" (ไม่มีวลีเคมีบำบัด); ลำดับ "ผ่าตัดก่อน + ประเมินต่อมน้ำเหลือง" = 843 "surgery would be the first intervention, with resection of the tumor and surgical staging of the regional lymph nodes" (ข้อเสนอ 1 ของผู้ตรวจ) — ส่วนประกอบอื่นของแผน: BCT เทียบเท่า mastectomy (845, summary 8); "RT after BCS is considered as a standard" (855); SLNB มาตรฐานใน cN0 (851, summary 9); TAILORx (858) "chemotherapy is not recommended for … node-negative disease and recurrence scores of less than 25 for females over 50"; AI (861) "used only in postmenopausal females" + ATAC "5 years of anastrozole significantly improved DFS by 17% compared with 5 years of tamoxifen" — **ไม่มี "หลังระบุตำแหน่ง" แบบเคส DCIS** เพราะก้อนคลำได้ (846 ใช้การคลำหาตำแหน่ง) |
 | tx_mastectomy_slnb_et | treatment | acceptable | 856 | "For patients with T1N0 or T2N0 breast cancer, mastectomy and SLND provide effective local control, and RT is not required." + 849 "Patient preference for mastectomy or a desire to avoid radiation is also a valid indication for mastectomy." + 845 BCT = mastectomy ด้านอัตรารอด — แผนนี้ครบโดยไม่ต้องฉายรังสี (ถ้าต่อมน้ำเหลืองไม่มีมะเร็ง) |
-| tx_bcs_no_rt | treatment | not_indicated | 855 | "Based on these data, RT after BCS is considered as a standard." + "The only group identified that might be able to avoid irradiation safely is patients older than 70 years" (PRIME-II ≥65 ปีในหน้าเดียวกันก็ไม่ครอบคลุมผู้ป่วย 58 ปี) |
-| tx_bcs_alnd | treatment | not_indicated | 851 | 851 SLND "an essential standard component in the surgical care of patients with early breast cancer and clinically negative nodes"; 850 "when the sentinel node is negative, SLND alone without further ALND is appropriate"; 850 "Axillary dissection is the main source of morbidity in patients with early-stage breast cancer" (ปวด ชา ไหล่ขยับได้น้อย lymphedema อยู่ใน 850) |
+| tx_bcs_no_rt | treatment | not_indicated | 855 | "Based on these data, RT after BCS is considered as a standard." + "The only group identified that might be able to avoid irradiation safely is patients older than 70 years" (PRIME-II ≥65 ปีในหน้าเดียวกันก็ไม่ครอบคลุมผู้ป่วย 58 ปี); **หลักฐานรอง 863 (ฉบับแก้ 2):** "patients either 65 or 70 years of age or older with hormone receptor–positive, HER2-negative tumors" |
+| tx_bcs_alnd | treatment | not_indicated | 851 | 851 SLND "an essential standard component in the surgical care of patients with early breast cancer and clinically negative nodes"; 850 "when the sentinel node is negative, SLND alone without further ALND is appropriate"; 850 "Axillary dissection is the main source of morbidity in patients with early-stage breast cancer" (ปวด ชา ไหล่ขยับได้น้อย lymphedema อยู่ใน 850); **หลักฐานรอง 863 (ฉบับแก้ 2):** "avoid routine SLND in clinically node-negative females 70 years or older" — การงดผ่าตัดรักแร้ใช้เฉพาะอายุ ≥70 ปี; **ป้ายฉบับแก้ 2:** "BCS + เลาะต่อมน้ำเหลืองรักแร้ (ALND) → ฉายรังสี + ยาต้านฮอร์โมน" |
 | tx_bcs_no_et | treatment | not_indicated | 839 | "ER and PR status predict which patients may benefit from and should receive adjuvant endocrine therapy" + "patients whose tumors are ER negative can be spared endocrine therapy" (858 Fig 68.15 = หลักฐานรอง) |
 | tx_et_alone | treatment | not_indicated | 843 | "In the absence of distant metastatic disease, surgery is a central part of treatment." + "an essential component in any treatment plan with a curative intent" |
 
@@ -142,17 +179,21 @@
 - CT/bone scan เพิ่ม → −20; เลือก DCIS ก่อนแล้วเลือกคำตอบ → −40
 
 ## 9. คำถามค้างถึงเจ้าของ
-1. **Q1 ผู้ป่วยและรูปแบบโรค:** หญิง 58 ปี หมดประจำเดือน คลำพบก้อน 3 ซม. เต้านมขวาส่วนบนด้านนอก cN0, **IDC grade 2, ER 90% PR 70% HER2 ลบ (IHC 1+) Ki-67 10%** — ยอมรับหรือไม่? (3 ซม. = cT2 ตามตัวอย่าง 843 และอยู่นอก SOUND cT1; อายุ 58 → RT ห้ามงด (855), TAILORx >50 (858), ใช้ AI ได้ (861))
-2. **Q2 BI-RADS:** diagnostic mammography และอัลตราซาวนด์ = **5** ทั้งคู่ หรือ 4C / 4? และต้องการหมวด BI-RADS แยกสำหรับต่อมน้ำเหลืองรักแร้หรือไม่ (ร่าง: เขียนเฉพาะสิ่งที่พบ)
-3. **Q3 `ex_nodes` = required** (4 เคสก่อนเป็น acceptable) — เหตุผล: สถานะ cN0 ตัดสิน SLNB vs ALND (850–851) และ CT/bone scan (843); ผลเสีย: ผู้เล่นที่ข้ามจะเสีย **−90** — ถ้าเปลี่ยนเป็น acceptable, cN0 ยังรู้ได้จากผลอัลตราซาวนด์รักแร้ และ required ลดเป็น 8 (งบ 12)
-4. **Q4 `hx_metastatic` = acceptable** (เหมือน DCIS) หรือ required (823 "If a cancer diagnosis is suspected … should be made")?
-5. **Q5 เคมีบำบัดในแผน:** ป้ายลงท้าย "(เคมีบำบัดพิจารณาตาม Oncotype DX)" + อธิบาย TAILORx ในผล — ยอมรับหรือไม่? หรือจะให้ผลพยาธิมี recurrence score (เช่น <25 → ไม่ให้เคมีบำบัด) ซึ่งเป็นข้อมูลที่ต้องแต่ง และตำราไม่ได้บอกว่าตรวจจากชิ้น CNB ได้ — ถ้าเลือกทางนี้จะเพิ่มตัวหลอก "เพิ่มเคมีบำบัด" ได้
-6. **Q6 ความยาวป้ายการรักษา:** ป้ายแผนยาว 2–3 บรรทัดบนมือถือ (เช่น "ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน (เคมีบำบัดพิจารณาตาม Oncotype DX)") — ยอมรับหรือให้ย่อ (เช่น ตัดวงเล็บเคมีบำบัดออกจากทุกแผน แล้วอธิบายใน result_th เท่านั้น)? ตอนนี้ `tx_bcs_alnd` ไม่มีวงเล็บเคมีบำบัด (ป้ายยาวเกิน) — ต้องการให้ทุกแผนเหมือนกันหรือไม่
-7. **Q7 delay_outcomes:** ว่าง (ตำราไม่มีประโยคเรื่องความล่าช้า) — ต้องการกำหนดข้อความเองหรือไม่ (ดูข้อ 7)
-8. **Q8 `requires_before`:** CNB ← อัลตราซาวนด์ (829) ที่เดียว — ต้องการเพิ่ม อัลตราซาวนด์ ← diagnostic mammography หรือไม่?
-9. **Q9 งบ 13** (required 9 + 4) ยอมรับหรือไม่?
-10. **Q10 neoadjuvant chemotherapy:** ไม่ใส่เป็นตัวหลอก (ตำรา "can be considered for high-risk") — ต้องการใส่หรือไม่?
-11. **Q11 อัลตราซาวนด์ = required:** ตำราไม่มีประโยค "US is indicated" สำหรับก้อนที่คลำได้ในผู้หญิงอายุมาก แต่วิธีเจาะตามตำรา (829) ต้องเห็นก้อนในอัลตราซาวนด์ — ยอมรับหรือไม่ (เคส papilloma ใช้ทั้ง mammography และ US เป็น required)
-12. **Q12 ตัวเลือกใหม่ `hx_rt_contraindication`** (acceptable, 845 Box 68.4) — เก็บไว้หรือตัดออก?
-13. **Q13 ตัวหลอกการรักษา 4 ข้อ** (ไม่ฉายรังสี / ALND / ไม่ให้ยาต้านฮอร์โมน / ยาต้านฮอร์โมนอย่างเดียวไม่ผ่าตัด) + mastectomy acceptable — ยอมรับหรือไม่?
-14. **Q14 ผลพยาธิที่แต่ง** (Nottingham 6, ER 90%, PR 70%, HER2 IHC 1+, Ki-67 10%) — ยอมรับหรือไม่?
+*(ฉบับแก้ 2, 2026-11-02: เจ้าของตอบ Q1, Q2, Q3, Q5, Q6, Q14; Q4, Q7–Q13 = ค่าเริ่มต้นของ Claude ที่เจ้าของเปลี่ยนได้ — ดูข้อ 0)*
+
+1. ~~**Q1 ผู้ป่วยและรูปแบบโรค:** หญิง 58 ปี หมดประจำเดือน คลำพบก้อน 3 ซม. เต้านมขวาส่วนบนด้านนอก cN0, **IDC grade 2, ER 90% PR 70% HER2 ลบ (IHC 1+) Ki-67 10%** — ยอมรับหรือไม่? (3 ซม. = cT2 ตามตัวอย่าง 843 และอยู่นอก SOUND cT1; อายุ 58 → RT ห้ามงด (855), TAILORx >50 (858), ใช้ AI ได้ (861))~~ (ปิด: คงตามร่าง (เจ้าของ 2026-11-02))
+2. ~~**Q2 BI-RADS:** diagnostic mammography และอัลตราซาวนด์ = **5** ทั้งคู่ หรือ 4C / 4? และต้องการหมวด BI-RADS แยกสำหรับต่อมน้ำเหลืองรักแร้หรือไม่ (ร่าง: เขียนเฉพาะสิ่งที่พบ)~~ (ปิด: BI-RADS 5 ทั้งสองตรวจ; รักแร้ = ประโยคสิ่งที่พบเท่านั้น (เจ้าของ 2026-11-02))
+3. ~~**Q3 `ex_nodes` = required** (4 เคสก่อนเป็น acceptable) — เหตุผล: สถานะ cN0 ตัดสิน SLNB vs ALND (850–851) และ CT/bone scan (843); ผลเสีย: ผู้เล่นที่ข้ามจะเสีย **−90** — ถ้าเปลี่ยนเป็น acceptable, cN0 ยังรู้ได้จากผลอัลตราซาวนด์รักแร้ และ required ลดเป็น 8 (งบ 12)~~ (ปิด: คง required — "ข้อจำเป็นเฉพาะเคสมะเร็ง"; เคสก่อนคง acceptable (เจ้าของ 2026-11-02))
+4. ~~**Q4 `hx_metastatic` = acceptable** (เหมือน DCIS) หรือ required (823 "If a cancer diagnosis is suspected … should be made")?~~ (ค่าเริ่มต้นของ Claude: คง acceptable)
+5. ~~**Q5 เคมีบำบัดในแผน:** ป้ายลงท้าย "(เคมีบำบัดพิจารณาตาม Oncotype DX)" + อธิบาย TAILORx ในผล — ยอมรับหรือไม่? หรือจะให้ผลพยาธิมี recurrence score (เช่น <25 → ไม่ให้เคมีบำบัด) ซึ่งเป็นข้อมูลที่ต้องแต่ง และตำราไม่ได้บอกว่าตรวจจากชิ้น CNB ได้ — ถ้าเลือกทางนี้จะเพิ่มตัวหลอก "เพิ่มเคมีบำบัด" ได้~~ (ปิด: ตัดวลีเคมีบำบัดออกจากป้ายทุกแผน; อธิบายใน result_th + summary ข้อ 10; ไม่แต่ง recurrence score (เจ้าของ 2026-11-02))
+6. ~~**Q6 ความยาวป้ายการรักษา:** ป้ายแผนยาว 2–3 บรรทัดบนมือถือ (เช่น "ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน (เคมีบำบัดพิจารณาตาม Oncotype DX)") — ยอมรับหรือให้ย่อ (เช่น ตัดวงเล็บเคมีบำบัดออกจากทุกแผน แล้วอธิบายใน result_th เท่านั้น)? ตอนนี้ `tx_bcs_alnd` ไม่มีวงเล็บเคมีบำบัด (ป้ายยาวเกิน) — ต้องการให้ทุกแผนเหมือนกันหรือไม่~~ (ปิด: ป้ายทุกแผนคู่ขนานและสั้น ≤2 บรรทัด (เจ้าของ 2026-11-02))
+7. ~~**Q7 delay_outcomes:** ว่าง (ตำราไม่มีประโยคเรื่องความล่าช้า) — ต้องการกำหนดข้อความเองหรือไม่ (ดูข้อ 7)~~ (ค่าเริ่มต้นของ Claude: คง [])
+8. ~~**Q8 `requires_before`:** CNB ← อัลตราซาวนด์ (829) ที่เดียว — ต้องการเพิ่ม อัลตราซาวนด์ ← diagnostic mammography หรือไม่?~~ (ค่าเริ่มต้นของ Claude: ไม่เพิ่ม)
+9. ~~**Q9 งบ 13** (required 9 + 4) ยอมรับหรือไม่?~~ (ค่าเริ่มต้นของ Claude: งบ 13 (required 9 + 4))
+10. ~~**Q10 neoadjuvant chemotherapy:** ไม่ใส่เป็นตัวหลอก (ตำรา "can be considered for high-risk") — ต้องการใส่หรือไม่?~~ (ค่าเริ่มต้นของ Claude: ไม่ใส่)
+11. ~~**Q11 อัลตราซาวนด์ = required:** ตำราไม่มีประโยค "US is indicated" สำหรับก้อนที่คลำได้ในผู้หญิงอายุมาก แต่วิธีเจาะตามตำรา (829) ต้องเห็นก้อนในอัลตราซาวนด์ — ยอมรับหรือไม่ (เคส papilloma ใช้ทั้ง mammography และ US เป็น required)~~ (ค่าเริ่มต้นของ Claude: คง required)
+12. ~~**Q12 ตัวเลือกใหม่ `hx_rt_contraindication`** (acceptable, 845 Box 68.4) — เก็บไว้หรือตัดออก?~~ (ค่าเริ่มต้นของ Claude: เก็บไว้ (acceptable))
+13. ~~**Q13 ตัวหลอกการรักษา 4 ข้อ** (ไม่ฉายรังสี / ALND / ไม่ให้ยาต้านฮอร์โมน / ยาต้านฮอร์โมนอย่างเดียวไม่ผ่าตัด) + mastectomy acceptable — ยอมรับหรือไม่?~~ (ค่าเริ่มต้นของ Claude: คงตามร่าง (เปลี่ยนเฉพาะป้าย))
+14. ~~**Q14 ผลพยาธิที่แต่ง** (Nottingham 6, ER 90%, PR 70%, HER2 IHC 1+, Ki-67 10%) — ยอมรับหรือไม่?~~ (ปิด: ยอมรับ รวมถึง "ชนิดไม่จำเพาะ" ที่แต่งขึ้น (เจ้าของ 2026-11-02))
+
+*ไม่มีคำถามค้าง (ฉบับแก้ 2) — รอเจ้าของอนุมัติขั้นสุดท้าย*
