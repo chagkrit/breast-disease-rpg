@@ -29,7 +29,7 @@
 2. **อัลตราซาวนด์ = BI-RADS 4** (หมวด 4 ไม่แบ่งย่อย; ความหมายจาก 828: "Suspicious abnormality" → "Perform biopsy") แทน 4A — ผล US ไม่มีประโยคหัตถการ ไม่มี "แนะนำให้เจาะชิ้นเนื้อ" (ปิด Q2, Q3)
 3. **เจาะตรวจรอยโรคด้วย FNA แทน CNB — การตัดสินของเจ้าของที่ต่างจากตำรา** (เจ้าของรับทราบแล้วและยืนยัน FNA): ตำรา 828 "Historically, fine-needle aspiration (FNA) was a common tool" และ "cytologic evaluation does not differentiate noninvasive lesions from invasive lesions" / "a core-needle biopsy (CNB) is still required for definitive histologic diagnosis"; 829 "CNB is the method of choice for sampling breast lesions." และ "a minimally invasive procedure, such as CNB, is the preferred approach"
    - **ตัวเลือกใหม่ `od_fna` = required**, `requires_before: ["od_us"]`, cue `biopsy`, ผู้ร่วมทีม pathologist, source_page 828 (FNA คืออะไร) — ผล: "พยาธิแพทย์: ผลตรวจเซลล์ (cytology) เข้าได้กับ papilloma ไม่พบเซลล์มะเร็ง" — **ผลนี้แต่งขึ้นตามการตัดสินของเจ้าของ** ตำราไม่ได้บรรยายผลเซลล์วิทยาของ papilloma; เขียนให้ถ่อมตัว (ไม่อ้างว่าเป็นการวินิจฉัยทางจุลพยาธิ ไม่พูดถึง atypia เพราะ FNA ประเมินไม่ได้แบบชิ้นเนื้อ)
-   - **`od_cnb` → acceptable** (ตำราแนะนำ จึงไม่หัก XP): ผลคงเดิมแต่ตัดคำว่า "จากรอยโรค BI-RADS 4A" → "พยาธิแพทย์: ผลชิ้นเนื้อเป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง" (สอดคล้องกับผล FNA); **คง `requires_before: ["od_us"]`** เพราะ CNB ยังนำทางด้วย US (829)
+   - **[ตัดออกในฉบับแก้ 3]** ~~`od_cnb` → acceptable~~ (ตำราแนะนำ จึงไม่หัก XP): ผลคงเดิมแต่ตัดคำว่า "จากรอยโรค BI-RADS 4A" → "พยาธิแพทย์: ผลชิ้นเนื้อเป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง" (สอดคล้องกับผล FNA); **คง `requires_before: ["od_us"]`** เพราะ CNB ยังนำทางด้วย US (829)
    - **summary ใหม่ 2 ข้อ** (แยกตามหน้าให้แต่ละข้อมีข้อความอ้างอิงของตัวเอง แทนข้อเดียวที่คร่อมสองหน้า): ข้อ 7 (828) ข้อจำกัดของ FNA; ข้อ 8 (829) CNB เป็นวิธีหลัก/วิธีรุกล้ำน้อยที่แนะนำ — เขียนเป็นกลาง ไม่ได้บอกผู้เล่นว่า "เคสนี้ใช้ FNA ตามการตัดสินของเจ้าของ" (บันทึกไว้ที่นี่แทน)
    - ข้อความที่เคยอ้าง "ผลชิ้นเนื้อ" ในตัวเลือก required/ตัวหลอก เปลี่ยนเป็น "ผลเซลล์วิทยาเข้าได้กับ papilloma" (dx_duct_ectasia, dx_carcinoma, tx_warm_soaks_abx) เพราะ CNB เป็น acceptable ผู้เล่นอาจไม่ได้เห็นผลชิ้นเนื้อ
    - **ผลข้างเคียงที่เจ้าของควรรู้ (จากการจำลอง):** ผู้เล่นที่เลือก CNB ตามตำรา **แทน** FNA (ไม่ทำ FNA) จะถูกหัก **−70 XP** (ทำผิดลำดับตอนวินิจฉัย −20 + ตอนรักษา −20 + ขาด required −30) เพราะ FNA เป็น required — ถ้าเจ้าของไม่ต้องการลงโทษผู้ที่เลือกตามตำรา ทางเลือกคือให้ FNA และ CNB เป็น acceptable ทั้งคู่ (แต่ engine ไม่มีกลไก "ต้องทำอย่างใดอย่างหนึ่ง" — ต้องแก้ `src/` ซึ่งอยู่นอกขอบเขต) (Q12)
@@ -143,40 +143,46 @@
 - แต่ละตัวเลือกใส่หน้าได้หน้าเดียว: `ex_nipple_duct` ใส่ 836 (Fig 68.6A หน้า 824 เป็นหลักฐานรอง); `od_us` ใส่ **826** (ความหมาย BI-RADS 4 อยู่ 828; "imaging should be performed" 836 เป็นหลักฐานรอง); `od_fna` ใส่ 828 (FNA คืออะไร; การใช้ FNA ในเคสเป็นการตัดสินของเจ้าของ)
 - ตำราไม่ได้บอกว่าผ่าตัดแล้วน้ำหยุด — ผลการรักษาจึงเขียนเฉพาะคำแนะนำและวิธีผ่าตัด
 
-## 5. BI-RADS — **ฉบับแก้ 2: เจ้าของตัดสินแล้ว US = BI-RADS 4, mammography = BI-RADS 1 (ข้อ 0.1–0.2); ด้านล่างเป็นข้อเสนอร่างแรก**
+## 5. BI-RADS
+
+**ปัจจุบัน (เจ้าของ 2026-11-02):** อัลตราซาวนด์ = **BI-RADS 4** (หมวด 4 ไม่แบ่งย่อย; 828 "Suspicious abnormality" → "Perform biopsy"), source_page **826**; mammography = **BI-RADS 1** (828 "Negative (0% chance of malignancy)"); ผลตรวจภาพไม่มีประโยคหัตถการ (ไม่มี "แนะนำให้เจาะชิ้นเนื้อ"); การเจาะตรวจ = FNA (required, เจ้าของ) — ไม่มีตัวเลือก CNB แล้ว (ฉบับแก้ 3)
+
+> **ประวัติร่างแรก (2026-11-01) — ถูกแทนที่ด้วยข้อ 0 แล้ว:** ข้อความด้านล่างถึงก่อนข้อ 6 เป็นข้อเสนอเดิม (4A, od_cnb = required) เก็บไว้เป็นประวัติเท่านั้น
 ตำรา **ไม่ได้กำหนดหมวด BI-RADS ให้ papilloma/น้ำออกจากหัวนม** (836 ไม่มีคำว่า BI-RADS; ดู `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/birads-ch68.md`) หน้า 828 (Table 68.2) ใช้อธิบายความหมายของหมวดเท่านั้น
 
-**อัลตราซาวนด์ (`od_us`) — เสนอ BI-RADS 4A** (828: "Suspicious abnormality; 4a (2%—10% malignant)" → "Perform biopsy")
+**[ร่างแรก — แทนที่แล้ว: ปัจจุบัน BI-RADS 4 / หน้า 826]** อัลตราซาวนด์ (`od_us`) — เคยเสนอ BI-RADS 4A (828: "Suspicious abnormality; 4a (2%—10% malignant)" → "Perform biopsy")
 | ตัวเลือก | ผลต่อเคส |
 |---|---|
-| **4A (ข้อเสนอ)** | สอดคล้องกับ `od_cnb` = required (หมวด 4 → เจาะชิ้นเนื้อ) และแนวทางเดียวกับเคส fibroadenoma ที่เจ้าของเลือก 4A |
+| 4A (ข้อเสนอร่างแรก — ไม่ใช้) | สอดคล้องกับ `od_cnb` = required (od_cnb ถูกตัดออกในฉบับแก้ 3) (หมวด 4 → เจาะชิ้นเนื้อ) และแนวทางเดียวกับเคส fibroadenoma ที่เจ้าของเลือก 4A |
 | 4B | การดูแลเหมือนกัน (เจาะชิ้นเนื้อ) สื่อความสงสัยมากขึ้น — แก้เฉพาะข้อความ |
-| 3 | ตาราง = ติดตาม 6 เดือน ขัดกับ CNB required และขัดกับ 836 ที่แนะนำผ่าตัดเมื่อมีน้ำปนเลือด → ต้องเปลี่ยนโครงเคส |
-| 1/2 (ภาพไม่พบรอยโรค) | เปลี่ยนเป็นเส้นทาง 836 "Without a diagnosis … surgical excision of the involved duct to establish a diagnosis" → ตัด CNB ออก และการวินิจฉัยต้องมาจากผลผ่าตัด ซึ่งชนกับกฎเกม "วินิจฉัยก่อนรักษา" (Q5) |
+| 3 | ตาราง = ติดตาม 6 เดือน ขัดกับการเจาะตรวจที่เป็น required (ร่างแรก CNB; ปัจจุบัน FNA) และขัดกับ 836 ที่แนะนำผ่าตัดเมื่อมีน้ำปนเลือด → ต้องเปลี่ยนโครงเคส |
+| 1/2 (ภาพไม่พบรอยโรค) | เปลี่ยนเป็นเส้นทาง 836 "Without a diagnosis … surgical excision of the involved duct to establish a diagnosis" → ไม่มีการเจาะตรวจก่อนผ่าตัด และการวินิจฉัยต้องมาจากผลผ่าตัด ซึ่งชนกับกฎเกม "วินิจฉัยก่อนรักษา" (Q5) |
 
-**Mammography (`od_mammo`) — เสนอ BI-RADS 1 (Negative)** (828: "Negative (0% chance of malignancy)" → "Annual screening"); ทางเลือก: 2 (benign finding) หรือ 0 (incomplete — ต้องตรวจเพิ่มด้วย US; 828 "Obtain additional … modality (ultrasound…)") ซึ่งจะสอนว่าต้องทำ US ต่อ แต่ผู้เล่นทำ US ได้อยู่แล้ว
+**Mammography (`od_mammo`) — เสนอ BI-RADS 1 (Negative) [เจ้าของอนุมัติ 2026-11-02; od_mammo = required]** (828: "Negative (0% chance of malignancy)" → "Annual screening"); ทางเลือก: 2 (benign finding) หรือ 0 (incomplete — ต้องตรวจเพิ่มด้วย US; 828 "Obtain additional … modality (ultrasound…)") ซึ่งจะสอนว่าต้องทำ US ต่อ แต่ผู้เล่นทำ US ได้อยู่แล้ว
 - `od_staging_ct_bone` ผลเป็นข้อความ "ไม่มีข้อบ่งชี้" จึงไม่ใส่ BI-RADS (เหมือน 2 เคสก่อน)
 
-**กฎ round 62:** ผลตรวจภาพเขียนเฉพาะสิ่งที่พบ + หมวด BI-RADS ไม่มีประโยคหัตถการ — ร่างนี้ **ไม่ใส่** วลี "แนะนำให้เจาะชิ้นเนื้อ" ต่อท้าย BI-RADS 4A ใน `od_us` (ต่างจาก `od_us` ของ fibroadenoma ที่มีวลีนี้) — ขอเจ้าของตัดสินว่าให้ใส่วลีสั้นนี้ได้หรือไม่ (Q3)
+**กฎ round 62:** ผลตรวจภาพเขียนเฉพาะสิ่งที่พบ + หมวด BI-RADS ไม่มีประโยคหัตถการ — `od_us` (ปัจจุบัน BI-RADS 4) **ไม่ใส่** วลี "แนะนำให้เจาะชิ้นเนื้อ" (ต่างจาก `od_us` ของ fibroadenoma ที่มีวลีนี้) — **Q3 ปิดแล้ว 2026-11-02: เจ้าของให้ไม่ใส่ประโยคหัตถการ**
 
-summary ข้อ 6 (828) ใช้คำชี้แจงเดียวกับเคส fibroadenoma ที่เจ้าของอนุมัติ ("หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง") และเพิ่มความหมายหมวด 1 ("Annual screening") เพราะ mammography ในเคสเป็น BI-RADS 1
+summary ข้อ 6 (828; ปัจจุบันอธิบายหมวด 4 และ 1) ใช้คำชี้แจงเดียวกับเคส fibroadenoma ที่เจ้าของอนุมัติ ("หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง") และเพิ่มความหมายหมวด 1 ("Annual screening") เพราะ mammography ในเคสเป็น BI-RADS 1
 
 ## 6. `requires_before` (การตัดสินของเจ้าของ)
 - ~~`od_cnb` ← `od_us`~~ (ตัด CNB ออกในฉบับแก้ 3) → ปัจจุบัน: **`od_fna` → `requires_before: ["od_us"]`** (FNA นำทางด้วย US; ฉบับแก้ 2) — ใช้ที่เดียว
-- ไม่ใส่ `od_us` ← `od_mammo` (826 "US is useful in determining whether a lesion detected by mammography is solid or cystic" ไม่ได้บังคับลำดับ และ mammography เป็น acceptable)
+- ไม่ใส่ `od_us` ← `od_mammo` (826 "US is useful in determining whether a lesion detected by mammography is solid or cystic" ไม่ได้บังคับลำดับ; mammography เป็น required ตั้งแต่ฉบับแก้ 2 และเจ้าของสั่งไม่ให้มี requires_before ระหว่างสองข้อนี้)
 - ไม่ใส่ `tx_duct_excision` ← `od_fna` (เกมบังคับ required ขั้นสั่งตรวจก่อนวินิจฉัย/รักษาอยู่แล้ว)
 
 ## 7. ผลของความล่าช้า (delay_outcomes)
 **ว่าง** — ตำรา 836 ไม่ได้ระบุผลเสียของการวินิจฉัย/รักษาล่าช้าของ papilloma (ประโยค upgrade 50% เป็นของ papilloma ที่มี atypia ไม่ได้โยงกับความล่าช้า) เกมจะแสดงคำว่า "ล่าช้า" — เจ้าของต้องการกำหนดข้อความเองหรือไม่ (เหมือนเคส abscess) (Q7)
 
-## 8. action_budget = 11 → **ฉบับแก้ 2: 12** (ดูข้อ 0 สำหรับการจำลองใหม่; ด้านล่างเป็นร่างแรก)
+## 8. action_budget — **ปัจจุบัน 12** (required 9 + เผื่อ 3; การจำลองปัจจุบันอยู่ในข้อ 0 ฉบับแก้ 3)
+
+> **ประวัติร่างแรก (งบ 11, required 8, มี od_cnb) — ถูกแทนที่แล้ว:**
 - required 8 ข้อ → เผื่อ **3** (เท่ากับ 2 เคสก่อน)
 - จำลองด้วย CaseSession + `public/data/tuning.json` (สคริปต์ชั่วคราวในสแครชแพด สร้างใหม่ได้ด้วย tsx + loadCase/CaseSession/parseTuning):
   - required 8 ข้อตามลำดับ → เหลืองบ 3, XP **+100**, delay 0
   - required + acceptable 3 ข้อ (11) → งบหมดพอดีที่การรักษา, XP **+100**
   - required + acceptable 4 ข้อ (12) → งบหมดก่อนรักษา, XP 0, delay 1 (R13)
   - ข้ามขั้น: สั่ง US หลังซักประวัติ ก่อนตรวจร่างกาย → **−20** "ทำผิดลำดับ: ส่งตรวจอัลตราซาวนด์เต้านม … (ต้องทำ ตรวจดูเต้านมในท่านั่ง… ก่อน)" XP สุทธิ −20 (เสียโบนัส 100 เพราะ delay 1)
-  - `requires_before`: CNB ก่อน US → **−20** "ลำดับขั้นตอนไม่ถูกต้อง: ต้องทำ ส่งตรวจอัลตราซาวนด์เต้านม … ก่อน แล้วจึงทำ ส่งเจาะชิ้นเนื้อ…" XP สุทธิ −20
+  - ~~`requires_before`: CNB ก่อน US~~ (od_cnb ตัดออกในฉบับแก้ 3; ปัจจุบันทดสอบ FNA ก่อน US → −20) → **−20** "ลำดับขั้นตอนไม่ถูกต้อง: ต้องทำ ส่งตรวจอัลตราซาวนด์เต้านม … ก่อน แล้วจึงทำ ส่งเจาะชิ้นเนื้อ…" XP สุทธิ −20
   - ตัวหลอก tx_observe → XP −40; od_prolactin → XP −20
 
 ## 9. คำถามค้างถึงเจ้าของ
