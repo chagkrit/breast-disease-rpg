@@ -516,3 +516,57 @@
 3. final whole-branch review (opus) → finishing branch (ถามก่อน merge/push)
 - **ห้าม:** deploy/push จนเจ้าของสั่ง
 - **คำถามค้างเจ้าของ:** เริ่ม Task 14 DCIS เลยไหม; ผลลอง v13/iPhone
+
+## รอบที่ 73 (2026-11-02) — เจ้าของสั่ง Task 14 DCIS + เพิ่ม ref Sabiston ในหน้าสรุป; 2 เอเจนต์กำลังรัน
+- **เจ้าของสั่ง:** "Task 14 + ขอเพิ่ม หลังสิ้นสุดเล่นเกมตอนอธิบาย ให้แนบ ref ด้วยว่ามาจาก sabiston textbook of surgery"; ถามต่อเรื่องวิธีเจาะชิ้นเนื้อ DCIS → **"ตามตำรา"** (ใช้วิธีที่บท 68 ระบุ, required ได้วิธีเดียวเพราะ engine ไม่มี "อย่างใดอย่างหนึ่ง")
+- **อ้างอิงที่ใช้ (ยืนยันจาก metadata ของ PDF: Subject/Author/doi):** `Weiser R, Klimberg VS, Hunt KK. Chapter 68: Diseases of the breast. In: Sabiston Textbook of Surgery: The Biological Basis of Modern Surgical Practice. 22nd ed. Elsevier; 2026:819–865. doi:10.1016/B978-0-443-12434-1.00077-X` — **ไม่ใส่ชื่อบรรณาธิการ/เมือง (ยังไม่ได้ยืนยัน)**; ผู้แต่งบท Roi Weiser, V. Suzanne Klimberg, Kelly K. Hunt (หน้าแรกบท)
+- **กำลังรัน (2 เอเจนต์ ไฟล์ไม่ทับกัน):** (1) ผู้ร่าง DCIS (opus) brief `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-14-content-brief.md` (อิง task-13 brief + บทเรียน papilloma) → `docs/drafts/cases/dcis.json` + `.notes.md` + `docs/review/dcis.md`, รายงาน `task-14-report.md`, ไม่รัน e2e (2) ผู้ทำ ref ในหน้าสรุป (sonnet) brief `task-14b-summary-ref-brief.md` → เกมจริง `src/ui/` + unit + e2e + ภาพ `production/qa/evidence/summary-reference-*.png` + template ลิงก์ทดลอง (rebuild ไม่ publish), commit `feat: textbook reference on case summary (owner request 2026-11-02)`, รายงาน `task-14b-report.md`
+- ถ้า session ตัด: ดู `git log` หลัง 3409af5 หา 2 commit ข้างบน ถ้าไม่มีให้ dispatch ใหม่จาก brief
+- **ref ในหน้าสรุปเสร็จ (commit 599d6d2):** `src/data/textbookRef.ts` (ข้อความอ้างอิงที่เดียว), `src/ui/summaryScreen.ts` (หัวข้อ "อ้างอิง" หลังประเด็นสำคัญ, textContent, `data-role="textbook-ref"`), `styles.css` `.mn-ref` ตัดบรรทัดบนมือถือ, unit + e2e `realCase.spec.ts` (เดสก์ท็อป + 390×844 ไม่มี scroll แนวนอน), template ลิงก์ทดลอง; ผล: unit **234 ผ่าน**, tsc/build/check:dist ผ่าน, **e2e เต็มชุด 75 ผ่าน/17 ข้าม/0 ล้ม** (fibroadenoma correct-path timeout 1 ครั้งตอน build รันพร้อม ผ่านเมื่อรันซ้ำ); ภาพ `production/qa/evidence/summary-reference-{chromium,webkit,390x844-chromium,390x844-webkit}.png` (Claude ดูภาพ 390×844 แล้ว: ตัดบรรทัดถูก ไม่ล้น); ระหว่างเล่นไม่แสดง (เทสต์ noPageRefs เดิมตรวจว่าไม่มีคำ "Sabiston")
+- **ลิงก์ทดลอง v14** ที่ URL เดิม = v13 + ref ในหน้าสรุป (3 เคส ไม่มี DCIS)
+- **ยังรัน:** ผู้ร่าง DCIS
+
+## รอบที่ 74 (2026-11-02) — ร่าง DCIS เสร็จ (commit 0c929d7); ผู้ตรวจ PDF กำลังรัน
+- **ร่าง (รายงานผู้ร่าง ยังไม่ผ่านผู้ตรวจ):** `docs/drafts/cases/dcis.json` + `.notes.md` (§9 คำถาม 12 ข้อ) + `docs/review/dcis.md`; รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-14-report.md`; npm test 234, tsc ผ่าน
+- เคส: หญิง 52 ปี วัยหมดประจำเดือน ไม่มีอาการ mammogram คัดกรองพบหินปูน pleomorphic เป็นกลุ่ม (บางส่วน linear/branching) ~1.5 ซม. เต้านมขวาด้านบนนอก คลำไม่พบก้อน (p853, 823, 827) → diagnostic mammography (BI-RADS 4 เสนอ; คัดกรอง = BI-RADS 0 ในเรื่องราว) → **stereotactic CNB + clip** (p829, requires_before diagnostic mammo) → high-grade comedo DCIS ER+ (แต่ง, อิง 838/855) → รักษา **BCS หลัง localization + whole-breast RT** (854, 846); mastectomy+SLNB = acceptable (854); BCS อย่างเดียว/เคมีบำบัด/เฝ้าดู = not_indicated; FNA = not_indicated (p828)
+- required: ประวัติ 1/ตรวจ 2/สั่งตรวจ 2/วินิจฉัย 1/รักษา 1 = 7; งบ 10; ตัวหลอก 0/1/3/3/3; summary 10 ข้อ
+- จำลอง: ทางถูก +100; mammo วินิจฉัยก่อนตรวจร่างกาย −20; CNB ก่อน mammo −20; mastectomy+SLNB +100; ตัวหลอกรักษา −40; FNA แทน CNB −90
+- คำถามเจ้าของ Q1–Q12 (ดู notes §9): ผู้ป่วย/variant; BI-RADS 4 vs 4C/5 + คัดกรอง BI-RADS 0 ในเรื่องราว; ไม่ใส่ US; FNA not_indicated ต่างจาก papilloma; hx_metastatic acceptable; SLNB/endocrine ไม่อยู่ในเฉลย + summary 10 "(เช่นผู้ป่วยรายนี้)"; delay_outcomes (p838 "If not treated, DCIS can transform into an invasive cancer"?); งบ 10; dx_idc; MRI; tx_bcs_alone เหตุผล E5194 ≤1 ซม. vs 1.5 ซม.; พยาธิแต่ง
+- **กำลังรัน:** ผู้ตรวจ PDF อิสระ (opus, ให้แค่ path) → `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/dcis-verification.md`
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 74 — แทนรอบ 72)
+1. **Claude:** รอผู้ตรวจ PDF → ถามเจ้าของด้วยปุ่ม (≤4 ข้อ/รอบ; เลือกข้อสำคัญ: variant/พยาธิ, BI-RADS, เฉลยรักษา+SLNB/endocrine, delay_outcomes; ข้อเล็กให้ค่าเริ่ม) → ผู้ร่างแก้ → ตรวจซ้ำ → เจ้าของอนุมัติ → ย้ายเข้าเกม + e2e + ลิงก์ v15
+2. **เจ้าของ:** ลองลิงก์ v14 (ref Sabiston ในหน้าสรุป, 3 เคส) + iPhone จริง
+3. หลัง DCIS: final whole-branch review (opus) → finishing branch (ถามก่อน merge/push)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง
+- **ผู้ตรวจ PDF (DCIS, opus):** 37 แถว: SUPPORTED 33, UNSUPPORTED 1, QUOTE_MISMATCH 3 (เฉพาะไฟล์ notes), TAG_QUESTIONABLE 0, OWNER_RULING_UNFLAGGED 0; summary quote 10 ข้อตรงตำราทั้งหมด; รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/dcis-verification.md`
+- **must-fix:** (1) `od_staging_ct_bone` ตัด "ยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็ง" (ผู้เล่นอาจสั่งหลัง CNB พบ DCIS แล้ว; ตำรานับ DCIS เป็นมะเร็ง) → อิงเกณฑ์ p843 + p855 การแพร่กระจาย <1% (2) notes: quote เกิน 20 คำ 4 จุด (hx_symptoms 823, dx_idc 854, dx_lcis 831, MRI 828)
+- ผู้ตรวจเห็นด้วยกับแนวทางรักษา (BCS+RT required, mastectomy+SLNB acceptable, BCS alone not_indicated เพราะ high grade, margin 2 มม., ไม่ให้เคมี, SLNB "may be considered"); เสนอเรื่อง endocrine: แก้ summary 10 ให้อ้าง p855 (comedonecrosis "most likely to benefit from tamoxifen") หรือเพิ่ม "+ พิจารณายาต้านฮอร์โมน" ในป้ายเฉลย
+- ถัดไป: ถามเจ้าของด้วยปุ่ม
+- **เจ้าของตอบ (ปุ่ม, 2026-11-02):** variant/พยาธิ = **ตามร่าง** (52 ปี, 1.5 ซม., high-grade comedo, ER+); BI-RADS = **คัดกรอง 0 ในเรื่องราว, diagnostic mammogram 4C**; endocrine = **ใส่ในหน้าสรุป** (เฉลยคง BCS + RT; summary 10 อ้าง p855 comedonecrosis "most likely to benefit from tamoxifen", "may be used"); delay_outcomes = **ใส่ตามตำรา** p838 "If not treated, DCIS can transform into an invasive cancer"
+- **Claude ค่าเริ่ม (แจ้งเจ้าของ แก้ได้):** ไม่ใส่ US; FNA คง not_indicated (p828); hx_metastatic acceptable; งบ 10; ป้าย dx ตามร่าง; ไม่ใส่ MRI; tx_bcs_alone เหตุผลอิง p854 (low/intermediate grade เล็กเท่านั้นที่ไม่ต้อง RT) แทน E5194 ≤1 ซม.; ตัดวลีจัดการ "ต้องตรวจเพิ่มเติม" ออกจากเรื่องราว/ผล
+- **กำลังรัน:** ผู้ร่าง DCIS ทำ rev 2 (รวม must-fix ผู้ตรวจ) → commit `content: dcis rev 2 (owner rulings 2026-11-02 + verifier fixes)` → ผู้ตรวจ PDF ตรวจซ้ำเฉพาะส่วนแก้ → เจ้าของอนุมัติ `docs/review/dcis.md`
+- **DCIS rev 2 = commit 8822b91** (ผู้ร่าง): BI-RADS 0 ในเรื่องราว (ตัด "ต้องตรวจเพิ่มเติม"), od_diag_mammo = BI-RADS 4C (50–95%), summary 4 ครอบ 0+4C, summary 10 endocrine อ้าง p855 ("พิจารณาเพิ่มเติม ไม่ใช่ขั้นตอนที่ต้องเลือก"), delay_outcomes "ถ้าไม่รักษา DCIS อาจเปลี่ยนเป็นมะเร็งชนิดลุกลาม" (p838), tx_bcs_alone อิง p854 อย่างเดียว, ตัด quote เกิน 4 จุด; 23 ตัวเลือก, required 7, งบ 10, summary 10; จำลองผ่าน; npm test 234, tsc ผ่าน
+- **Claude แก้ต่อ = commit 9a6e7ed** (rev 2b): ตัดวลี "DCIS ที่ไม่พบการลุกลาม…<1%" ออกจาก od_staging_ct_bone (บอกใบ้การวินิจฉัยถ้าสั่งก่อน CNB) → เหตุผลเหลือเกณฑ์ p843; data unit 34 ผ่าน, tsc ผ่าน, review doc สร้างใหม่
+- ข้อสังเกตแจ้งเจ้าของ: ข้อความล่าช้าแสดงเมื่อ delay ≥1 แม้มาจากทำผิดลำดับ (พฤติกรรม engine เดิม เหมือนเคส abscess) — ข้อความเป็นเงื่อนไข "ถ้าไม่รักษา" จึงไม่ผิด
+- **กำลังรัน:** ผู้ตรวจ PDF ตรวจซ้ำ diff 0c929d7..9a6e7ed → ต่อท้าย dcis-verification.md "Rev 2 re-check"
+- **ผู้ตรวจยืนยัน rev 2 (0c929d7..9a6e7ed): 11/11 SUPPORTED, must-fix ไม่มี** — ทั้งเคส 37/37 SUPPORTED; quote ทุกอันตรงตำรา ≤20 คำ (ตรวจด้วยสคริปต์); เหตุผล CT/bone scan ถูกทั้งก่อนและหลังเจาะ; คำตัดสินเจ้าของ 4 ข้อทำตรงและบันทึกใน §0
+- Claude แก้ notes แถว od_staging_ct_bone ให้ตรง rev 2b (commit ถัดจาก 9a6e7ed, notes อย่างเดียว)
+- **ส่งเอกสารตรวจ `docs/review/dcis.md` ให้เจ้าของอนุมัติ (blocker)**
+- **เจ้าของตอบ (ปุ่ม, 2026-11-02): "อนุมัติ ย้ายเข้าเกม"** เคส dcis (HEAD 5696727) — รวมลิงก์ทดลอง v15 (4 เคส)
+- **กำลังรัน:** ผู้ย้ายเคส DCIS (sonnet) ตามแบบ task-13b → commit `content: dcis case (owner-approved)` + `test: e2e + unit for dcis case`; รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-14c-report.md`; จากนั้น Claude build + publish v15
+
+## รอบที่ 75 (2026-11-02) — Task 14 เสร็จ: DCIS อยู่ในเกมจริง + ลิงก์ทดลอง v15 (4 เคส) — ครบ 4 เคสตามแผน
+- **commits:** **8575125** `content: dcis case (owner-approved)` (git mv → `public/data/cases/dcis.json`, index.json 4 เคส `["fibroadenoma","abscess_mastitis","papilloma_nipple_discharge","dcis"]`, notes "เจ้าของอนุมัติ 2026-11-02"; เอกสารตรวจไม่เปลี่ยน) + **286778a** `test: e2e + unit for dcis case` (`tests/e2e/realCaseDcis.spec.ts`, จำนวนเคส 3→4 ใน spec อื่น, caseFiles.test, 24 ภาพ `production/qa/evidence/dcis-*.png`)
+- **ผล (รายงานผู้ย้ายเคส `task-14c-report.md`):** unit **235 ผ่าน**; tsc/build/check:dist ผ่าน; **e2e เต็มชุด 79 ผ่าน / 17 ข้าม / 0 ล้ม** (Chromium+WebKit); ภาพไทยไม่ขาด, วงคลำเต้านมขวา
+- ข้อสังเกตผู้ย้าย: ตัวเลือกที่เลือกผิดลำดับถือว่า "ทำแล้ว" (เลือกซ้ำไม่ได้) = พฤติกรรม engine เดิม; notes dcis บรรทัด "สถานะ" เก่ายังเขียนว่าเกมโหลดไม่ได้ (ก่อนอนุมัติ) — มีบรรทัดอนุมัติใหม่กำกับแล้ว
+- **ลิงก์ทดลอง v15** ที่ URL เดิม https://claude.ai/artifact/MYNTDoRvaehND4JQy5ohq5 (แชร์ "Anyone with the link"): 4 เคส + ref Sabiston; banner "4 เคส (2026-11-02)"; Claude ตรวจ headless (scratchpad `v15check3.cjs`, ชั่วคราว) Chromium+WebKit 390×844/1280×800: รายการ 4 เคส, DCIS ทางถูก XP +100, ref แสดงในหน้าสรุป, CNB ก่อน mammo = "ลำดับขั้นตอนไม่ถูกต้อง", ไม่มี JS error; **ยังไม่ยืนยันบน iPhone จริง**
+- ไม่มีเอเจนต์ที่กำลังรัน
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 75 — แทนรอบ 74)
+1. **เจ้าของ:** ลองลิงก์ v15 ทั้ง 4 เคส (โดยเฉพาะ DCIS ใหม่ และ ref ในหน้าสรุป) บนคอมและ iPhone จริง แล้วบอกผล
+2. **Claude (รอเจ้าของสั่ง):** final whole-branch review (opus, อิสระ ให้แค่ path) — ตรวจทั้ง branch `build/threejs-v1` (โค้ด, เทสต์, เนื้อหา 4 เคส) → แก้ตามผล → superpowers:finishing-a-development-branch (**ถามเจ้าของก่อน merge/push**)
+3. **เจ้าของต้องตัดสินก่อนแจกนักศึกษา:** โฮสต์ (`docs/deploy.md`), สิทธิ์ใช้ textbook (PDF "For personal use only" — ลิงก์ทดลองแชร์สาธารณะอยู่), อุปกรณ์นักศึกษา
+4. เลื่อนไว้: ระบบเลเวลปลดล็อกตัวช่วย (สเปค §12 ข้อ 3), กติกา "ข้อจำเป็นแบบอย่างใดอย่างหนึ่ง" ใน engine (ถ้าเคสถัดไปต้องการ), เคสเพิ่ม (IGM, มะเร็งชนิดต่าง ๆ ฯลฯ)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง
+- **คำถามค้างเจ้าของ:** ผลลอง v15; เริ่ม final review เลยไหม
