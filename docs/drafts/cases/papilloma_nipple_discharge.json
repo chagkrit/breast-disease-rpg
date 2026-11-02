@@ -136,17 +136,6 @@
       "requires_before": ["od_us"]
     },
     {
-      "id": "od_cnb",
-      "stage": "order",
-      "label_th": "ส่งเจาะชิ้นเนื้อด้วยเข็มแกน (core-needle biopsy, CNB) นำทางด้วยอัลตราซาวนด์",
-      "tag": "acceptable",
-      "result_th": "พยาธิแพทย์: ผลชิ้นเนื้อเป็น intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง",
-      "teammate": "pathologist",
-      "source_page": 829,
-      "scene_cue": "biopsy",
-      "requires_before": ["od_us"]
-    },
-    {
       "id": "od_prolactin",
       "stage": "order",
       "label_th": "ส่งตรวจระดับฮอร์โมน prolactin ในเลือด",
@@ -199,7 +188,7 @@
     {
       "id": "dx_physiologic_discharge",
       "stage": "diagnosis",
-      "label_th": "ภาวะน้ำนมไหลตามสรีระ (physiologic nipple discharge)",
+      "label_th": "ภาวะน้ำออกจากหัวนมตามสรีระ (physiologic nipple discharge)",
       "tag": "not_indicated",
       "result_th": "ไม่เข้ากับข้อมูล: ตำราระบุว่าน้ำออกจากหลายท่อหรือออกทั้งสองข้างพบได้บ่อยในเต้านมปกติ ส่วนน้ำที่ออกจากรูท่อเดียวอาจบ่งถึงโรคในท่อนั้น ผู้ป่วยรายนี้มีน้ำปนเลือดออกเองจากหัวนมข้างเดียว ท่อเดียว",
       "teammate": "",
@@ -292,14 +281,19 @@
       "quote_en": "Suspicious abnormality … Perform biopsy"
     },
     {
-      "text_th": "FNA เคยใช้กันมากในอดีต ข้อจำกัดคือผลตรวจเซลล์ (cytology) แยกรอยโรคชนิดไม่ลุกลามกับชนิดลุกลามไม่ได้ และถ้า FNA พบมะเร็ง ยังต้องทำ CNB เพื่อให้ได้การวินิจฉัยทางจุลพยาธิก่อนผ่าตัด",
+      "text_th": "FNA เคยใช้กันมากในอดีต ข้อจำกัดคือเมื่อพบเซลล์มะเร็ง ผลตรวจเซลล์ (cytology) แยกรอยโรคชนิดไม่ลุกลามกับชนิดลุกลามไม่ได้ และถ้า FNA พบมะเร็ง ยังต้องทำ CNB เพื่อให้ได้การวินิจฉัยทางจุลพยาธิก่อนผ่าตัด",
       "source_page": 828,
-      "quote_en": "cytologic evaluation does not differentiate noninvasive lesions from invasive lesions … core-needle biopsy (CNB) is still required for definitive histologic diagnosis"
+      "quote_en": "does not differentiate noninvasive lesions from invasive lesions if malignant cells are identified … a core-needle biopsy (CNB) is still required"
     },
     {
-      "text_th": "ตำราระบุว่า CNB เป็นวิธีหลักในการเก็บชิ้นเนื้อจากรอยโรคเต้านม และวิธีรุกล้ำน้อยอย่าง CNB เป็นวิธีที่แนะนำสำหรับการวินิจฉัย",
+      "text_th": "ตำราระบุว่าการเจาะชิ้นเนื้อด้วยเข็มแกน (core-needle biopsy, CNB) เป็นวิธีหลักในการเก็บชิ้นเนื้อจากรอยโรคเต้านม และวิธีรุกล้ำน้อยอย่าง CNB เป็นวิธีที่แนะนำสำหรับการวินิจฉัย",
       "source_page": 829,
       "quote_en": "CNB is the method of choice for sampling breast lesions. … minimally invasive procedure, such as CNB, is the preferred approach"
+    },
+    {
+      "text_th": "ในเคสนี้ใช้การเจาะดูดเซลล์ด้วยเข็มเล็ก (FNA) ตามแนวทางของผู้สอน ซึ่งต่างจากวิธีที่ตำราแนะนำ (CNB, ข้อก่อนหน้า) — ตำรากล่าวว่า FNA เคยเป็นเครื่องมือที่ใช้กันมากในการวินิจฉัยก้อนเต้านม",
+      "source_page": 828,
+      "quote_en": "Historically, fine-needle aspiration (FNA) was a common tool used in the diagnosis of breast masses."
     },
     {
       "text_th": "ควรผ่าตัดเอา papilloma ออกเมื่อมีน้ำปนเลือดออกจากหัวนมหรือคลำได้ก้อน และเมื่อชิ้นเนื้อพบ atypia (พบ DCIS หรือมะเร็งชนิดลุกลามเมื่อผ่าตัดประมาณ 50%)",

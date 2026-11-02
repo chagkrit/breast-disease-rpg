@@ -1,4 +1,24 @@
-# บันทึกสำหรับเจ้าของ: ร่างเคส Intraductal papilloma / น้ำออกจากหัวนม (ฉบับแก้ 2 — 2026-11-02, ยังไม่อนุมัติขั้นสุดท้าย)
+# บันทึกสำหรับเจ้าของ: ร่างเคส Intraductal papilloma / น้ำออกจากหัวนม (ฉบับแก้ 3 — 2026-11-02, ยังไม่อนุมัติขั้นสุดท้าย)
+
+## 0. ฉบับแก้ 3 (2026-11-02) — การตัดสินของเจ้าของ Q12, Q13
+
+1. **ตัดตัวเลือก CNB (`od_cnb`) ออกทั้งหมด** — เจ้าของ (Q12): "ตัดตัวเลือก CNB ออก" ให้ผู้เล่นเห็นเฉพาะ FNA เหตุผล: ในฉบับแก้ 2 ผู้เล่นที่เลือก CNB ตามตำรา**แทน** FNA ถูกหัก **−70 XP** (ทำผิดลำดับตอนวินิจฉัย −20 + ตอนรักษา −20 + ขาด FNA ที่เป็น required −30) และ engine ไม่มีกลไก "อย่างใดอย่างหนึ่ง" (ต้องแก้ `src/`) — การตัดตัวเลือกออกจึงไม่ลงโทษผู้ที่ทำตามตำรา
+   - ลบ `od_cnb` และ `requires_before` ของมัน; `od_fna` ← `od_us` เป็น `requires_before` เดียวที่เหลือ
+   - **คง summary 2 ข้อที่เป็นกลาง** (ข้อเท็จจริงในตำรา ไม่ใช่ตัวเลือก): ข้อ 7 (828) ข้อจำกัดของ FNA cytology; ข้อ 8 (829) CNB เป็นวิธีหลัก/วิธีรุกล้ำน้อยที่แนะนำ — ข้อ 8 เขียนชื่อเต็ม "การเจาะชิ้นเนื้อด้วยเข็มแกน (core-needle biopsy, CNB)" เพราะผู้เล่นไม่เห็นตัวเลือก CNB แล้ว
+   - ข้อความในตัวเลือกอื่นไม่ได้อ้างผล CNB อยู่แล้ว (ฉบับแก้ 2 เปลี่ยนเป็นผลเซลล์วิทยาแล้ว) จึงไม่ต้องแก้เพิ่ม
+   - เคสนี้ใช้ **FNA ตามการตัดสินของเจ้าของ (ต่างจากตำรา 828/829)** — ดูข้อ 0 ฉบับแก้ 2 ข้อ 3
+2. **เปลี่ยนป้าย `dx_physiologic_discharge`** เป็น "ภาวะน้ำออกจากหัวนมตามสรีระ (physiologic nipple discharge)" (Q13) — id คงเดิม ไม่ให้สับสนกับ galactorrhea "ภาวะน้ำนมไหล"
+3. **งบคง 12** = required 9 + เผื่อ 3 (required ไม่เปลี่ยน; acceptable ลดเหลือ 5)
+4. **ตามข้อเสนอผู้ตรวจ (re-check ฉบับแก้ 2):**
+   - **summary ข้อ 9 ใหม่ (ข้อความของเจ้าของ/ผู้สอน ไม่ใช่ข้อความตำรา):** "ในเคสนี้ใช้การเจาะดูดเซลล์ด้วยเข็มเล็ก (FNA) ตามแนวทางของผู้สอน ซึ่งต่างจากวิธีที่ตำราแนะนำ (CNB, ข้อก่อนหน้า)…" — เพื่อให้ผู้เรียนเข้าใจว่าทำไมเคสใช้ FNA ทั้งที่ summary ข้อ 8 บอกว่า CNB เป็นวิธีหลัก; schema บังคับ source_page/quote_en จึงใส่ **828** และ quote_en เป็นประโยคตำราที่รองรับเฉพาะส่วนท้าย ("Historically, fine-needle aspiration (FNA) was a common tool used in the diagnosis of breast masses.") — **ส่วน "ตามแนวทางของผู้สอน" ไม่ใช่ข้อความตำรา**
+   - **summary ข้อ 7:** คืนเงื่อนไขของตำรา "if malignant cells are identified" (828) — ข้อจำกัดของ cytology ใช้ "เมื่อพบเซลล์มะเร็ง"; quote_en ใหม่ 20 คำ "does not differentiate noninvasive lesions from invasive lesions if malignant cells are identified … a core-needle biopsy (CNB) is still required"
+   - ข้อ 2 (ตารางรายละเอียดคลินิก) และข้อ 4: แก้แถว US เป็น BI-RADS 4 / หน้า 826, mammography เป็น required, แถวผล CNB เป็นผล FNA
+
+**ตัวเลขฉบับแก้ 3:** ตัวเลือก **24**; required 9 (ซักประวัติ 1, ตรวจร่างกาย 3, สั่งตรวจ 3 = mammography/US/FNA, วินิจฉัย 1, รักษา 1); acceptable **5**; not_indicated 10 (ซักประวัติ 0, ตรวจร่างกาย 1, สั่งตรวจ 2, วินิจฉัย 5, รักษา 2); summary **13**
+
+**จำลองใหม่ (CaseSession + `public/data/tuning.json`):** required 9 → **+100** เหลืองบ 3; required + acceptable 3 = 12 → +100; + acceptable 4 → งบหมด XP 0 delay 1; mammography ก่อนตรวจร่างกาย → **−20** "ทำผิดลำดับ"; US ก่อนตรวจร่างกาย → **−20**; FNA ก่อน US → **−20** "ลำดับขั้นตอนไม่ถูกต้อง"
+
+> ข้อ 0 ฉบับแก้ 2 ด้านล่างเป็นประวัติ ส่วนที่ขัดกับฉบับแก้ 3 (od_cnb = acceptable, ป้าย "ภาวะน้ำนมไหลตามสรีระ", ตัวเลือก 25, acceptable 6, Q12–Q13 ค้าง) ให้ถือฉบับแก้ 3
 
 ## 0. ฉบับแก้ 2 (2026-11-02) — ผู้ตรวจ PDF อิสระ + การตัดสินของเจ้าของ
 
@@ -65,11 +85,11 @@
 | ตรวจหัวนม | น้ำสีแดงคล้ำออกจากรูท่อเดียวที่หัวนมขวา | 836 + Fig 68.6A (824) — **ไม่เขียนวิธีกด/บีบหัวนม เพราะตำราไม่ได้บรรยาย** |
 | คลำ | ไม่พบก้อน รวมใต้หัวนม/ลานนม | 825 ("the tissue under the NAC"); ไม่มีก้อนทำให้ประโยค 836 "in the absence of a palpable mass" ใช้ได้ |
 | ต่อมน้ำเหลือง | ไม่โต | ผลปกติที่แต่ง |
-| Mammography | ไม่พบก้อน/ความหนาแน่นผิดปกติ/หินปูน — **BI-RADS 1** (ข้อเสนอ, ข้อ 5) | 836: papilloma "น้อยครั้ง" เห็นเป็น density ใน mammogram; ผลจึงปกติ — ผลที่แต่ง |
-| อัลตราซาวนด์ | "รอยโรคเนื้อตันขนาดประมาณ 0.8 ซม. อยู่ในท่อน้ำนมใหญ่ใต้หัวนมขวา" — **BI-RADS 4A** (ข้อเสนอ, ข้อ 5) | **คำบรรยาย US เป็นของผู้สร้าง ตำราไม่ได้บรรยายลักษณะ US ของ papilloma** — ตำแหน่ง (ท่อใหญ่ใต้หัวนม) และขนาด (<1 ซม.) มาจาก 836; source_page ใส่ 836 ("imaging should be performed to identify any underlying pathology that can be sampled") ไม่ใส่คำว่าท่อขยาย/echo descriptor |
-| ผล CNB | intraductal papilloma **ไม่พบ atypia** ไม่พบมะเร็ง | ผลที่กำหนดให้เป็นคำตอบของเคส (แต่ง); เลือก "ไม่มี atypia" เพื่อสอนว่า **แม้ไม่มี atypia ก็ยังแนะนำผ่าตัดเพราะมีน้ำปนเลือด** (836) และแยกจาก "papilloma เล็กที่พบโดยบังเอิญ → ติดตาม" |
+| Mammography (required — เจ้าของ 2026-11-02) | ไม่พบก้อน/ความหนาแน่นผิดปกติ/หินปูน — **BI-RADS 1** (เจ้าของ) | 836: papilloma "น้อยครั้ง" เห็นเป็น density ใน mammogram; ผลจึงปกติ — ผลที่แต่ง |
+| อัลตราซาวนด์ | "รอยโรคเนื้อตันขนาดประมาณ 0.8 ซม. อยู่ในท่อน้ำนมใหญ่ใต้หัวนมขวา" — **BI-RADS 4** (เจ้าของ 2026-11-02) | **คำบรรยาย US เป็นของผู้สร้าง ตำราไม่ได้บรรยายลักษณะ US ของ papilloma** — ตำแหน่ง (ท่อใหญ่ใต้หัวนม) และขนาด (<1 ซม.) มาจาก 836; source_page = **826** ("it is useful to further characterize suspicious lesions"); ไม่ใส่คำว่าท่อขยาย/echo descriptor |
+| ผล FNA (required — **การตัดสินของเจ้าของ ต่างจากตำรา**; CNB ตัดออกในฉบับแก้ 3) | "ผลตรวจเซลล์ (cytology) เข้าได้กับ papilloma ไม่พบเซลล์มะเร็ง" | ผลที่แต่งตามการตัดสินของเจ้าของ (ข้อ 0); ไม่อ้างการวินิจฉัยทางจุลพยาธิหรือ atypia; การผ่าตัดยังแนะนำเพราะมีน้ำปนเลือด (836) |
 
-## 3. ตัวเลือกทั้งหมด (25 ข้อ — ฉบับแก้ 2) — ป้าย หน้า ข้อความต้นฉบับ (≤20 คำ)
+## 3. ตัวเลือกทั้งหมด (ฉบับแก้ 3: 24 ข้อ) — ป้าย หน้า ข้อความต้นฉบับ (≤20 คำ)
 
 | id | ขั้น | ป้าย | หน้า | ข้อความต้นฉบับ / เหตุผล |
 |---|---|---|---|---|
@@ -86,7 +106,7 @@
 | od_mammo | order | **required** (เจ้าของ 2026-11-02) | 826 | "of clinical findings or symptoms, diagnostic mammography is indicated" (826) + "in the absence of a palpable mass or suspicious findings on mammography, discharge is rarely associated with cancer" (836) — BI-RADS 1 (เจ้าของ) |
 | od_us | order | **required** | **826** (ฉบับแก้ 2; เดิม 836) | "it is useful to further characterize suspicious lesions" / "US is most useful for image-guided aspirations, biopsies" (826); 836 "Physical exam and imaging should be performed…" เป็นหลักฐานรอง — **BI-RADS 4** (เจ้าของ 2026-11-02) |
 | od_fna (ใหม่) | order | **required** (**การตัดสินของเจ้าของ ต่างจากตำรา**) | 828 | "Historically, fine-needle aspiration (FNA) was a common tool used in the diagnosis of breast masses." — `requires_before: ["od_us"]`; ผลเซลล์วิทยาแต่งตามการตัดสินของเจ้าของ (ข้อ 0.3) |
-| od_cnb | order | acceptable (ฉบับแก้ 2; เดิม required) | 829 | "CNB is the method of choice for sampling breast lesions." / "Mass lesions that are visualized by US can be sampled under US guidance" — คง `requires_before: ["od_us"]` |
+| ~~od_cnb~~ | order | **ตัดออก (ฉบับแก้ 3, เจ้าของ Q12)** | 829 | (ฉบับแก้ 2 = acceptable; ตัดออกเพื่อไม่ให้ผู้เลือก CNB แทน FNA ถูกหัก −70) |
 | od_prolactin | order | not_indicated | 836 | "In the absence of lactation or a history of recent lactation, galactorrhea may be associated with increased production of prolactin" — ผู้ป่วยมีน้ำปนเลือดข้างเดียว ไม่ใช่น้ำนม ("diagnosed only when the discharge is milky") |
 | od_staging_ct_bone | order | not_indicated | 843 | "CT scans, bone scans, and other imaging studies are generally reserved for patients with clinically positive nodes" — ฉบับแก้ 2 ตัด "และไม่มีข้อใดเลย" (เหตุผล = ยังไม่ได้วินิจฉัยมะเร็ง; ข้อเสนอ 2 ของผู้ตรวจ) |
 | dx_papilloma | diagnosis | **required** | 836 | "The most common cause of spontaneous nipple discharge from a single duct is a solitary intraductal papilloma (60%–80%)"; "true polyps of epithelial-lined breast ducts"; "Papillomas located close to the nipple are often accompanied by bloody nipple discharge" |
@@ -99,7 +119,7 @@
 | tx_observe | treatment | not_indicated | 836 | "Small incidental papillomas with no atypia have an upgrade rate of less than 10% and can therefore be closely followed." — ผู้ป่วยรายนี้ไม่ใช่ "พบโดยบังเอิญ" และมีน้ำปนเลือด → ตำราแนะนำผ่าตัด |
 | tx_warm_soaks_abx | treatment | not_indicated | 836 | "Subareolar infections may initially manifest as subareolar pain and mild erythema. Warm soaks and oral antibiotics may be effective" — ฉบับแก้ 2: เหตุผลอิง ลานนมไม่แดง (ex_inspection, required) + ผลเซลล์วิทยาเข้าได้กับ papilloma |
 
-**สรุปจำนวน (ฉบับแก้ 2):** required **9** (ซักประวัติ 1, ตรวจร่างกาย 3, สั่งตรวจ 3, วินิจฉัย 1, รักษา 1); acceptable 6; not_indicated 10 (ซักประวัติ **0**, ตรวจร่างกาย 1, สั่งตรวจ 2, วินิจฉัย 5, รักษา 2); รวม 25 ตัวเลือก
+**สรุปจำนวน (ฉบับแก้ 3):** required **9** (ซักประวัติ 1, ตรวจร่างกาย 3, สั่งตรวจ 3, วินิจฉัย 1, รักษา 1); acceptable 5; not_indicated 10 (ซักประวัติ **0**, ตรวจร่างกาย 1, สั่งตรวจ 2, วินิจฉัย 5, รักษา 2); รวม 24 ตัวเลือก
 
 ### 3.1 ทำไมขั้นซักประวัติไม่มีตัวหลอก
 ตัวเลือกที่พิจารณา: `hx_metastatic` (ถามอาการแพร่กระจาย) เหมือนเคส fibroadenoma — **ไม่ใส่**: ตำรา 823 ให้ถาม "If a cancer diagnosis is suspected" และเคสนี้ต่างจาก fibroadenoma ตรงที่ **น้ำปนเลือดจากท่อเดียวเป็นลักษณะที่ตำราโยงกับมะเร็ง** (836: มะเร็งที่พบ 5.9% "the fluid was bloody or tested strongly positive for occult hemoglobin"; 853: DCIS "Rarely … manifests … as unilateral, single-duct nipple discharge") จึงไม่มีหลักฐานชัดว่าการถามเป็นสิ่งผิด — การตัดสินของเจ้าของในเคส fibroadenoma (อายุน้อย) ไม่ได้ใช้กับเคสนี้โดยตรง (Q6) ค้นหัวข้อซักประวัติอื่นที่ตำราว่า "ไม่ควรถาม" แล้ว ไม่พบ
@@ -114,13 +134,13 @@
 | Cytology ของน้ำจากหัวนม | ตำราไม่พูดถึง (cytology ใน 835 เป็นของน้ำจากถุงน้ำ) |
 | ตรวจ occult blood ในน้ำ | 836 กล่าวว่า "tested strongly positive for occult hemoglobin" เป็นข้อมูลของชุดผู้ป่วย ไม่ใช่ขั้นตอนที่แนะนำ; น้ำในเคสเป็นเลือดชัดอยู่แล้ว → ไม่ใส่ |
 | ตรวจ TSH / ไทรอยด์ | 836 โยง hypothyroidism กับน้ำปนเลือด **สองข้าง** แต่ไม่ได้บอกให้ตรวจ TSH → ไม่ใส่ (ต่างจาก prolactin ที่ตำราบอกให้ตรวจชัดเจน) |
-| FNA | 828 ใช้ "Historically"; CNB เป็นวิธีหลัก (829) แต่ไม่ได้ห้าม; ต้องแต่งผล → ไม่ใส่ |
+| ~~FNA~~ | (ร่างแรกปฏิเสธ: 828 ใช้ "Historically"; CNB เป็นวิธีหลัก 829) → **ฉบับแก้ 2–3: เจ้าของให้ใช้ FNA เป็น required (ต่างจากตำรา) และตัด CNB ออก** |
 | Mastectomy / ผ่าตัดท่อน้ำนมใต้ลานนมทั้งหมด (central duct excision) | ตำราไม่ได้บอกว่าผิดสำหรับ papilloma (การตัดท่อทั้งหมดใช้กับ subareolar infection ซ้ำ 836) — ไม่มีหลักฐานพอสำหรับ not_indicated → ไม่ใส่ |
 | ให้ความมั่นใจเท่านั้น (ไม่ทำอะไร) | ซ้ำกับ `tx_observe` |
 
 ## 4. จุดที่ตำราไม่ชัด/เงียบ
 - อายุ, ลักษณะภาพ, หมวด BI-RADS ของ papilloma — ไม่มีในตำรา (ข้อ 2, 5)
-- แต่ละตัวเลือกใส่หน้าได้หน้าเดียว: `ex_nipple_duct` ใส่ 836 (Fig 68.6A หน้า 824 เป็นหลักฐานรอง); `od_us` ใส่ 836 (ความหมาย BI-RADS อยู่ 828; US นำทาง CNB อยู่ 826/829); `od_cnb` ใส่ 829 (papilloma/atypia อยู่ 836)
+- แต่ละตัวเลือกใส่หน้าได้หน้าเดียว: `ex_nipple_duct` ใส่ 836 (Fig 68.6A หน้า 824 เป็นหลักฐานรอง); `od_us` ใส่ **826** (ความหมาย BI-RADS 4 อยู่ 828; "imaging should be performed" 836 เป็นหลักฐานรอง); `od_fna` ใส่ 828 (FNA คืออะไร; การใช้ FNA ในเคสเป็นการตัดสินของเจ้าของ)
 - ตำราไม่ได้บอกว่าผ่าตัดแล้วน้ำหยุด — ผลการรักษาจึงเขียนเฉพาะคำแนะนำและวิธีผ่าตัด
 
 ## 5. BI-RADS — **ฉบับแก้ 2: เจ้าของตัดสินแล้ว US = BI-RADS 4, mammography = BI-RADS 1 (ข้อ 0.1–0.2); ด้านล่างเป็นข้อเสนอร่างแรก**
@@ -142,9 +162,9 @@
 summary ข้อ 6 (828) ใช้คำชี้แจงเดียวกับเคส fibroadenoma ที่เจ้าของอนุมัติ ("หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละก้อน ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง") และเพิ่มความหมายหมวด 1 ("Annual screening") เพราะ mammography ในเคสเป็น BI-RADS 1
 
 ## 6. `requires_before` (การตัดสินของเจ้าของ)
-- `od_cnb` → `requires_before: ["od_us"]` (CNB นำทางด้วย US ต้องมี US ที่เห็นรอยโรคก่อน — 829 "Mass lesions that are visualized by US can be sampled under US guidance") — ใช้ที่เดียว
+- ~~`od_cnb` ← `od_us`~~ (ตัด CNB ออกในฉบับแก้ 3) → ปัจจุบัน: **`od_fna` → `requires_before: ["od_us"]`** (FNA นำทางด้วย US; ฉบับแก้ 2) — ใช้ที่เดียว
 - ไม่ใส่ `od_us` ← `od_mammo` (826 "US is useful in determining whether a lesion detected by mammography is solid or cystic" ไม่ได้บังคับลำดับ และ mammography เป็น acceptable)
-- ไม่ใส่ `tx_duct_excision` ← `od_cnb` (เกมบังคับ required ขั้นสั่งตรวจก่อนวินิจฉัย/รักษาอยู่แล้ว)
+- ไม่ใส่ `tx_duct_excision` ← `od_fna` (เกมบังคับ required ขั้นสั่งตรวจก่อนวินิจฉัย/รักษาอยู่แล้ว)
 
 ## 7. ผลของความล่าช้า (delay_outcomes)
 **ว่าง** — ตำรา 836 ไม่ได้ระบุผลเสียของการวินิจฉัย/รักษาล่าช้าของ papilloma (ประโยค upgrade 50% เป็นของ papilloma ที่มี atypia ไม่ได้โยงกับความล่าช้า) เกมจะแสดงคำว่า "ล่าช้า" — เจ้าของต้องการกำหนดข้อความเองหรือไม่ (เหมือนเคส abscess) (Q7)
@@ -166,12 +186,14 @@ summary ข้อ 6 (828) ใช้คำชี้แจงเดียวกั
 2. ~~Q2 BI-RADS~~ (ตอบแล้ว: US = 4 ไม่แบ่งย่อย, mammography = 1)
 3. ~~Q3 วลี "แนะนำให้เจาะชิ้นเนื้อ"~~ (ตอบแล้ว: ไม่ใส่ประโยคหัตถการในผลตรวจภาพ)
 4. ~~Q4 od_mammo~~ (ตอบแล้ว: required)
-5. ~~Q5 เส้นทางวินิจฉัย~~ (ตอบแล้ว: US พบรอยโรค → **FNA** (เจ้าของ ต่างจากตำรา) → ผ่าตัดท่อ; CNB = acceptable; คำบรรยาย US ที่แต่งคงไว้)
+5. ~~Q5 เส้นทางวินิจฉัย~~ (ตอบแล้ว: US พบรอยโรค → **FNA** (เจ้าของ ต่างจากตำรา) → ผ่าตัดท่อ; CNB ตัดออกในฉบับแก้ 3; คำบรรยาย US ที่แต่งคงไว้)
 6. ~~Q6 ซักประวัติไม่มีตัวหลอก~~ (ตอบแล้ว: ยอมรับ)
 7. ~~Q7 delay_outcomes~~ (ตอบแล้ว: ไม่ใส่)
 8. ~~Q8 ductography~~ (ค่าเริ่มต้นของ Claude: ไม่ใส่)
 9. ~~Q9 scene_cue~~ (ค่าเริ่มต้นของ Claude: `inspect`)
 10. ~~Q10 tx_warm_soaks_abx~~ (ค่าเริ่มต้นของ Claude: คงไว้ แก้เหตุผล)
 11. ~~Q11 งบ~~ (ตอบแล้ว: 12 = required 9 + 3)
-12. **Q12 (ใหม่, ค้าง):** ผู้เล่นที่เลือก CNB ตามตำรา**แทน** FNA ถูกหัก −70 XP (ข้อ 0.3) — ยอมรับ หรือต้องการปรับ (เช่น ให้ทั้งสองเป็น acceptable ซึ่งต้องเพิ่มกลไก "อย่างใดอย่างหนึ่ง" ใน `src/`)
-13. **Q13 (ใหม่, ค้าง):** ป้าย `dx_physiologic_discharge` "ภาวะน้ำนมไหลตามสรีระ" อาจสับสนกับ galactorrhea ("ภาวะน้ำนมไหล") — คงไว้ หรือเปลี่ยนเป็น "ภาวะน้ำออกจากหัวนมตามสรีระ"
+12. ~~Q12 CNB แทน FNA ถูกหัก −70~~ (ตอบแล้ว 2026-11-02: "ตัดตัวเลือก CNB ออก" — ฉบับแก้ 3)
+13. ~~Q13 ป้าย dx_physiologic_discharge~~ (ตอบแล้ว 2026-11-02: เปลี่ยนเป็น "ภาวะน้ำออกจากหัวนมตามสรีระ" — ฉบับแก้ 3)
+
+*ไม่มีคำถามค้าง (ฉบับแก้ 3)*
