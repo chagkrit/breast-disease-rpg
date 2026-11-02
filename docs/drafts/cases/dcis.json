@@ -1,0 +1,294 @@
+{
+  "id": "dcis",
+  "title_th": "ผลแมมโมแกรมคัดกรองผิดปกติที่เต้านมขวา",
+  "vignette_th": "คุณวิไลวรรณ (นามสมมติ) อายุ 52 ปี ครูโรงเรียนประถม มาห้องตรวจตามนัด เพราะผลแมมโมแกรมคัดกรองประจำปีรายงานว่าพบความผิดปกติที่เต้านมขวา ยังประเมินไม่ครบ (BI-RADS 0) ต้องตรวจเพิ่มเติม เธอบอกว่า \"ห้องเอกซเรย์ให้มาพบหมอค่ะ กังวลมาก กลัวว่าจะเป็นมะเร็งค่ะ\"",
+  "action_budget": 10,
+  "options": [
+    {
+      "id": "hx_symptoms",
+      "stage": "history",
+      "label_th": "ถามอาการทางเต้านม: คลำพบก้อน เจ็บเต้านม น้ำออกจากหัวนม เต้านมบวม ผิวหนังเปลี่ยน",
+      "tag": "required",
+      "result_th": "\"ไม่มีอาการอะไรเลยค่ะ ไม่เคยคลำเจอก้อน ไม่เจ็บ ไม่มีน้ำออกจากหัวนม เต้านมไม่บวม ผิวก็ปกติค่ะ มาตรวจแมมโมแกรมเพราะถึงรอบตรวจประจำปีค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_prior_breast",
+      "stage": "history",
+      "label_th": "ถามประวัติโรคเต้านมเดิม ผลตรวจภาพเต้านมครั้งก่อน และการเจาะชิ้นเนื้อที่เคยทำ",
+      "tag": "acceptable",
+      "result_th": "\"ตรวจแมมโมแกรมทุกปีตั้งแต่อายุ 45 ผลปกติมาตลอดค่ะ ไม่เคยเป็นโรคเต้านม ไม่เคยเจาะชิ้นเนื้อมาก่อนค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_reproductive",
+      "stage": "history",
+      "label_th": "ถามประวัติประจำเดือน การตั้งครรภ์ การให้นมบุตร และการใช้ฮอร์โมนทดแทนหรือยาคุมกำเนิด",
+      "tag": "acceptable",
+      "result_th": "\"ประจำเดือนมาครั้งแรกตอนอายุ 13 หมดตอนอายุ 50 ค่ะ มีลูก 2 คน คนแรกตอนอายุ 27 ให้นมลูกทั้งสองคน ไม่เคยใช้ฮอร์โมนทดแทนหรือยาคุมค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_family",
+      "stage": "history",
+      "label_th": "ถามประวัติมะเร็งในครอบครัว โดยเฉพาะมะเร็งเต้านมและมะเร็งรังไข่",
+      "tag": "acceptable",
+      "result_th": "\"ไม่มีญาติเป็นมะเร็งเต้านมหรือมะเร็งรังไข่ค่ะ\"",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_metastatic",
+      "stage": "history",
+      "label_th": "ถามอาการที่อาจบ่งถึงการแพร่กระจายของมะเร็ง: อาการทั่วไป ปวดกระดูก ปวดศีรษะ น้ำหนักลด อาการทางการหายใจ",
+      "tag": "acceptable",
+      "result_th": "\"สบายดีค่ะ น้ำหนักคงที่ ไม่ปวดกระดูก ไม่ปวดหัว ไม่ไอหรือหอบเหนื่อยค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "ex_inspection",
+      "stage": "exam",
+      "label_th": "ตรวจดูเต้านมในท่านั่ง: ก้อน ความไม่สมมาตร ผิวหนัง และหัวนม",
+      "tag": "required",
+      "result_th": "ไม่เห็นก้อนจากการดู เต้านมสองข้างไม่ต่างกันชัดเจน ไม่มีผิวหนังบุ๋มหรือแผล หัวนมทั้งสองข้างไม่บุ๋ม ไม่มีผื่น รอยถลอก หรือสะเก็ดที่หัวนม",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "inspect"
+    },
+    {
+      "id": "ex_palpation",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านอนหงาย ยกแขนเหนือศีรษะ รวมถึงใต้หัวนมและลานนม",
+      "tag": "required",
+      "result_th": "คลำไม่พบก้อนในเต้านมทั้งสองข้าง รวมถึงบริเวณใต้หัวนมและลานนม",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "ex_nodes",
+      "stage": "exam",
+      "label_th": "คลำต่อมน้ำเหลืองที่รักแร้ เหนือไหปลาร้า และใต้ไหปลาร้า",
+      "tag": "acceptable",
+      "result_th": "ไม่คลำพบต่อมน้ำเหลืองโตทั้งสองข้าง",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_axilla"
+    },
+    {
+      "id": "ex_sitting_only",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านั่งอย่างเดียว ไม่ให้ผู้ป่วยนอนราบ",
+      "tag": "not_indicated",
+      "result_th": "ไม่ใช่วิธีที่ถูก: ตำราระบุว่าการคลำเต้านมทำในท่านอนหงายบนพื้นแข็งเสมอ โดยยกแขนเหนือศีรษะ และกดเนื้อเต้านมเข้าหาผนังทรวงอก คลำทีละส่วนอย่างเป็นระบบ",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "od_diag_mammo",
+      "stage": "order",
+      "label_th": "ส่งตรวจ diagnostic mammography (ถ่ายภาพเพิ่ม เช่น ภาพขยาย)",
+      "tag": "required",
+      "result_th": "รังสีแพทย์: พบกลุ่มหินปูนขนาดเล็กอยู่ชิดกัน รูปร่างหลากหลาย (pleomorphic) บางส่วนเรียงเป็นเส้นและแตกกิ่ง ในพื้นที่ประมาณ 1.5 ซม. ที่เต้านมขวาส่วนบนด้านนอก ไม่มีก้อนหรือความหนาแน่นผิดปกติร่วม — BI-RADS 4 (ผิดปกติที่น่าสงสัย)",
+      "teammate": "radiologist",
+      "source_page": 826,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "od_stereo_cnb",
+      "stage": "order",
+      "label_th": "เจาะชิ้นเนื้อด้วยเข็มแกนนำทางด้วยแมมโมแกรม (stereotactic CNB) และวาง clip",
+      "tag": "required",
+      "result_th": "พยาธิแพทย์: ductal carcinoma in situ (DCIS) ชนิด comedo, high grade มีเนื้อตาย (necrosis) และหินปูนกลางท่อน้ำนม เซลล์มะเร็งอยู่ภายใน basement membrane ไม่พบการลุกลามเข้าเนื้อเยื่อรอบท่อ; ER positive",
+      "teammate": "pathologist",
+      "source_page": 829,
+      "scene_cue": "biopsy",
+      "requires_before": ["od_diag_mammo"]
+    },
+    {
+      "id": "od_fna",
+      "stage": "order",
+      "label_th": "เจาะดูดเซลล์ด้วยเข็มเล็ก (FNA)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับรอยโรคนี้: ตำราระบุว่าผลตรวจเซลล์ (cytology) จาก FNA แยกรอยโรคมะเร็งชนิดไม่ลุกลามกับชนิดลุกลามไม่ได้ และถ้า FNA พบมะเร็ง ยังต้องทำ CNB เพื่อให้ได้การวินิจฉัยทางจุลพยาธิก่อนผ่าตัด",
+      "teammate": "",
+      "source_page": 828,
+      "scene_cue": "biopsy"
+    },
+    {
+      "id": "od_excisional_dx",
+      "stage": "order",
+      "label_th": "ผ่าตัดเอารอยโรคออกเพื่อวินิจฉัย (excisional biopsy) เป็นขั้นแรก",
+      "tag": "not_indicated",
+      "result_th": "ยังไม่ควรทำ: วิธีรุกล้ำน้อยอย่าง CNB เป็นวิธีที่แนะนำสำหรับการวินิจฉัย การผ่าตัดเพื่อวินิจฉัยเพิ่มค่าใช้จ่าย และถ้าเป็นมะเร็งจะทำให้การผ่าตัดรักษาจริงล่าช้า การผ่าตัดเพื่อวินิจฉัยใช้เมื่อผล CNB สรุปไม่ได้หรือไม่สอดคล้องกับรอยโรคที่เห็นในภาพ",
+      "teammate": "",
+      "source_page": 829,
+      "scene_cue": "biopsy"
+    },
+    {
+      "id": "od_staging_ct_bone",
+      "stage": "order",
+      "label_th": "ส่งตรวจ CT scan และ bone scan เพื่อหาการแพร่กระจาย",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่า CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยมะเร็งที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory ผู้ป่วยรายนี้ไม่มีอาการจากการซักประวัติและตรวจร่างกาย และยังไม่ได้รับการวินิจฉัยว่าเป็นมะเร็ง",
+      "teammate": "radiologist",
+      "source_page": 843,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "dx_dcis",
+      "stage": "diagnosis",
+      "label_th": "Ductal carcinoma in situ (DCIS) มะเร็งท่อน้ำนมชนิดไม่ลุกลาม",
+      "tag": "required",
+      "result_th": "DCIS (intraductal cancer) คิดเป็นประมาณ 20% ของมะเร็งเต้านมที่วินิจฉัยใหม่ ส่วนใหญ่ตรวจพบจากแมมโมแกรมคัดกรองเป็นกลุ่มหินปูนโดยคลำไม่พบสิ่งผิดปกติ หินปูนของ DCIS มักอยู่ชิดกัน รูปร่างหลากหลาย และอาจเรียงเป็นเส้นหรือแตกกิ่งตามแนวท่อน้ำนม",
+      "teammate": "",
+      "source_page": 853,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_idc",
+      "stage": "diagnosis",
+      "label_th": "Invasive ductal carcinoma (มะเร็งท่อน้ำนมชนิดลุกลาม)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูลในตอนนี้: ผลชิ้นเนื้อจาก CNB เป็น DCIS และไม่พบการลุกลาม — แต่ตำราเตือนว่าผู้ป่วยที่ผล CNB เป็น DCIS 20%–30% พบมะเร็งชนิดลุกลามเมื่อตรวจชิ้นเนื้อที่ผ่าตัดออกโดยละเอียด",
+      "teammate": "",
+      "source_page": 854,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_lcis",
+      "stage": "diagnosis",
+      "label_th": "Lobular carcinoma in situ (LCIS)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: ตำราระบุว่า LCIS ชนิด classic มักพบโดยบังเอิญจากการเจาะชิ้นเนื้อด้วยเหตุอื่น และไม่ทำให้คลำได้ก้อนหรือเห็นหินปูนที่น่าสงสัยในแมมโมแกรม ส่วนผู้ป่วยรายนี้มีกลุ่มหินปูนที่น่าสงสัย และผลชิ้นเนื้อเป็น DCIS",
+      "teammate": "",
+      "source_page": 831,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_paget",
+      "stage": "diagnosis",
+      "label_th": "Paget disease ของหัวนม",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: Paget disease มีหัวนมแดง ระคายเคือง และคัน อาจเป็นสะเก็ดและแผล เริ่มที่หัวนมแล้วลามไปลานนม ส่วนหัวนมของผู้ป่วยรายนี้ไม่มีผื่น รอยถลอก หรือสะเก็ด",
+      "teammate": "",
+      "source_page": 863,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_bcs_rt",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดสงวนเต้า (BCS) หลังระบุตำแหน่งรอยโรค ตามด้วยฉายรังสีทั้งเต้า",
+      "tag": "required",
+      "result_th": "ตำราแนะนำให้ฉายรังสีหลังผ่าตัดสงวนเต้าในผู้ป่วย DCIS ส่วนใหญ่ เพื่อลดโอกาสกลับเป็นซ้ำในเต้านมข้างเดียวกัน กลุ่มเดียวที่ดูเหมือนได้ผลดีโดยไม่ฉายรังสีคือรอยโรคขนาดเล็กที่เป็น grade ต่ำหรือปานกลาง ส่วนผู้ป่วยรายนี้เป็น DCIS high grade",
+      "teammate": "",
+      "source_page": 854,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_mastectomy_slnb",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดเต้านมออกทั้งเต้า (mastectomy) ร่วมกับ sentinel node biopsy",
+      "tag": "acceptable",
+      "result_th": "เป็นทางเลือกที่ตำรารับรอง: ตำราแนะนำการผ่าตัด sentinel node ในผู้ป่วยที่ผ่าตัดเต้านมออกทั้งเต้าเพราะ DCIS เนื่องจาก 20%–30% ของผู้ป่วยที่ผล CNB เป็น DCIS พบมะเร็งชนิดลุกลามในชิ้นเนื้อที่ผ่าตัดออก และการหา sentinel node หลังผ่าตัดเต้านมออกแล้วสำเร็จน้อยลง",
+      "teammate": "",
+      "source_page": 854,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_bcs_alone",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดสงวนเต้า (BCS) อย่างเดียว ไม่ฉายรังสี",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ตำราระบุว่ากลุ่มเดียวที่ดูเหมือนได้ผลดีโดยไม่ฉายรังสีคือรอยโรคขนาดเล็กที่เป็น grade ต่ำหรือปานกลาง ส่วน DCIS high grade ขนาด 1 ซม. หรือเล็กกว่าที่ผ่าตัดโดยไม่ฉายรังสี มีอัตรากลับเป็นซ้ำในเต้านมข้างเดียวกัน 15.3% ที่ 5 ปี และ 24.6% ที่ 12 ปี",
+      "teammate": "",
+      "source_page": 854,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_chemo",
+      "stage": "treatment",
+      "label_th": "ให้ยาเคมีบำบัด (systemic chemotherapy)",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราระบุว่าผู้ป่วย DCIS ที่ไม่พบการลุกลามมีโอกาสแพร่ไปทางท่อน้ำเหลืองหรือแพร่กระจายต่ำ (น้อยกว่า 1%) จึงไม่จำเป็นต้องให้ยาเคมีบำบัด",
+      "teammate": "",
+      "source_page": 855,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_observe",
+      "stage": "treatment",
+      "label_th": "นัดติดตามด้วยแมมโมแกรม ยังไม่รักษา",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ตำราระบุว่าถ้าไม่รักษา DCIS อาจเปลี่ยนเป็นมะเร็งชนิดลุกลาม",
+      "teammate": "",
+      "source_page": 838,
+      "scene_cue": "talk"
+    }
+  ],
+  "correct_diagnosis_id": "dx_dcis",
+  "correct_treatment_id": "tx_bcs_rt",
+  "delay_outcomes": [],
+  "summary_points": [
+    {
+      "text_th": "DCIS ส่วนใหญ่ตรวจพบจากแมมโมแกรมคัดกรอง เป็นกลุ่มหินปูนโดยคลำไม่พบสิ่งผิดปกติ (น้อยครั้งมาด้วยก้อนหรือน้ำออกจากหัวนมท่อเดียว)",
+      "source_page": 853,
+      "quote_en": "Most cases of DCIS are detected during screening mammograms as an area of clustered calcifications without an associated palpable abnormality."
+    },
+    {
+      "text_th": "หินปูนของ DCIS มักอยู่ชิดกัน รูปร่างหลากหลาย (pleomorphic) และอาจเรียงเป็นเส้นหรือแตกกิ่ง บ่งว่ามาจากท่อน้ำนม",
+      "source_page": 853,
+      "quote_en": "DCIS calcifications tend to cluster closely together, are pleomorphic, and may be linear or branching, suggesting their ductal origin."
+    },
+    {
+      "text_th": "ความผิดปกติที่พบจากแมมโมแกรมคัดกรอง (ภาพมาตรฐาน 2 ท่า) ต้องตรวจต่อด้วย diagnostic mammography ซึ่งถ่ายภาพเพิ่ม เช่น ภาพขยาย",
+      "source_page": 826,
+      "quote_en": "For further evaluation of abnormalities identified on the two views of screening mammogram … diagnostic mammography is indicated."
+    },
+    {
+      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 0 = ประเมินไม่ครบ ให้ถ่ายภาพเพิ่มหรือตรวจด้วยวิธีอื่น; หมวด 4 = ผิดปกติที่น่าสงสัย ต้องเจาะตรวจรอยโรค (perform biopsy) — ในเคสนี้แมมโมแกรมคัดกรองเป็น BI-RADS 0 และ diagnostic mammography เป็น BI-RADS 4 หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละจุด ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
+      "source_page": 828,
+      "quote_en": "Incomplete assessment … Obtain additional mammogram views … Suspicious abnormality … Perform biopsy"
+    },
+    {
+      "text_th": "หินปูนที่เห็นชัดในแมมโมแกรมเจาะชิ้นเนื้อด้วยเข็มแกนนำทางด้วยแมมโมแกรม (stereotactic CNB) และควรวาง clip ตรงตำแหน่งรอยโรคเพื่อใช้หาตำแหน่งตอนผ่าตัด",
+      "source_page": 829,
+      "quote_en": "calcifications … sampled under stereotactic guidance. … A clip should be placed to mark the site of the lesion"
+    },
+    {
+      "text_th": "DCIS คือมะเร็งที่อยู่ภายใน basement membrane ที่ไม่ฉีกขาด จึงไม่เข้าถึงท่อน้ำเหลืองหรือหลอดเลือด",
+      "source_page": 854,
+      "quote_en": "DCIS, by definition, represents breast cancer contained within an intact basement membrane and without access to lymphatic or vascular channels."
+    },
+    {
+      "text_th": "รอยโรคที่คลำไม่ได้ ซึ่งมักพบจากการคัดกรอง ต้องระบุตำแหน่งก่อนผ่าตัดสงวนเต้า (เช่น wire localization ที่ clip)",
+      "source_page": 846,
+      "quote_en": "Nonpalpable malignancies, usually detected during screening, require localization before BCS."
+    },
+    {
+      "text_th": "เป้าหมายของการผ่าตัด DCIS คือเอารอยโรคออกโดยขอบปลอดมะเร็ง (negative margin) คือไม่มีเนื้องอกภายใน 2 มม. จากขอบชิ้นเนื้อที่ทาสี",
+      "source_page": 853,
+      "quote_en": "remove the lesion with negative margins. Negative margins are considered as no tumor within 2 mm"
+    },
+    {
+      "text_th": "ควรฉายรังสีหลังผ่าตัดสงวนเต้าในผู้ป่วย DCIS ส่วนใหญ่ เพื่อลดการกลับเป็นซ้ำในเต้านมข้างเดียวกัน",
+      "source_page": 854,
+      "quote_en": "adjuvant radiation should be recommended for most patients with DCIS undergoing BCS to lower the chances for ipsilateral in-breast recurrence"
+    },
+    {
+      "text_th": "DCIS ไม่ต้องให้ยาเคมีบำบัด ส่วนยาต้านฮอร์โมนแนะนำเฉพาะเมื่อ DCIS เป็น ER positive (เช่นผู้ป่วยรายนี้)",
+      "source_page": 855,
+      "quote_en": "systemic chemotherapy is not required. Hormonal therapy … is generally recommended only when the DCIS is positive for ER"
+    }
+  ]
+}
