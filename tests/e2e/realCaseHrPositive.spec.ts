@@ -146,6 +146,8 @@ test('hr_positive_early: correct path +100 no delay; mastectomy also +100; wrong
   await role(page, 'summary').waitFor({ timeout: 15_000 });
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]20/);
   await expect(role(page, 'reason')).toContainText('ทำผิดลำดับ');
+  // owner 2026-11-02: delay outcome for this case = lymph node metastasis
+  await expect(role(page, 'delay')).toContainText('มะเร็งลุกลามไปต่อมน้ำเหลืองรักแร้ (lymph node metastasis)');
   await shot(page, `08-summary-out-of-order-${p}`);
   expect(errors).toEqual([]);
 });

@@ -280,7 +280,12 @@
   ],
   "correct_diagnosis_id": "dx_idc_hr_pos",
   "correct_treatment_id": "tx_bcs_slnb_rt_et",
-  "delay_outcomes": [],
+  "delay_outcomes": [
+    {
+      "text_th": "มะเร็งลุกลามไปต่อมน้ำเหลืองรักแร้ (lymph node metastasis)",
+      "source_page": 850
+    }
+  ],
   "summary_points": [
     {
       "text_th": "IDC เป็นมะเร็งเต้านมชนิดที่พบบ่อยที่สุด (50%–70% ของมะเร็งชนิดลุกลาม) มักโตเป็นก้อนเนื้อแน่นและคลำได้เป็นก้อนชัดในเต้านม",
