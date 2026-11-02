@@ -1,0 +1,336 @@
+{
+  "id": "hr_positive_early",
+  "title_th": "ก้อนที่เต้านมขวาของผู้ป่วยหญิง 58 ปี",
+  "vignette_th": "คุณสมศรี (นามสมมติ) อายุ 58 ปี เจ้าของร้านขายผ้า มาห้องตรวจเพราะคลำพบก้อนที่เต้านมขวา เธอบอกว่า \"ก้อนไม่เจ็บค่ะ แต่กังวลมาก กลัวว่าจะเป็นมะเร็งค่ะ\"",
+  "action_budget": 13,
+  "options": [
+    {
+      "id": "hx_mass",
+      "stage": "history",
+      "label_th": "ถามประวัติก้อน: คลำพบเมื่อไร โตขึ้นหรือไม่ ขนาดเปลี่ยนไปมาหรือไม่",
+      "tag": "required",
+      "result_th": "\"คลำเจอตอนอาบน้ำเมื่อประมาณ 1 เดือนก่อนค่ะ ไม่เจ็บ ไม่แน่ใจว่าโตขึ้นหรือเปล่า แต่ไม่เคยเล็กลงเลยค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_other_symptoms",
+      "stage": "history",
+      "label_th": "ถามอาการอื่น: เจ็บเต้านม น้ำออกจากหัวนม เต้านมบวม ผิวหนังเปลี่ยน",
+      "tag": "acceptable",
+      "result_th": "\"ไม่เจ็บค่ะ ไม่มีน้ำออกจากหัวนม เต้านมไม่บวม ผิวก็ปกติค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_prior_breast",
+      "stage": "history",
+      "label_th": "ถามประวัติโรคเต้านมเดิม ผลตรวจภาพเต้านมครั้งก่อน และการเจาะชิ้นเนื้อที่เคยทำ",
+      "tag": "acceptable",
+      "result_th": "\"ตรวจแมมโมแกรมครั้งสุดท้ายเมื่อ 3 ปีก่อน ผลปกติค่ะ ไม่เคยเป็นโรคเต้านม ไม่เคยเจาะชิ้นเนื้อมาก่อนค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_reproductive",
+      "stage": "history",
+      "label_th": "ถามประวัติประจำเดือน การตั้งครรภ์ การให้นมบุตร และการใช้ฮอร์โมนทดแทนหรือยาคุมกำเนิด",
+      "tag": "acceptable",
+      "result_th": "\"ประจำเดือนมาครั้งแรกตอนอายุ 12 หมดตอนอายุ 51 ค่ะ มีลูก 2 คน คนแรกตอนอายุ 26 ให้นมลูกทั้งสองคน ไม่เคยใช้ฮอร์โมนทดแทนหรือยาคุมค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_family",
+      "stage": "history",
+      "label_th": "ถามประวัติมะเร็งในครอบครัว โดยเฉพาะมะเร็งเต้านมและมะเร็งรังไข่",
+      "tag": "acceptable",
+      "result_th": "\"ไม่มีญาติเป็นมะเร็งเต้านมหรือมะเร็งรังไข่ค่ะ\"",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_metastatic",
+      "stage": "history",
+      "label_th": "ถามอาการที่อาจบ่งถึงการแพร่กระจายของมะเร็ง: อาการทั่วไป ปวดกระดูก ปวดศีรษะ น้ำหนักลด อาการทางการหายใจ",
+      "tag": "acceptable",
+      "result_th": "\"สบายดีค่ะ น้ำหนักคงที่ ไม่ปวดกระดูก ไม่ปวดหัว ไม่ไอหรือหอบเหนื่อยค่ะ\"",
+      "teammate": "",
+      "source_page": 823,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "hx_rt_contraindication",
+      "stage": "history",
+      "label_th": "ถามโรคประจำตัว (เช่น SLE, scleroderma, โรคปอดหรือหัวใจรุนแรง) และประวัติฉายรังสีที่หน้าอก",
+      "tag": "acceptable",
+      "result_th": "\"ไม่มีโรคประจำตัวค่ะ ไม่เคยเป็นโรคแพ้ภูมิตัวเอง ไม่เคยฉายรังสีที่หน้าอก นอนหงายและยกแขนได้ปกติค่ะ\"",
+      "teammate": "",
+      "source_page": 845,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "ex_inspection",
+      "stage": "exam",
+      "label_th": "ตรวจดูเต้านมในท่านั่ง: ก้อน ความไม่สมมาตร ผิวหนัง และหัวนม",
+      "tag": "required",
+      "result_th": "เต้านมสองข้างขนาดปานกลาง ใกล้เคียงกัน ไม่เห็นก้อนชัดจากการดู ไม่มีผิวหนังบุ๋ม แดง บวมแบบเปลือกส้ม (peau d'orange) หรือแผล หัวนมทั้งสองข้างไม่บุ๋ม ไม่มีผื่นหรือสะเก็ด",
+      "teammate": "",
+      "source_page": 824,
+      "scene_cue": "inspect"
+    },
+    {
+      "id": "ex_nodes",
+      "stage": "exam",
+      "label_th": "คลำต่อมน้ำเหลืองที่รักแร้ เหนือไหปลาร้า และใต้ไหปลาร้า",
+      "tag": "required",
+      "result_th": "ไม่คลำพบต่อมน้ำเหลืองโตทั้งสองข้าง",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_axilla"
+    },
+    {
+      "id": "ex_palpation",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านอนหงาย ยกแขนเหนือศีรษะ และบรรยายลักษณะของก้อน",
+      "tag": "required",
+      "result_th": "เต้านมขวาส่วนบนด้านนอก (ตำแหน่ง 10 นาฬิกา) มีก้อนแข็ง ขนาดประมาณ 3 ซม. ขอบไม่ชัด เมื่อขยับก้อน เนื้อเยื่อรอบ ๆ ถูกดึงตามไปด้วย ก้อนไม่ติดผิวหนังหรือกล้ามเนื้อหน้าอก; เต้านมซ้ายไม่พบก้อน",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "ex_sitting_only",
+      "stage": "exam",
+      "label_th": "คลำเต้านมในท่านั่งอย่างเดียว ไม่ให้ผู้ป่วยนอนราบ",
+      "tag": "not_indicated",
+      "result_th": "ไม่ใช่วิธีที่ถูก: ตำราระบุว่าการคลำเต้านมทำในท่านอนหงายบนพื้นแข็งเสมอ โดยยกแขนเหนือศีรษะ และกดเนื้อเต้านมเข้าหาผนังทรวงอก คลำทีละส่วนอย่างเป็นระบบ",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "palpate_breast"
+    },
+    {
+      "id": "od_diag_mammo",
+      "stage": "order",
+      "label_th": "ส่งตรวจ diagnostic mammography เต้านมทั้งสองข้าง",
+      "tag": "required",
+      "result_th": "รังสีแพทย์: เต้านมมีเนื้อเยื่อต่อมกระจายเป็นหย่อม (density B) พบก้อนความหนาแน่นสูง ขอบเป็นแฉก (spiculated) ขนาดประมาณ 3 ซม. ที่เต้านมขวาส่วนบนด้านนอก ตรงกับตำแหน่งที่คลำได้ ไม่พบหินปูนที่น่าสงสัยหรือรอยโรคอื่นในเต้านมทั้งสองข้าง — BI-RADS 5 (สงสัยมะเร็งสูง โอกาสเป็นมะเร็งมากกว่า 95%)",
+      "teammate": "radiologist",
+      "source_page": 826,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "od_us",
+      "stage": "order",
+      "label_th": "ส่งตรวจอัลตราซาวนด์เต้านมขวาและรักแร้ขวา",
+      "tag": "required",
+      "result_th": "รังสีแพทย์: ก้อนเนื้อตัน (solid) ขอบไม่เรียบเป็นแฉก เสียงสะท้อนต่ำ (hypoechoic) แนวตั้งมากกว่าแนวนอน (taller than wide) มีเงาด้านหลัง (acoustic shadowing) ขนาด 3.0 ซม. ที่ตำแหน่ง 10 นาฬิกาของเต้านมขวา — BI-RADS 5 (สงสัยมะเร็งสูง โอกาสเป็นมะเร็งมากกว่า 95%); ต่อมน้ำเหลืองรักแร้ขวามีลักษณะปกติ ไม่พบต่อมที่น่าสงสัย",
+      "teammate": "radiologist",
+      "source_page": 826,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "od_us_cnb",
+      "stage": "order",
+      "label_th": "เจาะชิ้นเนื้อด้วยเข็มแกน (CNB) นำทางด้วยอัลตราซาวนด์ และวาง clip",
+      "tag": "required",
+      "result_th": "พยาธิแพทย์: invasive ductal carcinoma (ชนิดไม่จำเพาะ) เซลล์มะเร็งลุกลามแทรกเข้าไปในเนื้อเยื่อพยุง (stroma) grade 2 (Nottingham score 6); ER positive (90%), PR positive (70%), HER2 negative (IHC 1+), Ki-67 10%",
+      "teammate": "pathologist",
+      "source_page": 829,
+      "scene_cue": "biopsy",
+      "requires_before": [
+        "od_us"
+      ]
+    },
+    {
+      "id": "od_fna",
+      "stage": "order",
+      "label_th": "เจาะดูดเซลล์ด้วยเข็มเล็ก (FNA) จากก้อนในเต้านม",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับก้อนนี้: ตำราระบุว่าผลตรวจเซลล์ (cytology) จาก FNA ของก้อนในเต้านมแยกรอยโรคมะเร็งชนิดไม่ลุกลามกับชนิดลุกลามไม่ได้ และถ้า FNA พบมะเร็ง ยังต้องทำ CNB เพื่อให้ได้การวินิจฉัยทางจุลพยาธิก่อนผ่าตัด",
+      "teammate": "",
+      "source_page": 828,
+      "scene_cue": "biopsy"
+    },
+    {
+      "id": "od_excisional_dx",
+      "stage": "order",
+      "label_th": "ผ่าตัดเอาก้อนออกเพื่อวินิจฉัย (excisional biopsy) เป็นขั้นแรก",
+      "tag": "not_indicated",
+      "result_th": "ยังไม่ควรทำ: วิธีรุกล้ำน้อยอย่าง CNB เป็นวิธีที่แนะนำสำหรับการวินิจฉัย การผ่าตัดเพื่อวินิจฉัยเพิ่มค่าใช้จ่าย และถ้าเป็นมะเร็งจะทำให้การผ่าตัดรักษาจริงล่าช้า การผ่าตัดเพื่อวินิจฉัยใช้เมื่อผล CNB สรุปไม่ได้หรือไม่สอดคล้องกับรอยโรคที่เห็นในภาพ",
+      "teammate": "",
+      "source_page": 829,
+      "scene_cue": "biopsy"
+    },
+    {
+      "id": "od_staging_ct_bone",
+      "stage": "order",
+      "label_th": "ส่งตรวจ CT scan และ bone scan เพื่อหาการแพร่กระจาย",
+      "tag": "not_indicated",
+      "result_th": "ไม่มีข้อบ่งชี้: ตำราสงวน CT scan และ bone scan ไว้สำหรับผู้ป่วยมะเร็งเต้านมที่คลำพบต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการจากการซักประวัติและตรวจร่างกาย หรือเป็นมะเร็งระยะลุกลามเฉพาะที่หรือชนิด inflammatory — ผู้ป่วยรายนี้ไม่มีข้อใดเข้าเกณฑ์จากข้อมูลที่มี",
+      "teammate": "radiologist",
+      "source_page": 843,
+      "scene_cue": "imaging"
+    },
+    {
+      "id": "dx_idc_hr_pos",
+      "stage": "diagnosis",
+      "label_th": "มะเร็งเต้านมชนิดลุกลาม (invasive ductal carcinoma) ระยะเริ่มต้น ชนิด ER/PR บวก HER2 ลบ",
+      "tag": "required",
+      "result_th": "IDC เป็นมะเร็งเต้านมชนิดที่พบบ่อยที่สุด (50%–70% ของมะเร็งชนิดลุกลาม) มักโตเป็นก้อนเนื้อแน่น เห็นเป็นความผิดปกติชัดในแมมโมแกรม และคลำได้เป็นก้อนชัด; ER/PR ถือว่าบวกเมื่อเซลล์มะเร็งติดสีมากกว่า 1% และ HER2 IHC 0 หรือ 1+ ถือว่าลบ — ผู้ป่วยรายนี้ไม่มีต่อมน้ำเหลืองโตทั้งจากการตรวจร่างกายและภาพ และไม่มีอาการของการแพร่กระจายจากข้อมูลที่มี",
+      "teammate": "",
+      "source_page": 839,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_dcis",
+      "stage": "diagnosis",
+      "label_th": "Ductal carcinoma in situ (DCIS) มะเร็งท่อน้ำนมชนิดไม่ลุกลาม",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: DCIS คือมะเร็งที่อยู่ภายใน basement membrane ที่ไม่ฉีกขาด แต่ผลชิ้นเนื้อของผู้ป่วยรายนี้พบเซลล์มะเร็งลุกลามแทรกเข้าไปในเนื้อเยื่อพยุง (invasive) — นอกจากนี้ตำราระบุว่า DCIS น้อยครั้งที่มาด้วยก้อนที่คลำได้",
+      "teammate": "",
+      "source_page": 854,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_fibroadenoma",
+      "stage": "diagnosis",
+      "label_th": "Fibroadenoma (เนื้องอกธรรมดาของเต้านม)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: ตำราระบุว่าเนื้องอกธรรมดาอย่าง fibroadenoma มักมีขอบชัด และเลื่อนได้ ส่วนมะเร็งมักแข็ง ขอบไม่ชัด และเมื่อขยับจะดึงเนื้อเยื่อรอบข้างตามไปด้วย ซึ่งตรงกับก้อนของผู้ป่วยรายนี้ และผลชิ้นเนื้อพบมะเร็งชนิดลุกลาม",
+      "teammate": "",
+      "source_page": 825,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "dx_inflammatory",
+      "stage": "diagnosis",
+      "label_th": "มะเร็งเต้านมชนิด inflammatory (inflammatory breast cancer)",
+      "tag": "not_indicated",
+      "result_th": "ไม่เข้ากับข้อมูล: มะเร็งเต้านมชนิด inflammatory มีเต้านมแดง บวม และอุ่น จากการอุดตันของท่อน้ำเหลืองในผิวหนัง และมักไม่มีก้อนชัดเจน ส่วนผู้ป่วยรายนี้ผิวหนังเต้านมปกติและคลำได้ก้อนชัด",
+      "teammate": "",
+      "source_page": 862,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_bcs_slnb_rt_et",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน (เคมีบำบัดพิจารณาตาม Oncotype DX)",
+      "tag": "required",
+      "result_th": "ตรงตามตำรา: มะเร็ง ER/PR บวก HER2 ลบ ระยะ T1–2 N0–1 เริ่มด้วยการผ่าตัด แล้วให้ยาต้านฮอร์โมนหลังผ่าตัด ส่วนเคมีบำบัดพิจารณาตามอายุและปัจจัยเสี่ยง รวมถึงขนาดก้อนและ Oncotype DX recurrence score — ถ้าต่อมน้ำเหลืองไม่มีมะเร็งและ recurrence score น้อยกว่า 25 ในผู้หญิงอายุเกิน 50 ปี ไม่แนะนำเคมีบำบัด; การผ่าตัดสงวนเต้าร่วมกับฉายรังสีให้อัตรารอดเท่ากับการผ่าตัดเต้านมออก และการฉายรังสีหลัง BCS ถือเป็นมาตรฐาน; ผู้ป่วยที่ต่อมน้ำเหลืองไม่โตทางคลินิกใช้ sentinel node biopsy เป็นมาตรฐาน; ผู้ป่วยหมดประจำเดือนแล้วจึงใช้ยากลุ่ม aromatase inhibitor ได้",
+      "teammate": "",
+      "source_page": 858,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_mastectomy_slnb_et",
+      "stage": "treatment",
+      "label_th": "ผ่าตัดเต้านมออกทั้งเต้า (mastectomy) + sentinel node biopsy + ยาต้านฮอร์โมน (เคมีบำบัดพิจารณาตาม Oncotype DX)",
+      "tag": "acceptable",
+      "result_th": "เป็นทางเลือกที่ตำรารับรอง: การผ่าตัดสงวนเต้าร่วมกับฉายรังสีให้อัตรารอดเท่ากับการผ่าตัดเต้านมออก และความต้องการของผู้ป่วยเป็นข้อบ่งชี้ที่ใช้ได้ของ mastectomy; สำหรับมะเร็ง T1N0 หรือ T2N0 การผ่าตัดเต้านมออกร่วมกับ sentinel node biopsy ควบคุมโรคเฉพาะที่ได้ดีและไม่ต้องฉายรังสี — ถ้าต่อมน้ำเหลืองไม่มีมะเร็งจึงไม่ต้องฉายรังสีหลังผ่าตัด",
+      "teammate": "",
+      "source_page": 856,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_bcs_no_rt",
+      "stage": "treatment",
+      "label_th": "BCS + sentinel node biopsy + ยาต้านฮอร์โมน (เคมีบำบัดพิจารณาตาม Oncotype DX) แต่ไม่ฉายรังสี",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: การฉายรังสีหลังผ่าตัดสงวนเต้าถือเป็นมาตรฐาน กลุ่มเดียวที่ตำราระบุว่าอาจงดฉายรังสีได้อย่างปลอดภัยคือผู้ป่วยอายุมากกว่า 70 ปีที่เป็นมะเร็งระยะ I ชนิด ER บวก และได้ยาต้านฮอร์โมน ผู้ป่วยรายนี้อายุ 58 ปี",
+      "teammate": "",
+      "source_page": 855,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_bcs_alnd",
+      "stage": "treatment",
+      "label_th": "BCS + เลาะต่อมน้ำเหลืองรักแร้ (ALND) แทน sentinel node biopsy → ฉายรังสี + ยาต้านฮอร์โมน",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ผู้ป่วยมะเร็งเต้านมระยะเริ่มต้นที่ต่อมน้ำเหลืองไม่โตทางคลินิกใช้ sentinel node biopsy เป็นมาตรฐาน ถ้า sentinel node ไม่พบมะเร็ง ทำ sentinel node biopsy อย่างเดียวโดยไม่ต้องเลาะต่อมน้ำเหลือง และการเลาะต่อมน้ำเหลืองรักแร้ (ALND) เป็นสาเหตุหลักของภาวะแทรกซ้อน เช่น ปวด ชา ขยับไหล่ได้น้อยลง และแขนบวม (lymphedema)",
+      "teammate": "",
+      "source_page": 851,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_bcs_no_et",
+      "stage": "treatment",
+      "label_th": "BCS + sentinel node biopsy → ฉายรังสี (เคมีบำบัดพิจารณาตาม Oncotype DX) แต่ไม่ให้ยาต้านฮอร์โมน",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ตำราระบุว่าผล ER และ PR ใช้ทำนายว่าผู้ป่วยรายใดจะได้ประโยชน์และควรได้รับยาต้านฮอร์โมนหลังผ่าตัด ส่วนผู้ป่วยที่มะเร็งเป็น ER ลบจึงงดยาต้านฮอร์โมนได้ — ผู้ป่วยรายนี้ ER และ PR บวก",
+      "teammate": "",
+      "source_page": 839,
+      "scene_cue": "talk"
+    },
+    {
+      "id": "tx_et_alone",
+      "stage": "treatment",
+      "label_th": "ให้ยาต้านฮอร์โมนอย่างเดียว ไม่ผ่าตัด",
+      "tag": "not_indicated",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: ตำราระบุว่าเมื่อไม่มีการแพร่กระจายไปอวัยวะอื่น การผ่าตัดเป็นส่วนสำคัญของการรักษา และเป็นส่วนที่ขาดไม่ได้ของแผนการรักษาที่หวังผลหายขาด",
+      "teammate": "",
+      "source_page": 843,
+      "scene_cue": "talk"
+    }
+  ],
+  "correct_diagnosis_id": "dx_idc_hr_pos",
+  "correct_treatment_id": "tx_bcs_slnb_rt_et",
+  "delay_outcomes": [],
+  "summary_points": [
+    {
+      "text_th": "IDC เป็นมะเร็งเต้านมชนิดที่พบบ่อยที่สุด (50%–70% ของมะเร็งชนิดลุกลาม) มักโตเป็นก้อนเนื้อแน่นและคลำได้เป็นก้อนชัดในเต้านม",
+      "source_page": 839,
+      "quote_en": "Invasive ductal cancer (IDC) tends to grow as a cohesive mass … often palpable as a discrete lump in the breast."
+    },
+    {
+      "text_th": "ก้อนมะเร็งมักแข็ง ขอบไม่ชัด และเมื่อขยับก้อนจะดึงเนื้อเยื่อรอบข้างตามไปด้วย ต่างจากเนื้องอกธรรมดาที่มักขอบชัดและเลื่อนได้",
+      "source_page": 825,
+      "quote_en": "Carcinoma is typically firm but less circumscribed, and moving a carcinoma produces a drag of adjacent tissue."
+    },
+    {
+      "text_th": "ผู้ป่วยที่มีอาการหรือสิ่งตรวจพบทางคลินิก เช่น คลำได้ก้อน ต้องตรวจด้วย diagnostic mammography (ไม่ใช่แมมโมแกรมคัดกรอง)",
+      "source_page": 826,
+      "quote_en": "For further evaluation of … clinical findings or symptoms, diagnostic mammography is indicated."
+    },
+    {
+      "text_th": "ผลตรวจภาพเต้านมรายงานเป็น BI-RADS: หมวด 5 = สงสัยมะเร็งสูง (โอกาสเป็นมะเร็งมากกว่า 95%) ต้องเจาะตรวจรอยโรค (perform biopsy) — หมวด BI-RADS เป็นการประเมินของรังสีแพทย์ต่อรอยโรคแต่ละจุด ไม่ใช่หมวดตายตัวของโรคใดโรคหนึ่ง",
+      "source_page": 828,
+      "quote_en": "Highly suggestive of malignancy (>95% malignant) … Perform biopsy"
+    },
+    {
+      "text_th": "CNB เป็นวิธีมาตรฐานในการเจาะชิ้นเนื้อเต้านม ก้อนที่เห็นในอัลตราซาวนด์เจาะด้วย CNB นำทางด้วยอัลตราซาวนด์",
+      "source_page": 829,
+      "quote_en": "CNB is the method of choice … Mass lesions that are visualized by US can be sampled under US guidance"
+    },
+    {
+      "text_th": "ผลชิ้นเนื้อมะเร็งเต้านมรายงาน ER, PR และ HER2 เป็นประจำ — ผล ER และ PR ทำนายว่าผู้ป่วยรายใดจะได้ประโยชน์และควรได้รับยาต้านฮอร์โมนหลังผ่าตัด",
+      "source_page": 839,
+      "quote_en": "routinely reported are ER, PR, and HER2 … predict which patients may benefit from and should receive adjuvant endocrine therapy"
+    },
+    {
+      "text_th": "CT scan และ bone scan สงวนไว้สำหรับผู้ป่วยที่มีต่อมน้ำเหลืองโต ผลเลือดหรือภาพรังสีทรวงอกผิดปกติ มีอาการ หรือเป็นมะเร็งระยะลุกลามเฉพาะที่/inflammatory — ไม่ใช่ทุกราย",
+      "source_page": 843,
+      "quote_en": "CT scans, bone scans, and other imaging studies are generally reserved for patients with clinically positive nodes"
+    },
+    {
+      "text_th": "การผ่าตัดสงวนเต้าร่วมกับฉายรังสี (breast-conserving therapy, BCT) ให้อัตรารอดเท่ากับการผ่าตัดเต้านมออก (mastectomy)",
+      "source_page": 845,
+      "quote_en": "established BCT, defined as BCS and adjuvant RT, as equivalent to mastectomy in terms of patient survival"
+    },
+    {
+      "text_th": "Sentinel node biopsy เป็นมาตรฐานในการผ่าตัดผู้ป่วยมะเร็งเต้านมระยะเริ่มต้นที่ต่อมน้ำเหลืองไม่โตทางคลินิก",
+      "source_page": 851,
+      "quote_en": "an essential standard component in the surgical care of patients with early breast cancer and clinically negative nodes"
+    },
+    {
+      "text_th": "มะเร็ง ER/PR บวก HER2 ลบ ระยะ T1–2 N0–1: ผ่าตัด แล้วให้ยาต้านฮอร์โมน ส่วนเคมีบำบัดพิจารณาตามอายุและปัจจัยเสี่ยง รวมถึงขนาดก้อนและ Oncotype DX recurrence score",
+      "source_page": 858,
+      "quote_en": "Adjuvant endocrine therapy, with chemotherapy based on age and risk factors (including tumor size and Oncotype Dx recurrence score)"
+    }
+  ]
+}
