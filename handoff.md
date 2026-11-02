@@ -83,7 +83,7 @@
 
 ## ข้อควรระวัง/ข้อห้าม (ที่เจ้าของสั่งหรือ Claude แจ้งไว้)
 
-- ห้าม push/deploy/แชร์จนเจ้าของสั่ง; commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` + `Claude-Session: https://claude.ai/code/session_01PFJ12XK3gK8L9nyux1q7Q3` (ถ้า session ใหม่ได้ trailer ใหม่จากระบบ ให้ใช้ของ session ใหม่)
+- ห้าม push/deploy/แชร์จนเจ้าของสั่ง; commit trailer: `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` + `Claude-Session: https://claude.ai/code/session_01PFJ12YEnEM6DyjEARKbxhf` (ปัจจุบันตั้งแต่รอบ 67; ถ้า session ใหม่ได้ trailer ใหม่จากระบบ ให้ใช้ของ session ใหม่)
 - ลิขสิทธิ์: PDF ระบุ "For personal use only. No other uses without permission." — Claude ยืนยันแทนเจ้าของไม่ได้ว่าการแจกนักศึกษาทำได้
 - ผู้ป่วยในเกมสวมชุดผู้ป่วยตลอด ไม่มีรายละเอียดหน้าอก; ตู้ดูฟิล์มว่าง; ห้ามภาพทางการแพทย์ปลอม
 - โฟลเดอร์อยู่บน Google Drive: `.godot/`, `node_modules/`, `dist/`, `build/`, `*.pdf`, `.superpowers/` อยู่ใน .gitignore
@@ -425,3 +425,94 @@
 - **ห้าม:** deploy/push จนเจ้าของสั่ง
 - **คำถามค้าง:** ผลลอง v12; อนุญาต commit ไหม
 - ไม่มีเอเจนต์/งานเบื้องหลังที่กำลังรัน
+
+## รอบที่ 67 (2026-11-01) — commit รอบ 62–66 แล้ว + เริ่ม Task 13 papilloma (ร่างกำลังรัน)
+- **เจ้าของตอบ (ปุ่ม):** "Commit แล้วเริ่ม Task 13"
+- **commit แล้ว (ยืนยัน):** **52e66db** `feat: stage-order penalty and requires_before; drop BI-RADS text from abscess radiology` · **2d6c5cc** `feat: orbit camera around patient, lower doctor hands, phone history button` · **4b1d26a** `chore: playtest v12 template, QA evidence, handoff rounds 62-66` — working tree สะอาด ยกเว้น `prototypes/playtest/fibroadenoma-playtest-artifact.html` (ไฟล์ build ที่สร้างใหม่ได้ ไม่เคย commit — ปล่อย untracked)
+- **กำลังรัน:** เอเจนต์ผู้ร่างเนื้อหา (opus) ร่างเคส `papilloma_nipple_discharge` จาก PDF; brief `$ROOT/.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-13-content-brief.md`; ผลที่ `docs/drafts/cases/papilloma_nipple_discharge.json` + `.notes.md` + `docs/review/papilloma_nipple_discharge.md`; รายงาน `task-13-report.md` (โฟลเดอร์ SDD เดียวกัน); BASE 4b1d26a; เอเจนต์ไม่รัน e2e
+- **กฎใหม่ใน brief (เพิ่มจาก Task 12):** กติกาลำดับขั้น (required ขั้นต้นใส่เฉพาะที่บทระบุชัด เพราะเป็นตัวกั้นขั้นถัดไป), `requires_before` สำหรับหัตถการ (= การตัดสินเจ้าของ), ผล imaging = ข้อตรวจพบ + BI-RADS เท่านั้น ไม่มีประโยคหัตถการ/นำทาง (ขยายจาก ruling รังสีแพทย์รอบ 62), BI-RADS ทุกผล imaging (abscess = ข้อยกเว้นเฉพาะเคส), scene_cue จากชุดเดิมเท่านั้น, ป้ายตัวเลือกสั้น, จำลองคะแนนด้วย caseSession
+- **ถ้า session ตัด:** ดู `git log` หลัง 4b1d26a หา commit `content: papilloma_nipple_discharge draft` ถ้าไม่มีให้ dispatch ใหม่จาก brief
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 67 — แทนรอบ 66)
+1. **Claude:** รอผู้ร่างจบ → ผู้ตรวจ PDF อิสระ (opus, ให้แค่ path ไม่ให้ข้อสรุป) → รวบรวมคำถามเจ้าของ (เฉลย, BI-RADS, ตัวหลอก, requires_before, delay_outcomes) ถามด้วยปุ่ม
+2. **เจ้าของ:** ตอบคำถามเคส papilloma → อนุมัติ `docs/review/papilloma_nipple_discharge.md` (blocker) → Claude ย้ายเข้า public + index.json + e2e (ทีละเอเจนต์) + ลิงก์ทดลอง v13 (ปล่อยเมื่อเจ้าของสั่ง)
+3. **เจ้าของ (ยังค้าง):** ลอง v12 บน iPhone จริง (กล้องหมุน, ปุ่มกลับมุมแพทย์, −20 ผิดลำดับ)
+4. Task 14 DCIS → final whole-branch review (opus) → finishing (ถามก่อน merge/push)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง; ใส่เคสที่ยังไม่อนุมัติใน `public/data/cases/`
+
+## รอบที่ 68 (2026-11-01) — ร่าง papilloma เสร็จ (commit 187ed5a + 6f6c056); ผู้ตรวจ PDF กำลังรัน
+- **ร่าง (รายงานของผู้ร่าง ยังไม่ผ่านผู้ตรวจ PDF):** `docs/drafts/cases/papilloma_nipple_discharge.json` + `.notes.md` + `docs/review/papilloma_nipple_discharge.md`; รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-13-report.md`; npm test 232 ผ่าน, tsc ผ่าน (ไม่ได้รัน e2e)
+- เคส: หญิง 45 ปี (อายุไม่มีในบท) น้ำเลือดจากหัวนมขวาท่อเดียว ไม่มีก้อน → US พบรอยโรค ~0.8 ซม. ใกล้หัวนม (BI-RADS 4A เสนอ) → CNB นำทาง US = intraductal papilloma ไม่มี atypia → วินิจฉัย papilloma → ผ่าตัดท่อน้ำนมที่เกี่ยวข้องผ่านแผลรอบลานนม (p836); 23 ตัวเลือก, งบ 11 (required 8 + เหลือ 3); required: ประวัติ 1/ตรวจ 3/สั่งตรวจ 2/วินิจฉัย 1/รักษา 1; ตัวหลอก: 0/1/2/4/2; requires_before: od_cnb ← od_us; mammography = acceptable BI-RADS 1
+- จำลอง: ทางถูก +100; สั่ง US ก่อนตรวจร่างกายครบ −20; CNB ก่อน US −20 (ทั้งสองกรณีเสีย +100 เพราะ delay 1)
+- **คำถามเจ้าของจากผู้ร่าง Q1–Q11** (อยู่ใน notes/report): ข้อมูลผู้ป่วย; BI-RADS US 4A / mammo 1; คำว่า "แนะนำให้เจาะชิ้นเนื้อ" หลัง 4A; mammo acceptable หรือ required (p826); เส้นทาง CNB→ผ่าตัด หรือ imaging ปกติ→ผ่าตัดท่อเพื่อวินิจฉัย (p836); ขั้นประวัติไม่มีตัวหลอก; delay_outcomes ว่าง; ductography (p821); scene_cue ตรวจท่อ = inspect หรือ palpate_breast; ตัวหลอก tx_warm_soaks_abx; งบ 11
+- **กำลังรัน:** ผู้ตรวจ PDF อิสระ (opus, อ่านอย่างเดียว ให้แค่ path) → `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/papilloma-verification.md`
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 68 — แทนรอบ 67)
+1. **Claude:** รอผู้ตรวจ PDF → แก้ข้อ must-fix (ผ่านผู้ร่าง) → ถามเจ้าของด้วยปุ่ม (รวม Q1–Q11 + ข้อของผู้ตรวจ ไม่เกิน 4 ข้อต่อรอบ)
+2. **เจ้าของ:** ตอบคำถาม → อนุมัติ `docs/review/papilloma_nipple_discharge.md` (blocker) → Claude ย้ายเข้า public + index.json + e2e + ลิงก์ v13 (ปล่อยเมื่อสั่ง)
+3. **เจ้าของ (ค้าง):** ลอง v12 บน iPhone จริง
+4. Task 14 DCIS → final review (opus) → finishing (ถามก่อน merge/push)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง; ใส่เคสที่ยังไม่อนุมัติใน `public/data/cases/`
+
+## รอบที่ 69 (2026-11-01) — ผลผู้ตรวจ PDF เคส papilloma: ไม่มีข้อต้องแก้; กำลังถามเจ้าของ
+- **ผู้ตรวจ PDF (opus, อิสระ):** 37 แถว: SUPPORTED 36, TAG_QUESTIONABLE 1, UNSUPPORTED 0, OWNER_RULING_UNFLAGGED 0, QUOTE_MISMATCH 0 — **must-fix: ไม่มี**; รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/papilloma-verification.md`
+- ผู้ตรวจเห็นต่าง: **od_mammo ควรเป็น required** (p826 "diagnostic mammography is indicated"; p836 การให้ความมั่นใจขึ้นกับ mammogram ไม่พบสิ่งน่าสงสัย; ผู้ป่วย 45 ปี) — ถ้าเจ้าของเห็นด้วย งบ → 12; od_us ควรอ้าง p829/p826 แทน p836 (Claude แก้เองได้)
+- ข้อแก้ถ้อยคำไม่บังคับ: tx_warm_soaks_abx "ผู้ป่วยรายนี้ไม่มีอาการเหล่านี้" อิงข้อ acceptable ที่ผู้เล่นอาจข้าม; od_staging_ct_bone "ไม่มีข้อใดเลย" (ถ้อยคำเดียวกับที่เจ้าของอนุมัติใน fibroadenoma)
+- ข้อสังเกตออกแบบ: ผล CNB ไม่เปลี่ยนการรักษา (น้ำเลือด → ผ่าตัดอยู่แล้ว) แต่ CNB มีเหตุผลจาก p829 + BI-RADS 4
+- **ถัดไป:** ถามเจ้าของด้วยปุ่ม (Q1–Q11) → ผู้ร่างแก้ rev 2 → (ถ้าเปลี่ยนมาก) ผู้ตรวจตรวจซ้ำเฉพาะส่วนแก้ → เจ้าของอนุมัติ `docs/review/papilloma_nipple_discharge.md`
+- ไม่มีเอเจนต์ที่กำลังรัน
+
+## รอบที่ 70 (2026-11-02) — เจ้าของตัดสินเคส papilloma (ปุ่ม 2 รอบ) → ผู้ร่างแก้ rev 2
+- **เจ้าของตอบ:** (1) od_mammo = **required** (งบ → 12) (2) BI-RADS: เจ้าของพิมพ์ "BIRADS IV และทำ biopsy ด้วย FNA" → ถามต่อ: **US = BI-RADS 4 (ไม่แบ่ง 4A), mammogram = BI-RADS 1** (3) **ไม่ใส่** "แนะนำให้เจาะชิ้นเนื้อ" ในผล US (4) เส้นทาง **ตามร่าง** (ข้อมูลผู้ป่วย 45 ปี ฯลฯ ตกลง) แต่ "ซักประวัติขอมีตัวหลอก อาการของ physiologic nipple discharge" → ถามต่อ (Claude แจ้งว่าตำรา p836 ให้ซักลักษณะน้ำ การถามจึงไม่ผิด): เลือก **ตัวหลอกขั้นวินิจฉัย "physiologic nipple discharge"** not_indicated (p824, p836) (5) **FNA แทน CNB** — Claude แจ้งแล้วว่าตำรา p828 ระบุ FNA "historically", cytology แยก noninvasive/invasive ไม่ได้, p829 CNB preferred → เจ้าของยืนยัน FNA = **การตัดสินเจ้าของที่ต่างจากตำรา** ต้องบันทึกใน notes §0 (6) delay_outcomes = **ไม่ใส่** (ว่าง)
+- **Claude ตัดสินค่าเริ่ม (แจ้งเจ้าของแล้ว แก้ได้):** od_fna = required + requires_before od_us; od_cnb → **acceptable** (ตำรา preferred จึงไม่หัก XP); ผล FNA เป็นข้อความที่ต้องแต่ง (เจ้าของตรวจในเอกสารตรวจ); ductography ไม่เพิ่ม (ผลต้องแต่ง); scene_cue ตรวจท่อ = inspect ตามร่าง; tx_warm_soaks_abx คงไว้ (ผู้ตรวจ SUPPORTED) + ปรับถ้อยคำตามข้อเสนอผู้ตรวจ; od_us อ้าง p829/p826 แทน p836
+- **กำลังรัน:** ผู้ร่างเดิมแก้ rev 2 → commit `content: papilloma_nipple_discharge rev 2 (owner rulings)`; จากนั้นผู้ตรวจ PDF ตรวจซ้ำเฉพาะส่วนแก้ → เจ้าของอนุมัติเอกสารตรวจ
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 70 — แทนรอบ 68)
+1. **Claude:** รอผู้ร่างส่ง rev 2 → ผู้ตรวจ PDF ตรวจซ้ำเฉพาะส่วนแก้ (โดยเฉพาะ FNA/CNB, mammo required, dx_physiologic_discharge) → ส่งเอกสารตรวจให้เจ้าของ
+2. **เจ้าของ:** อ่านและอนุมัติ `docs/review/papilloma_nipple_discharge.md` + notes (blocker) — ตรวจข้อความผล FNA ที่ต้องแต่ง และค่าเริ่มที่ Claude ตั้ง (CNB = ทางเลือกไม่หัก XP, ไม่มี ductography)
+3. หลังอนุมัติ: ย้ายเข้า public + index.json + e2e (ทีละเอเจนต์) + ลิงก์ v13 (ปล่อยเมื่อสั่ง)
+4. **เจ้าของ (ค้าง):** ลอง v12 บน iPhone จริง
+5. Task 14 DCIS → final review (opus) → finishing (ถามก่อน merge/push)
+- **ข้อควรระวัง:** FNA แทน CNB = การตัดสินเจ้าของที่ต่างจากตำรา (p828–829) — ต้องแสดงชัดใน notes/เอกสารตรวจ; ห้าม deploy/push จนเจ้าของสั่ง
+
+## รอบที่ 71 (2026-11-02) — papilloma rev 2 (commit c78bd54) + ผู้ตรวจ PDF ตรวจซ้ำกำลังรัน + คำถามใหม่ Q12/Q13
+- **rev 2 (รายงานผู้ร่าง):** 25 ตัวเลือก; required: ประวัติ 1/ตรวจ 3/สั่งตรวจ 3 (mammo, US, FNA)/วินิจฉัย 1/รักษา 1 = 9; งบ 12; ตัวหลอก 0/1/2/5/2; od_fna required p828 requires_before od_us ผล "พยาธิแพทย์: ผลตรวจเซลล์ (cytology) เข้าได้กับ papilloma ไม่พบเซลล์มะเร็ง" (แต่ง = การตัดสินเจ้าของ notes §0.3); od_cnb acceptable p829 (requires_before od_us คงไว้) ผล "intraductal papilloma ไม่พบ atypia ไม่พบมะเร็ง"; US = BI-RADS 4 (p826), mammo = BI-RADS 1; summary 12 ข้อ (เพิ่ม 2 ข้อเป็นกลาง: FNA cytology limitation p828, CNB preferred p829); npm test 232, tsc ผ่าน
+- จำลอง: ทางถูก +100 (เหลืองบ 3); mammo/US ก่อนตรวจร่างกาย −20; FNA ก่อน US −20; เพิ่ม CNB หลัง US ไม่เสีย XP
+- **Q12 (สำคัญ):** ผู้เล่นที่เลือก CNB (ตามตำรา) **แทน** FNA ได้ **−70** (ผิดลำดับขั้นวินิจฉัย −20 + ขั้นรักษา −20 + ขาดข้อจำเป็น FNA −30) — ถ้าจะให้ "CNB หรือ FNA อย่างใดอย่างหนึ่ง" ต้องแก้ `src/` (กติกาข้อจำเป็นแบบเลือกอย่างใดอย่างหนึ่ง) → ถามเจ้าของ
+- **Q13:** ชื่อ dx_physiologic_discharge "ภาวะน้ำนมไหลตามสรีระ" ซ้อนกับ galactorrhea "ภาวะน้ำนมไหล" → เสนอ "ภาวะน้ำออกจากหัวนมตามสรีระ"
+- **กำลังรัน:** ผู้ตรวจ PDF ตรวจซ้ำ rev 2 (diff 6f6c056..c78bd54) → ต่อท้าย `papilloma-verification.md` หัวข้อ "Rev 2 re-check"
+- **เจ้าของตอบ (ปุ่ม, 2026-11-02):** Q12 = **"ตัดตัวเลือก CNB ออก"** (เหลือ FNA ทางเดียว; summary 2 ข้อตำราเรื่อง CNB preferred/FNA limitation คงไว้เป็นข้อเท็จจริงจากตำรา); Q13 = **เปลี่ยนชื่อ** เป็น "ภาวะน้ำออกจากหัวนมตามสรีระ (physiologic nipple discharge)"
+- **กำลังรัน:** ผู้ร่างทำ rev 3 → commit `content: papilloma_nipple_discharge rev 3 (remove CNB, rename physiologic dx)`; ผู้ตรวจ PDF ตรวจซ้ำ rev 2 (+ ยืนยัน rev 3 ถ้ามาทัน)
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 71 — แทนรอบ 70)
+1. **Claude:** รอ rev 3 + ผลตรวจซ้ำ → ถ้าไม่มี must-fix ส่งเอกสารตรวจ `docs/review/papilloma_nipple_discharge.md` + notes ให้เจ้าของอนุมัติ
+2. **เจ้าของ:** อนุมัติเคส (blocker) → Claude ย้ายเข้า public + index.json + e2e + ลิงก์ v13 (ปล่อยเมื่อสั่ง)
+3. **เจ้าของ (ค้าง):** ลอง v12 บน iPhone จริง
+4. Task 14 DCIS (ระวัง: ถ้าเคสมีวิธีเจาะชิ้นเนื้อหลายแบบที่ตำรารับรอง พิจารณากติกา "อย่างใดอย่างหนึ่ง" — ตอนนี้ engine ยังไม่รองรับ) → final review → finishing (ถามก่อน merge/push)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง
+- **ผลตรวจซ้ำ rev 2 (ยืนยันแล้ว):** 14/14 SUPPORTED (4 ข้อเป็นการตัดสินเจ้าของ บันทึกใน notes §0 ครบ), must-fix ไม่มี; quote ใหม่ตรงตำรา (summary 7 p828 20 คำ, summary 8 p829 18 คำ)
+- ข้อแนะนำผู้ตรวจที่ส่งให้ผู้ร่างรวมใน rev 3: (a) เพิ่มข้อสรุป "ในเคสนี้ใช้ FNA ตามแนวทางของผู้สอน" (ข้อความเจ้าของ ไม่ใช่ตำรา) (b) summary 7 คืนเงื่อนไข "if malignant cells are identified" (p828) (c) notes §2/§4 ยังเขียน od_us = 4A/p836 → แก้เป็น 4/p826
+- **rev 3 commit a8fa77f** (รายงานผู้ร่าง): ลบ od_cnb + requires_before ของมัน; ชื่อใหม่ dx_physiologic_discharge; 24 ตัวเลือก; required 9 (1/3/3/1/1); งบ 12; จำลอง: ทางถูก +100, mammo/US ก่อนตรวจร่างกาย −20, FNA ก่อน US −20, required+4 acceptable = งบหมด; npm test 232, tsc ผ่าน
+- **ยังไม่รวม addendum** (a) ข้อสรุป "ใช้ FNA ตามแนวทางของผู้สอน" (c) notes §4 ยังเขียน od_us = 4A — Claude ตรวจแล้ว (grep) — ส่งให้ผู้ร่างแล้ว รอ commit ถัดไป จากนั้นผู้ตรวจยืนยันว่าไม่มีส่วนไหนอ้างถึง CNB ค้าง
+- **rev 3 + addendum = commit e331de0** (amend ทับ a8fa77f — a8fa77f ไม่อยู่ใน branch แล้ว): summary ข้อ 9 ใหม่ "ในเคสนี้ใช้ FNA ตามแนวทางของผู้สอน ซึ่งต่างจากวิธีที่ตำราแนะนำ (CNB)…" (ส่วน "ตามแนวทางของผู้สอน" = ข้อความเจ้าของ, notes §0 rev 3 ข้อ 4); summary 7 คืนเงื่อนไข "เมื่อพบเซลล์มะเร็ง"; notes §2/§4 แก้เป็น BI-RADS 4/p826 + FNA; 24 ตัวเลือก, required 9, งบ 12, summary 13 ข้อ; npm test 232, tsc ผ่าน
+- **กำลังรัน:** ผู้ตรวจ PDF ยืนยัน rev 3 (diff c78bd54..e331de0) → ต่อท้าย papilloma-verification.md "Rev 3 check" → ถ้าผ่าน ส่งเอกสารตรวจให้เจ้าของอนุมัติ
+- **ผู้ตรวจยืนยัน rev 3 (e331de0): 5/5 ผ่าน ไม่มี must-fix** — od_cnb หายหมด (เหลือ CNB เฉพาะ summary 7–9 เป็นข้อเท็จจริงตำรา), ชื่อใหม่ถูกต้อง, summary 9 flagged เป็นข้อความเจ้าของ, quote 7/9 ตรง p828; budget 12, required 9 / acceptable 5 / not_indicated 10, summary 13 ข้อ
+- **ส่งเอกสารตรวจให้เจ้าของอนุมัติ (blocker):** `$ROOT/docs/review/papilloma_nipple_discharge.md` (+ notes `docs/drafts/cases/papilloma_nipple_discharge.notes.md`)
+- **เจ้าของตอบ (ปุ่ม, 2026-11-02): "อนุมัติ ย้ายเข้าเกม"** เคส papilloma_nipple_discharge (HEAD e331de0) — รวมอัปเดตลิงก์ทดลอง v13 (3 เคส)
+- **กำลังรัน:** เอเจนต์ผู้ย้ายเคส (sonnet) → git mv ไป `public/data/cases/`, index.json 3 เคส, เอกสารตรวจฉบับสุดท้าย, e2e `tests/e2e/realCasePapilloma.spec.ts` + unit, รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-13b-report.md`; จากนั้น Claude build ลิงก์ v13
+- ถ้า session ตัด: ดู `git log` หลัง e331de0 หา `content: papilloma_nipple_discharge case (owner-approved)` ถ้าไม่มีให้ทำตามแบบ task-12b (commits 186e308 + fa58102)
+- ผู้ร่างส่ง commit **d4ff23d** (rev 3b, แก้ notes อย่างเดียว JSON ไม่เปลี่ยน — เนื้อหาที่เจ้าของอนุมัติเท่าเดิม) หลังเจ้าของอนุมัติ; แจ้งผู้ย้ายเคสให้ต่อจาก d4ff23d แล้ว; ผู้ร่าง/ผู้ตรวจ PDF งานเสร็จ ไม่มีงานค้าง
+
+## รอบที่ 72 (2026-11-02) — Task 13 เสร็จ: papilloma อยู่ในเกมจริง + ลิงก์ทดลอง v13 (3 เคส)
+- **commits:** **c96dac4** `content: papilloma_nipple_discharge case (owner-approved)` (git mv → `public/data/cases/papilloma_nipple_discharge.json`, index.json = `["fibroadenoma","abscess_mastitis","papilloma_nipple_discharge"]`, notes "เจ้าของอนุมัติ 2026-11-02"; เอกสารตรวจฉบับสุดท้ายไม่เปลี่ยน) + **a718ddb** `test: e2e + unit for papilloma_nipple_discharge case` (`tests/e2e/realCasePapilloma.spec.ts`, 22 ภาพ `production/qa/evidence/papilloma-*.png`, caseFiles.test; เพิ่ม `waitForLoadState('networkidle')` ก่อน reload ใน realCase/realCaseAbscess/realCasePapilloma กัน WebKit flaky "access control checks")
+- **ผล (รายงานผู้ย้ายเคส):** unit **233 ผ่าน**; tsc, build, check:dist ผ่าน; **e2e เต็มชุด 75 ผ่าน / 17 ข้าม / 0 ล้ม**; ภาพ Thai ไม่ขาด, วงคลำอยู่เต้านมขวา; รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-13b-report.md`
+- **ลิงก์ทดลอง v13** ที่ URL เดิม https://claude.ai/artifact/MYNTDoRvaehND4JQy5ohq5 (แชร์ "Anyone with the link"): 3 เคส, banner "3 เคส (2026-11-02)"; Claude ตรวจ headless (scratchpad `v13check.cjs`, ชั่วคราว): Chromium+WebKit 390×844/1280×800 — รายการ 3 เคส, ทางถูก XP +100 ล่าช้า 0 (ดูภาพ), FNA ก่อน US แสดง "ลำดับขั้นตอนไม่ถูกต้อง", ไม่มี JS error; **ยังไม่ยืนยันบน iPhone จริง**
+- ข้อสังเกตจากผู้ย้าย: หน้าสรุปเลื่อนได้ที่ 1440×900 (ข้อสรุป 13 ข้อ ยาว) — ไม่ใช่ข้อผิดพลาด
+- ผู้ร่าง/ผู้ตรวจ PDF/ผู้ย้ายเคส: งานเสร็จ ไม่มีเอเจนต์ที่กำลังรัน
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 72 — แทนรอบ 71)
+1. **เจ้าของ:** ลองลิงก์ v13 (เคสใหม่ "น้ำออกจากหัวนมขวา") + ลอง v12/v13 บน iPhone จริง แล้วบอกผล
+2. **Claude (รอเจ้าของสั่ง):** Task 14 DCIS — ร่างจาก PDF ตามกฎเดียวกับ papilloma (brief `task-13-content-brief.md` เป็นแม่แบบ) + บทเรียนจาก papilloma: ถามเจ้าของเรื่องวิธีเจาะชิ้นเนื้อ (CNB/FNA/อื่น) ตั้งแต่ร่างแรก เพราะ engine ยังไม่มีกติกา "อย่างใดอย่างหนึ่ง" (ทางเลือกที่ตำรารับรองแต่ไม่ใช่เฉลยจะทำให้ผู้เล่นเสีย −70); mammography ในผู้ป่วยที่มีอาการ ≥ วัยที่ตำรากำหนดให้พิจารณาเป็น required
+3. final whole-branch review (opus) → finishing branch (ถามก่อน merge/push)
+- **ห้าม:** deploy/push จนเจ้าของสั่ง
+- **คำถามค้างเจ้าของ:** เริ่ม Task 14 DCIS เลยไหม; ผลลอง v13/iPhone
