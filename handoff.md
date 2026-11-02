@@ -570,3 +570,45 @@
 4. เลื่อนไว้: ระบบเลเวลปลดล็อกตัวช่วย (สเปค §12 ข้อ 3), กติกา "ข้อจำเป็นแบบอย่างใดอย่างหนึ่ง" ใน engine (ถ้าเคสถัดไปต้องการ), เคสเพิ่ม (IGM, มะเร็งชนิดต่าง ๆ ฯลฯ)
 - **ห้าม:** deploy/push จนเจ้าของสั่ง
 - **คำถามค้างเจ้าของ:** ผลลอง v15; เริ่ม final review เลยไหม
+
+## รอบที่ 76 (2026-11-02) — เจ้าของสั่ง "เพิ่มข้อมะเร็งเต้านม" → Task 15 เคส HR+ ระยะต้น (ร่างกำลังรัน)
+- **เจ้าของตอบ (ปุ่ม):** ชนิด = **HR+ ระยะต้น** (เคสเดียวรอบนี้; HER2+/TNBC/inflammatory ยังไม่เลือก); เฉลยรักษา = **แผนรวมในตัวเลือกเดียว** (ไม่แก้ engine)
+- **กำลังรัน:** ผู้ร่าง (opus) brief `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/task-15-content-brief.md` → `docs/drafts/cases/hr_positive_early.json` + `.notes.md` + `docs/review/hr_positive_early.md`; รายงาน `task-15-report.md`; ไม่รัน e2e; ให้ตรวจด้วยว่า engine ให้คะแนนอย่างไรถ้าผู้เล่นเลือกแผน acceptable แทนแผน required (บทเรียน −70 จาก papilloma)
+- ถ้า session ตัด: หา commit `content: hr_positive_early draft` หลัง f743888 ถ้าไม่มีให้ dispatch ใหม่จาก brief
+- final whole-branch review เลื่อนไปหลังเคสนี้ (เจ้าของยังไม่ได้สั่ง)
+
+## รอบที่ 77 (2026-11-02) — ร่าง HR+ ระยะต้นเสร็จ (commit bdc1f57); ผู้ตรวจ PDF กำลังรัน
+- **ร่าง (รายงานผู้ร่าง ยังไม่ผ่านผู้ตรวจ):** `docs/drafts/cases/hr_positive_early.json` + `.notes.md` + `docs/review/hr_positive_early.md`; รายงาน `task-15-report.md`; npm test 235, tsc ผ่าน; quote ตรวจด้วยสคริปต์
+- เคส: หญิง 58 ปี วัยหมดประจำเดือน คลำได้ก้อน 3 ซม. แข็ง ขอบไม่ชัด เต้านมขวาบนนอก ไม่มีต่อมน้ำเหลืองโต ไม่มีผิวหนังเปลี่ยน (cT2N0; 842–843) → diagnostic mammo + US (BI-RADS 5 ทั้งคู่ เสนอ) → **US-guided CNB + clip** (p829, requires_before od_us) → IDC grade 2, ER 90% PR 70% HER2 1+ Ki-67 10% (แต่ง)
+- **เฉลยรักษา (แผนรวม):** "BCS + SLNB → ฉายรังสีเต้านม + ยาต้านฮอร์โมน (เคมีบำบัดพิจารณาตาม Oncotype DX)" (845, 851, 855, 858 Fig 68.15, 861); mastectomy + SLNB + endocrine = acceptable (856, 849); ตัวหลอกแผน: ไม่ฉาย RT (855), ALND แทน SLNB (851), ไม่ให้ endocrine (839), endocrine อย่างเดียวไม่ผ่าตัด (843)
+- required: 1/3/3/1/1 = 9 (ex_nodes = required ต่างจาก 4 เคสเดิม); 27 ตัวเลือก; งบ 13
+- **engine:** เลือกแผน acceptable แทน required ในขั้นรักษา = +100 ไม่หัก (บทลงโทษข้อจำเป็นขาดใช้เฉพาะ history/exam/order) — ปัญหา −70 แบบ papilloma ไม่เกิดในขั้นรักษา
+- จำลอง: ทางถูก +100; mastectomy +100; ข้าม ex_nodes −90; แผนผิด −40; FNA แทน CNB −90
+- คำถามเจ้าของ Q1–Q14 (notes/รายงาน) — สำคัญ: ผู้ป่วย/พยาธิแต่ง, BI-RADS 5/4C/4, ex_nodes required?, วลีเคมีใน label, ความยาว label บนมือถือ, delay_outcomes ว่าง, งบ 13, neoadjuvant chemo, US required, hx_rt_contraindication
+- **กำลังรัน:** ผู้ตรวจ PDF อิสระ (opus) → `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/hr_positive_early-verification.md`
+- **ผู้ตรวจ PDF (HR+, opus):** 41/41 SUPPORTED, must-fix ไม่มี; quote ทั้งหมดตรงตำรา; ตรวจภาพ 828 Table 68.2 และ 858 Fig 68.15 แล้ว; ยืนยัน engine (caseSession.ts:139, :187) แผน acceptable = +100; เห็นด้วยกับแนวทางรักษาทั้งหมด (ผ่าตัดก่อน 843, BCS+SLNB+RT+AI, เคมีตาม recurrence score หลังผ่าตัด, neoadjuvant แค่ "can be considered"); รายงาน `.superpowers/sdd/2026-10-31-breast-disease-rpg-threejs-plan/hr_positive_early-verification.md`
+- ข้อเสนอไม่บังคับ: อ้าง 843 สำหรับแผน; 863 เป็นหลักฐานรองตัวหลอก RT/SLNB; วลีเคมี "ตาม Oncotype DX" แคบกว่า 858 → "ตามความเสี่ยงและ Oncotype DX"; "ชนิดไม่จำเพาะ" เป็นพยาธิแต่ง (Q14)
+- ถัดไป: ถามเจ้าของด้วยปุ่ม (Q1/Q14 ผู้ป่วย+พยาธิ, Q2 BI-RADS, Q3 ex_nodes required?, Q5/Q6 วลีเคมี+ความยาวป้าย)
+- **เจ้าของตอบ (ปุ่ม, 2026-11-02):** ผู้ป่วย+พยาธิแต่ง = **ตามร่าง**; BI-RADS = **5 ทั้ง mammo และ US**; ex_nodes = **ข้อจำเป็นเฉพาะเคสมะเร็งที่คลำได้ก้อน** (เคสเดิมคง acceptable); วลีเคมี = **ย้ายไปผลและหน้าสรุป** (ป้ายแผนสั้นลง ขนานกันทุกแผน; ใช้ "พิจารณาเคมีบำบัดตามอายุ ความเสี่ยง และ Oncotype DX" p858)
+- **Claude ค่าเริ่ม (แก้ได้):** hx_metastatic acceptable; delay_outcomes ว่าง; ไม่มี requires_before mammo↔US; งบ 13; ไม่มี neoadjuvant; US required; คง hx_rt_contraindication; แผนผิด 4 + mastectomy acceptable ตามร่าง
+- **กำลังรัน:** ผู้ร่างทำ rev 2 → commit `content: hr_positive_early rev 2 (owner rulings 2026-11-02)` → ผู้ตรวจตรวจซ้ำเฉพาะส่วนแก้ → เจ้าของอนุมัติ `docs/review/hr_positive_early.md`
+- **HR+ rev 2 = commit becdd38:** ป้ายแผน 6 ข้อสั้นลง ขนานกัน (required "ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน"; acceptable mastectomy + SLNB + ยาต้านฮอร์โมน; not_indicated: ไม่ฉายรังสี / ALND / ไม่ให้ยาต้านฮอร์โมน / ยาต้านฮอร์โมนอย่างเดียว); วลีเคมี "พิจารณาเคมีบำบัดตามอายุ ความเสี่ยง (รวมถึงขนาดก้อน) และ Oncotype DX" (p858) ใน result_th + summary 10; result แผนหลักเปิดด้วย p843; งบ 13 = 9+4; จำลอง: ทางถูก +100, mastectomy +100, ข้าม ex_nodes −90, CNB ก่อน US −20, mammo ก่อนตรวจ −20; npm test 235, tsc ผ่าน
+- **กำลังรัน:** ผู้ตรวจ PDF ตรวจซ้ำ diff bdc1f57..becdd38 (เน้น "ขนาดก้อน" มีใน p858 ไหม)
+- **ผู้ตรวจยืนยัน HR+ rev 2: 11/11 SUPPORTED, must-fix ไม่มี** — "ขนาดก้อน" มีใน Fig 68.15 p858 ("chemotherapy based on age and risk factors (including tumor size and Oncotype Dx recurrence score)"); ป้ายผิดทุกข้อยังผิดตามหน้าอ้างอิง; คำตัดสินเจ้าของ 4 ข้อทำตรง; ข้อเสนอไม่บังคับ (notes): แถว mastectomy ใน §3 เพิ่ม 858 สำหรับประโยคเคมี — ยังไม่ทำ (เล็ก)
+- **ส่งเอกสารตรวจ `docs/review/hr_positive_early.md` ให้เจ้าของอนุมัติ (blocker)**
+- **เจ้าของตอบ (ปุ่ม, 2026-11-02): "อนุมัติ ย้ายเข้าเกม"** เคส hr_positive_early (HEAD becdd38) — รวมลิงก์ทดลอง v16 (5 เคส); ชื่อเคสคงเดิม
+- **กำลังรัน:** ผู้ย้ายเคส HR+ (sonnet) ตามแบบ task-14c → commit `content: hr_positive_early case (owner-approved)` + `test: e2e + unit for hr_positive_early case`; รายงาน `task-15b-report.md`; จากนั้น Claude build + publish v16
+
+## รอบที่ 78 (2026-11-02) — Task 15 เสร็จ: เคส HR+ ระยะต้นอยู่ในเกมจริง + ลิงก์ทดลอง v16 (5 เคส)
+- **commits:** **ed08e8b** `content: hr_positive_early case (owner-approved)` (public/data/cases + index.json 5 เคส `["fibroadenoma","abscess_mastitis","papilloma_nipple_discharge","dcis","hr_positive_early"]`) + **943d674** `test: e2e + unit for hr_positive_early case` (`tests/e2e/realCaseHrPositive.spec.ts`, ภาพ `production/qa/evidence/hrpos-*.png`)
+- **ผล (รายงานผู้ย้าย `task-15b-report.md`):** unit **236 ผ่าน**; tsc/build/check:dist ผ่าน; **e2e เต็มชุด 83 ผ่าน / 17 ข้าม / 0 ล้ม**; ภาพไทยไม่ขาด, ป้ายแผนรักษา 6 ข้อไม่ล้นแนวนอนที่ 390×844; แผน mastectomy +100 (e2e)
+- **ลิงก์ทดลอง v16** URL เดิม (5 เคส, banner "5 เคส (2026-11-02)"); Claude ตรวจ headless (scratchpad `v16check.cjs`, ชั่วคราว) Chromium+WebKit 390×844/1280×800: 5 เคส, HR+ ทางถูก XP +100, ref แสดง, CNB ก่อน US = "ลำดับขั้นตอนไม่ถูกต้อง", ไม่มี JS error; ยังไม่ยืนยันบน iPhone จริง
+- ข้อเล็กค้าง (notes เท่านั้น ไม่บังคับ): แถว mastectomy ใน `docs/drafts/cases/hr_positive_early.notes.md` §3 ควรเพิ่ม 858 สำหรับประโยคเคมี
+- ไม่มีเอเจนต์ที่กำลังรัน
+
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 78 — แทนรอบ 75)
+1. **เจ้าของ:** ลองลิงก์ v16 ทั้ง 5 เคส (โดยเฉพาะ HR+ ใหม่) บนคอม + iPhone จริง
+2. **Claude (รอเจ้าของสั่ง):** เคสมะเร็งชนิดต่อไปถ้าเจ้าของต้องการ (HER2+, triple negative, inflammatory — เจ้าของยังไม่เลือก; ใช้ brief task-15 เป็นแม่แบบ) **หรือ** final whole-branch review (opus) → finishing (ถามก่อน merge/push)
+3. **เจ้าของต้องตัดสินก่อนแจกนักศึกษา:** โฮสต์ (`docs/deploy.md`), สิทธิ์ใช้ textbook (ลิงก์ทดลองแชร์สาธารณะอยู่), อุปกรณ์นักศึกษา
+- **ห้าม:** deploy/push จนเจ้าของสั่ง
+- **คำถามค้างเจ้าของ:** ผลลอง v16; ทำเคสมะเร็งชนิดอื่นต่อไหม หรือเริ่ม final review
