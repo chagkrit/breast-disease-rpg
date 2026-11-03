@@ -426,4 +426,13 @@ describe('CaseSession', () => {
     expect(o.xp_delta).toBe(-DEFAULT_TUNING.xp_penalty_out_of_order - DEFAULT_TUNING.xp_penalty_not_indicated);
     expect(o.delay_steps).toBe(2);
   });
+  it('optionConsequenceIsReportedOnlyWhenThatOptionIsChosen', () => {
+    const withC = (d: CaseData) => { const o = d.options.find((x) => x.id === 'od_bad'); if (o) o.consequence = { text_th: 'ผลเสียเฉพาะข้อ', source_page: 845 }; };
+    const s = session(withC);
+    run(s, FULL);
+    expect(s.outcome().consequences).toEqual([]);
+    const s2 = session(withC);
+    run(s2, ['od_bad', ...FULL]);
+    expect(s2.outcome().consequences).toEqual([{ text_th: 'ผลเสียเฉพาะข้อ', source_page: 845 }]);
+  });
 });

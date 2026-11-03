@@ -26,6 +26,8 @@ export interface CaseOption {
   scene_cue: SceneCue;
   /** Option ids that must already be chosen before this one (correct step order); choosing it earlier costs XP. Optional. */
   requires_before?: string[];
+  /** Optional bad outcome shown in the summary when this option is chosen (e.g. local recurrence after a contraindicated BCS). */
+  consequence?: PageText;
 }
 
 export interface PageText {

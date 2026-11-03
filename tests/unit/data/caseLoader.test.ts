@@ -257,6 +257,23 @@ describe('loadCase (new rules and robustness)', () => {
   });
 });
 
+describe('option consequence', () => {
+  const base = () => JSON.parse(readFileSync('tests/fixtures/case_session.json', 'utf8'));
+  it('accepts a valid consequence and rejects a malformed one', () => {
+    const ok = base();
+    ok.options[1].consequence = { text_th: 'ผลเสีย', source_page: 845 };
+    const r = loadCase(ok);
+    expect(r.ok).toBe(true);
+    expect(r.data?.options[1]?.consequence).toEqual({ text_th: 'ผลเสีย', source_page: 845 });
+    const notObj = base();
+    notObj.options[1].consequence = 'x';
+    expect(loadCase(notObj).errors.join(' ')).toContain('consequence: must be an object');
+    const noPage = base();
+    noPage.options[1].consequence = { text_th: 'ผลเสีย' };
+    expect(loadCase(noPage).ok).toBe(false);
+  });
+});
+
 describe('requires_before', () => {
   const base = () => JSON.parse(readFileSync('tests/fixtures/case_session.json', 'utf8'));
   it('accepts a valid prerequisite and rejects unknown / self / non-array', () => {

@@ -22,6 +22,7 @@ function outcome(over: Partial<CaseOutcome> = {}): CaseOutcome {
     xp_delta: 100,
     delay_text_th: '',
     reasons: [],
+    consequences: [],
     ...over,
   };
 }
@@ -57,6 +58,15 @@ describe('mountSummary', () => {
     root.replaceChildren();
     mountSummary(root, data(), outcome({ delay_steps: 2, delay_text_th: 'ล่าช้ามาก' }), 100, 1, () => {}, () => {});
     expect(q('delay')?.textContent).toContain('ล่าช้ามาก');
+  });
+
+  it('showsOptionConsequenceWithPageOnlyWhenPresent', () => {
+    mountSummary(root, data(), outcome(), 100, 1, () => {}, () => {});
+    expect(q('consequence')).toBeNull();
+    root.replaceChildren();
+    mountSummary(root, data(), outcome({ consequences: [{ text_th: 'มะเร็งกลับเป็นซ้ำ', source_page: 845 }] }), 100, 1, () => {}, () => {});
+    expect(q('consequence')?.textContent).toContain('มะเร็งกลับเป็นซ้ำ');
+    expect(q('consequence')?.textContent).toContain('หน้า 845');
   });
 
   it('showsXpLevelAndResult', () => {

@@ -46,6 +46,11 @@ export function mountSummary(
   panel.append(stats);
 
   if (outcome.delay_steps > 0) panel.append(el('p', 'mn-delay', 'delay', outcome.delay_text_th));
+  for (const c of outcome.consequences) {
+    const p = el('p', 'mn-delay', 'consequence');
+    p.append(el('span', '', undefined, c.text_th), ' ', el('small', 'cs-page', undefined, `หน้า ${c.source_page}`));
+    panel.append(p);
+  }
 
   if (outcome.reasons.length > 0) {
     panel.append(el('h2', 'mn-h2', undefined, 'สิ่งที่ควรทบทวน'));

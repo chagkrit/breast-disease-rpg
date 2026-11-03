@@ -667,7 +667,16 @@
 - **LIVE (ยืนยันแล้ว):** https://breast-disease-rpg.vercel.app HTTP 200 และ `/data/cases/hr_positive_early.json` มี diffuse microcalcifications แล้ว
 - **ไม่ได้ commit (ตั้งใจ):** รูป `production/qa/evidence/*.png` ที่ถูกเขียนทับจากการรัน e2e เต็มชุด (แสดงเป็น modified ใน git status — อย่า commit ปนกับงานเนื้อหา; ตัดสินใจแยกว่าจะ commit หรือ `git checkout` คืน); `prototypes/playtest/fibroadenoma-playtest-artifact.html` (untracked, v17 เก่า)
 - **ยังค้าง:** `docs/drafts/cases/hr_positive_early.notes.md` ยังเป็นของเดิม; ลิงก์ทดลอง Artifact v17 ล้าสมัย; NCCN ยังไม่ตรวจเวอร์ชัน/หน้า
-### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 84 — แทนรอบ 83)
+### [เลิกใช้ — แทนด้วยรอบ 85] ข้อเสนอแนะ (รอบที่ 84)
 1. **เจ้าของ:** ลองเล่นเคส HR+ บนเว็บจริง (mammogram มี diffuse microcalcification; เลือก BCS = ตัวหลอก −40; mastectomy = ถูก)
 2. **เจ้าของตัดสิน:** รูป QA evidence ที่เปลี่ยน — commit แยก หรือคืนค่าเดิม
 3. **Claude (รอสั่ง):** อัปเดต notes ของเคส; สร้างลิงก์ทดลอง v18; เมนูใน logbook; final review; ตรวจ iPhone
+
+## รอบที่ 85 (2026-11-03) — เจ้าของสั่ง "ถ้าเลือก BCS ขอเพิ่มผลเสีย มะเร็งกลับเป็นซ้ำที่เต้านมข้างนั้น"
+- **ทำแล้ว (ยังไม่ commit/push):** เพิ่มกลไกใหม่ field `consequence {text_th, source_page}` (optional) บน option — โหลดใน `src/data/caseLoader.ts` (+type ใน `caseTypes.ts`), `CaseSession.outcome().consequences` (`src/rules/caseSession.ts`), แสดงในหน้าสรุป `data-role="consequence"` (`src/ui/summaryScreen.ts`); ใส่ใน `hr_positive_early.json` ที่ `tx_bcs_slnb_rt_et` และ `tx_bcs_no_rt`: "ผลเสีย: มะเร็งกลับเป็นซ้ำที่เต้านมข้างเดิม (ipsilateral breast recurrence) …" source_page 845 (หน้า 845 รองรับเฉพาะ "local recurrence ต่ำกว่าเมื่อขอบปลอดมะเร็ง" — ข้อความ "เพราะหินปูนทำให้ตัดไม่หมด" เป็นการตีความต่อของเจ้าของ/NCCN)
+- **ผลตรวจ (ยืนยันแล้ว):** tsc ผ่าน; unit 239/239 (+3 เทสใหม่: loader, session, summary); e2e HR+ 4/4 (Chromium+WebKit). ยังไม่ได้รัน e2e เต็มชุดหลังแก้ (แก้ UI สรุป — เสี่ยงต่ำ)
+- **ข้อควรทราบ:** เลือก BCS ยังโดนโทษ delay ด้วย → หน้าสรุปแสดงทั้ง `delay` ("ลุกลามต่อมน้ำเหลือง" ตามที่เจ้าของกำหนดรอบ 79) และ `consequence` (กลับเป็นซ้ำ) ซ้อนกัน — ถามเจ้าของว่าต้องการให้ BCS แสดงเฉพาะ recurrence หรือไม่
+- ไฟล์ QA evidence png ยังเปลี่ยนค้าง (ดูรอบ 84)
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 85 — แทนรอบ 84)
+1. **เจ้าของ:** ดูหน้าสรุปตอนเลือก BCS (ลองในเครื่อง/ลิงก์ v18); ตอบเรื่อง delay ซ้อน consequence; สั่ง commit/push (push main = deploy)
+2. **Claude (รอสั่ง):** รัน e2e เต็มชุด → commit+push; สร้างลิงก์ v18; อัปเดต notes

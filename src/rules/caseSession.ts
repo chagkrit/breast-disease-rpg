@@ -35,6 +35,8 @@ export interface CaseOutcome {
   xp_delta: number;
   delay_text_th: string;
   reasons: PageText[];
+  /** Option-specific bad outcomes of the choices made (CaseOption.consequence), in choice order. */
+  consequences: PageText[];
 }
 
 export class CaseSession {
@@ -48,6 +50,7 @@ export class CaseSession {
   private diagnosisCorrect = false;
   private treatmentCorrect = false;
   private readonly reasons: PageText[] = [];
+  private readonly consequences: PageText[] = [];
   private readonly stagesOrderPenalized = new Set<Stage>();
 
   constructor(data: CaseData, tuning: Tuning) {
@@ -95,6 +98,7 @@ export class CaseSession {
       result.result_th = `${OUT_OF_ORDER_PREFIX_TH}${missing}${OUT_OF_ORDER_MID_TH}${opt.label_th}\n${opt.result_th}`;
     }
     result.penalized = this.apply(opt) || missing !== undefined;
+    if (opt.consequence !== undefined) this.consequences.push({ ...opt.consequence });
     if (!this.finished && this.budgetLeft <= 0) this.endByBudget();
     result.finished = this.finished;
     return result;
@@ -110,6 +114,7 @@ export class CaseSession {
       xp_delta: gain - this.xpPenalty,
       delay_text_th: this.delayText(),
       reasons: this.reasons.map((r) => ({ ...r })),
+      consequences: this.consequences.map((c) => ({ ...c })),
     };
   }
 

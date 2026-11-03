@@ -120,6 +120,7 @@ test('hr_positive_early: correct path (mastectomy, diffuse microcalcifications) 
   await playPath(page, 'tx_bcs_slnb_rt_et');
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]40/);
   await expect(role(page, 'reason')).toContainText('ผ่าตัดสงวนเต้า (BCS)');
+  await expect(role(page, 'consequence')).toContainText('มะเร็งกลับเป็นซ้ำที่เต้านมข้างเดิม');
   await shot(page, `06-summary-mastectomy-${p}`);
 
   // Run 3: BCS without radiotherapy (not_indicated) -> reason, -40

@@ -113,6 +113,12 @@ function loadOptions(d: Rec, out: CaseOption[], ctx: string, errors: string[]): 
     } else {
       requires_before = [...reqRaw];
     }
+    let consequence: PageText | undefined;
+    if ('consequence' in item) {
+      const c = item['consequence'];
+      if (!isRec(c)) errors.push(`${where} consequence: must be an object {text_th, source_page}`);
+      else consequence = { text_th: reqString(c, 'text_th', `${where} consequence`, errors), source_page: checkPage(c, `${where} consequence`, errors) };
+    }
     out.push({
       id,
       stage: isMember(STAGES, stageRaw) ? stageRaw : ('history' as Stage),
@@ -123,6 +129,7 @@ function loadOptions(d: Rec, out: CaseOption[], ctx: string, errors: string[]): 
       source_page,
       scene_cue: isMember(SCENE_CUES, cueRaw) ? cueRaw : ('none' as SceneCue),
       ...(requires_before.length > 0 ? { requires_before } : {}),
+      ...(consequence !== undefined ? { consequence } : {}),
     });
   });
 }
