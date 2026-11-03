@@ -52,6 +52,8 @@ export interface CaseData {
   delay_outcomes: PageText[];
   /** Non-empty. */
   summary_points: SummaryPoint[];
+  /** Optional extra references (e.g. a guideline) listed under the textbook reference on the summary. */
+  extra_references?: string[];
 }
 
 export interface CaseLoadResult {

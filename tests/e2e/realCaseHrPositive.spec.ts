@@ -113,6 +113,8 @@ test('hr_positive_early: correct path (mastectomy, diffuse microcalcifications) 
   await expect(role(page, 'delay')).toHaveCount(0);
   await expect(role(page, 'textbook-ref')).toContainText('Sabiston Textbook of Surgery');
   await expect(role(page, 'textbook-ref')).toContainText('doi:10.1016/B978-0-443-12434-1.00077-X');
+  await expect(role(page, 'extra-ref')).toContainText('NCCN Clinical Practice Guidelines in Oncology');
+  await expect(role(page, 'extra-ref')).toContainText('Version 9.2026');
   await shot(page, `05-summary-${p}`);
 
   // Run 2: owner 2026-11-03 — diffuse microcalcifications = BCS contraindicated; the BCS decoy -> reason, -40

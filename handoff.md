@@ -696,3 +696,18 @@
 ### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 87 — แทนรอบ 86)
 1. **เจ้าของ:** ลองเคส HR+ บนเว็บจริง; ตัดสินรูป QA evidence (commit แยก/คืนค่า)
 2. **Claude (รอสั่ง):** ลิงก์ทดลอง v18; อัปเดต notes; เมนูใน logbook; final review; ตรวจ NCCN เวอร์ชัน/หน้า
+
+## รอบที่ 88 (2026-11-03) — NCCN: ได้เวอร์ชันแล้ว ยังขาดรหัสหน้า
+- เจ้าของส่งภาพหน้าปก: **NCCN Breast Cancer, Version 9.2026 — October 22, 2026** (PDF https://www.nccn.org/professionals/physician_gls/pdf/breast.pdf ต้องล็อกอิน; Claude curl ได้แค่หน้า Login — เปิดใน Chrome ให้แล้ว แต่อ่านเองไม่ได้); บันทึกเวอร์ชันใน `docs/review/hr_positive_early.md` (ยังไม่ commit)
+- **ยังไม่ยืนยัน:** รหัสหน้า (เช่น BINV-x) และถ้อยคำข้อห้าม BCS (diffuse suspicious/malignant-appearing microcalcifications) — ต้องให้เจ้าของบันทึก PDF แล้วส่ง path (Claude ใช้ pdftotext) หรือบอกรหัสหน้า/ส่งภาพหน้านั้น; ยังไม่ใส่ NCCN ในตัวเกม
+### [เลิกใช้ — แทนด้วยรอบ 89] ข้อเสนอแนะ (รอบที่ 88)
+1. **เจ้าของ:** ส่งภาพ/ path ของหน้า NCCN ที่ระบุ absolute contraindications ของ BCS; ตัดสินว่าจะให้เกมแสดง ref NCCN หรือไม่
+2. ข้ออื่นตามรอบ 87
+
+## รอบที่ 89 (2026-11-03) — เจ้าของสั่ง "แสดง" (แสดง ref NCCN ในเกม)
+- **ทำแล้ว (ยังไม่ commit/push):** (1) field ใหม่ระดับเคส `extra_references: string[]` (optional; `caseTypes.ts`, `caseLoader.ts`) แสดงใต้ ref ตำราในหน้าสรุป `data-role="extra-ref"` (`summaryScreen.ts`); (2) `hr_positive_early.json`: `extra_references` = "NCCN Clinical Practice Guidelines in Oncology (NCCN Guidelines): Breast Cancer. Version 9.2026 — October 22, 2026. https://www.nccn.org/professionals/physician_gls/pdf/breast.pdf"; (3) `tx_bcs_slnb_rt_et` result_th ต่อท้ายว่า NCCN จัด diffuse suspicious/malignant-appearing microcalcifications เป็นข้อห้ามสัมบูรณ์ของ BCS
+- **ผลตรวจ:** tsc ผ่าน; unit 242/242; build+check:dist OK; e2e HR+ 4/4 (Chromium+WebKit; เช็ก extra-ref ในเส้นทางถูก)
+- **ยังไม่ยืนยัน:** รหัสหน้า/ถ้อยคำต้นฉบับ NCCN ข้อห้าม BCS — เกมจึง **ไม่ใส่เลขหน้า ไม่ใส่ quote** จาก NCCN, ถ้อยคำในเกมอิงที่เจ้าของระบุ + เวอร์ชันที่ยืนยันจากภาพปก; ถ้าได้รหัสหน้าให้เพิ่มต่อท้าย ref
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 89 — แทนรอบ 88)
+1. **เจ้าของ:** ดูผลในเกม; สั่ง commit/push (push main = deploy); ส่งภาพ/ path หน้า NCCN เพื่อเติมรหัสหน้า
+2. **Claude (รอสั่ง):** commit+push; ลิงก์ทดลอง v18; notes; final review

@@ -75,6 +75,7 @@ export function mountSummary(
 
   panel.append(el('h2', 'mn-h2', undefined, 'อ้างอิง'));
   panel.append(el('p', 'mn-ref', 'textbook-ref', TEXTBOOK_REFERENCE));
+  for (const ref of data.extra_references ?? []) panel.append(el('p', 'mn-ref', 'extra-ref', ref));
 
   const row = el('div', 'mn-row');
   const next = el('button', 'mn-btn', 'next', 'เคสถัดไป');

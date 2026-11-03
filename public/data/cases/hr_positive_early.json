@@ -232,7 +232,7 @@
       "stage": "treatment",
       "label_th": "ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน",
       "tag": "not_indicated",
-      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: แม้ BCS ร่วมกับฉายรังสีให้อัตรารอดเท่ากับการผ่าตัดเต้านมออก แต่ตำราระบุว่า BCS ทำได้เมื่อตัดก้อนออกด้วยขอบปลอดมะเร็งและผลทางความสวยงามที่ยอมรับได้ — ผู้ป่วยรายนี้มีหินปูนรูปร่างหลากหลายกระจายทั่วเต้านม (diffuse microcalcifications) ซึ่งเป็นข้อห้ามของ BCS เพราะตัดออกให้หมดด้วยขอบปลอดมะเร็งไม่ได้โดยไม่เสียรูปเต้านม",
+      "result_th": "ไม่เหมาะกับผู้ป่วยรายนี้: แม้ BCS ร่วมกับฉายรังสีให้อัตรารอดเท่ากับการผ่าตัดเต้านมออก แต่ตำราระบุว่า BCS ทำได้เมื่อตัดก้อนออกด้วยขอบปลอดมะเร็งและผลทางความสวยงามที่ยอมรับได้ — ผู้ป่วยรายนี้มีหินปูนรูปร่างหลากหลายกระจายทั่วเต้านม (diffuse microcalcifications) ซึ่งเป็นข้อห้ามของ BCS เพราะตัดออกให้หมดด้วยขอบปลอดมะเร็งไม่ได้โดยไม่เสียรูปเต้านม (แนวทาง NCCN Breast Cancer ก็จัดหินปูนที่น่าสงสัยว่าเป็นมะเร็งกระจายทั่วเต้านม (diffuse suspicious/malignant-appearing microcalcifications) เป็นข้อห้ามสัมบูรณ์ของ BCS)",
       "teammate": "",
       "source_page": 845,
       "scene_cue": "talk",
@@ -350,5 +350,8 @@
       "source_page": 858,
       "quote_en": "Adjuvant endocrine therapy, with chemotherapy based on age and risk factors (including tumor size and Oncotype Dx recurrence score)"
     }
+  ],
+  "extra_references": [
+    "National Comprehensive Cancer Network. NCCN Clinical Practice Guidelines in Oncology (NCCN Guidelines): Breast Cancer. Version 9.2026 — October 22, 2026. https://www.nccn.org/professionals/physician_gls/pdf/breast.pdf"
   ]
 }

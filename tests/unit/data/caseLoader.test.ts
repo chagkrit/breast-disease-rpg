@@ -257,6 +257,19 @@ describe('loadCase (new rules and robustness)', () => {
   });
 });
 
+describe('extra_references', () => {
+  const base = () => JSON.parse(readFileSync('tests/fixtures/case_session.json', 'utf8'));
+  it('accepts an array of strings and rejects anything else', () => {
+    const ok = base();
+    ok.extra_references = ['ref A'];
+    expect(loadCase(ok).data?.extra_references).toEqual(['ref A']);
+    expect(loadCase(base()).data?.extra_references).toBeUndefined();
+    const bad = base();
+    bad.extra_references = 'ref A';
+    expect(loadCase(bad).errors.join(' ')).toContain('extra_references: must be an array');
+  });
+});
+
 describe('option consequence', () => {
   const base = () => JSON.parse(readFileSync('tests/fixtures/case_session.json', 'utf8'));
   it('accepts a valid consequence and rejects a malformed one', () => {

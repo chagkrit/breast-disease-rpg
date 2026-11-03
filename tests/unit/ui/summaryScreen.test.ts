@@ -75,6 +75,17 @@ describe('mountSummary', () => {
     expect(q('consequence')?.textContent).toContain('กลับเป็นซ้ำ');
   });
 
+  it('listsExtraReferencesAfterTextbookRefOnlyWhenPresent', () => {
+    mountSummary(root, data(), outcome(), 100, 1, () => {}, () => {});
+    expect(q('extra-ref')).toBeNull();
+    root.replaceChildren();
+    const d = data();
+    d.extra_references = ['NCCN Guidelines test ref'];
+    mountSummary(root, d, outcome(), 100, 1, () => {}, () => {});
+    expect(q('extra-ref')?.textContent).toBe('NCCN Guidelines test ref');
+    expect(q('textbook-ref')).not.toBeNull();
+  });
+
   it('showsXpLevelAndResult', () => {
     mountSummary(root, data(), outcome({ xp_delta: 100 }), 340, 2, () => {}, () => {});
     expect(q('xp-delta')?.textContent).toContain('+100');

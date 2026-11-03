@@ -221,11 +221,24 @@ function build(raw: unknown): CaseLoadResult {
   const summary_points: SummaryPoint[] = [];
   loadPages(d, 'summary_points', ['text_th', 'quote_en'], summary_points, ctx, errors, false);
 
+  let extra_references: string[] = [];
+  if ('extra_references' in d) {
+    const er = d['extra_references'];
+    if (!Array.isArray(er) || !er.every((x): x is string => typeof x === 'string' && x.length > 0)) {
+      errors.push(`[${ctx}] extra_references: must be an array of non-empty strings`);
+    } else {
+      extra_references = [...er];
+    }
+  }
+
   if (errors.length > 0) return { ok: false, errors, data: null };
   return {
     ok: true,
     errors,
-    data: { id, title_th, vignette_th, action_budget, options, correct_diagnosis_id, correct_treatment_id, delay_outcomes, summary_points },
+    data: {
+      id, title_th, vignette_th, action_budget, options, correct_diagnosis_id, correct_treatment_id, delay_outcomes, summary_points,
+      ...(extra_references.length > 0 ? { extra_references } : {}),
+    },
   };
 }
 
