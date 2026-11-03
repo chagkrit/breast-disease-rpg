@@ -657,7 +657,17 @@
 - **เจ้าของตอบ:** (ก) เคส HR+ ถูกต้อง รับตามนี้; (ข) ยอมรับข้อความ diffuse microcalcification เป็นการตัดสินของเจ้าของ ไม่ต้องหา ref เพิ่ม; เจ้าของแจ้งแหล่ง: "NCCN guideline Absolute contraindication for BCS" (ข้อ diffuse suspicious/malignant-appearing microcalcifications) — **Claude ยังไม่ได้ตรวจเวอร์ชัน/หน้า NCCN** (ต้องล็อกอิน) จึงบันทึกเป็นแหล่งที่เจ้าของระบุ ไม่ใส่ในตัวเกม
 - **เสร็จ (ยืนยันแล้ว):** e2e เต็มชุด 83 passed / 17 skipped / 0 failed (6.4 นาที); unit 236; tsc ผ่าน; อัปเดต `docs/review/hr_positive_early.md` (เฉลยใหม่ + หมายเหตุแหล่ง). **ยังไม่ได้ commit/push; ยังไม่ได้อัปเดต `docs/drafts/cases/hr_positive_early.notes.md`; ลิงก์ทดลอง v17 ยังเป็นเวอร์ชันเก่า**
 - ไม่ได้เพิ่มตัวเลือก stereotactic biopsy (เจ้าของไม่ได้ขอ)
-### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 83 — แทนรอบ 82)
+### [เลิกใช้ — แทนด้วยรอบ 84] ข้อเสนอแนะ (รอบที่ 83)
 1. **เจ้าของ:** สั่ง commit การแก้เคส HR+ (Claude ไม่ commit เอง); ถ้าต้องการให้ทดลองเล่น → Claude สร้างลิงก์ v18
 2. **Claude (รอสั่ง):** อัปเดต notes ของเคส; push → deploy production (ต้องได้คำสั่งชัด)
 3. ค้างเดิม: ตรวจบน iPhone, สิทธิ์ textbook, เมนูใน logbook, final review
+
+## รอบที่ 84 (2026-11-03) — เจ้าของสั่ง "Commit and push" → เสร็จ (LIVE)
+- **commit `d8b1260`** (เฉพาะ `public/data/cases/hr_positive_early.json`, `tests/e2e/realCaseHrPositive.spec.ts`, `docs/review/hr_positive_early.md`, `handoff.md`) → push `build/threejs-v1` → `origin main` ด้วยโทเคน gh ของ chagkrit (บัญชี active ยังเป็น edusurgcmu; push ธรรมดาได้ "Repository not found")
+- **LIVE (ยืนยันแล้ว):** https://breast-disease-rpg.vercel.app HTTP 200 และ `/data/cases/hr_positive_early.json` มี diffuse microcalcifications แล้ว
+- **ไม่ได้ commit (ตั้งใจ):** รูป `production/qa/evidence/*.png` ที่ถูกเขียนทับจากการรัน e2e เต็มชุด (แสดงเป็น modified ใน git status — อย่า commit ปนกับงานเนื้อหา; ตัดสินใจแยกว่าจะ commit หรือ `git checkout` คืน); `prototypes/playtest/fibroadenoma-playtest-artifact.html` (untracked, v17 เก่า)
+- **ยังค้าง:** `docs/drafts/cases/hr_positive_early.notes.md` ยังเป็นของเดิม; ลิงก์ทดลอง Artifact v17 ล้าสมัย; NCCN ยังไม่ตรวจเวอร์ชัน/หน้า
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 84 — แทนรอบ 83)
+1. **เจ้าของ:** ลองเล่นเคส HR+ บนเว็บจริง (mammogram มี diffuse microcalcification; เลือก BCS = ตัวหลอก −40; mastectomy = ถูก)
+2. **เจ้าของตัดสิน:** รูป QA evidence ที่เปลี่ยน — commit แยก หรือคืนค่าเดิม
+3. **Claude (รอสั่ง):** อัปเดต notes ของเคส; สร้างลิงก์ทดลอง v18; เมนูใน logbook; final review; ตรวจ iPhone
