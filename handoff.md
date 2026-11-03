@@ -633,7 +633,31 @@
 - Vercel connector (MCP) ไม่มีสิทธิ์ team `surgery-cmu` → ใช้ Vercel CLI (`npx vercel@latest`, ล็อกอินไว้แล้วเป็น chagkritd-2093)
 - **ยังไม่ได้ทำ:** เพิ่มเมนูในเว็บ logbook-surgery-website (เจ้าของยังไม่ได้สั่ง — แนะนำเมนูลิงก์ไป https://breast-disease-rpg.vercel.app); ยังไม่ได้ final whole-branch review; ลิงก์ Artifact ทดลองเล่นยังอยู่ (v17)
 
-### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 81 — แทนรอบ 78)
+### [เลิกใช้ — แทนด้วยรอบ 82] ข้อเสนอแนะ (รอบที่ 81)
 1. **เจ้าของ:** เปิด https://breast-disease-rpg.vercel.app บนคอม + iPhone ลองครบ 5 เคส; ตัดสินเรื่องสิทธิ์ใช้เนื้อหา textbook เพราะเว็บเปิดสาธารณะแล้ว (ถ้าต้องการจำกัดผู้เข้า: Vercel Deployment Protection หรือย้ายไปหลังล็อกอินของ logbook)
 2. **Claude (รอสั่ง):** เพิ่มเมนูลิงก์ในเว็บ logbook-surgery-website (ต้องหา repo ของเว็บนั้นก่อน); final whole-branch review (opus) ; เคสมะเร็งชนิดอื่น
 - การแก้ไขต่อไป: commit + push ไป `origin main` = deploy production อัตโนมัติ — **push ทุกครั้งต้องได้คำสั่งเจ้าของ**
+
+## รอบที่ 82 (2026-11-03) — เจ้าของสั่ง: เคส HR+ ให้ Mammogram พบ diffuse microcalcification (ข้อห้าม BCS) + มีตัวหลอก BCS
+- **เจ้าของสั่ง:** "ปรับเคสมะเร็งเต้านม ให้ทำ Mammogram แล้วมี Diffuse microcalcification ซึ่งเป็นข้อห้ามในการทำ BCS และมีตัวหลอกทำ BCS ในตัวเลือก" — **Claude ตีความว่าหมายถึงเคส `hr_positive_early`** (เคสมะเร็งเต้านมเคสเดียวที่มีทางเลือก BCS; ยังไม่ได้ถามยืนยัน — ถ้าหมายถึงเคสอื่น/เคสใหม่ให้บอก)
+- **แก้แล้ว (ยังไม่ commit/push):** `public/data/cases/hr_positive_early.json`
+  - `od_diag_mammo`: เพิ่ม fine pleomorphic microcalcifications กระจายทั่วเต้านมขวา (diffuse) นอกเหนือก้อน spiculated 3 ซม.; ยัง **BI-RADS 5**; ตัดประโยค "ไม่พบหินปูนที่น่าสงสัย"
+  - `correct_treatment_id` = `tx_mastectomy_slnb_et` (required, p.845); `tx_bcs_slnb_rt_et` → **not_indicated (ตัวหลอกหลัก)**; คง `tx_bcs_no_rt` (not_indicated); แทน `tx_bcs_alnd`/`tx_bcs_no_et` ด้วย `tx_mastectomy_alnd` (851)/`tx_mastectomy_no_et` (839) (not_indicated); `tx_et_alone` เดิม — ตัวเลือกการรักษายังมี 6, ตัวเลือกรวม 27, required 9
+  - summary: แทนข้อ p.845 เดิมด้วย 2 ข้อ (BCS ทำได้เมื่อ clear margin + cosmesis; BCT = mastectomy ในแง่รอด)
+- **ไฟล์เทส:** `tests/e2e/realCaseHrPositive.spec.ts` (ทางถูก=mastectomy; ตัวหลอก BCS −40; BCS ไม่ฉายรังสี −40; CNB ก่อน US −20; mobile)
+- **ผลตรวจ (ยืนยันแล้ว):** tsc ผ่าน; unit 236/236; e2e HR+ 4/4 (Chromium+WebKit). ยังไม่ได้รัน e2e เต็มชุด
+- **ยังไม่ยืนยัน / ข้อควรระวัง:** ตำรา Sabiston บทนี้ (ตรวจ pdftotext) **ไม่มีประโยคระบุ "diffuse microcalcifications" เป็นข้อห้าม BCS โดยตรง** — ข้อความนี้เป็นการตัดสินทางคลินิกของเจ้าของ ผูกกับหลักหน้า 845 ("lumpectomy ... excised with clear margins and an acceptable cosmetic result") ไม่ใช่ quote จากตำรา; ควรให้ผู้ตรวจ PDF อิสระยืนยัน/เจ้าของยอมรับ (หรือเพิ่ม ref ภายนอก เช่น guideline NCCN/ASCO ที่ต้องตรวจ DOI ก่อน). ยังไม่ได้เพิ่มตัวเลือก stereotactic biopsy ยืนยันขอบเขตหินปูน (ไม่แต่ง) — ถามเจ้าของ
+- **ไฟล์เลิกใช้/ล้าสมัย:** `docs/review/hr_positive_early.md` และ `docs/drafts/cases/hr_positive_early.notes.md` ยังเป็นของเดิม (BCS ถูก); ลิงก์ Artifact ทดลอง v17 ยังเป็นเวอร์ชันเก่า
+### [เลิกใช้ — แทนด้วยรอบ 83] ข้อเสนอแนะ (รอบที่ 82)
+1. **เจ้าของ (ถามค้าง):** (ก) ยืนยันว่าเคสที่แก้คือ HR+ ไม่ใช่เคสใหม่ (ข) ยอมรับว่าไม่มี quote ตำราสำหรับ diffuse microcalcification หรือสั่งให้ผู้ตรวจ PDF/หา guideline มาอ้าง (ค) ต้องการตัวเลือกตรวจ stereotactic biopsy ของหินปูนหรือไม่
+2. **Claude (หลังเจ้าของตอบ):** รัน e2e เต็มชุด → อัปเดต review doc + notes → commit; สร้างลิงก์ทดลอง v18
+3. ค้างจากรอบ 81: ตรวจเกมบน iPhone, สิทธิ์ textbook (เว็บสาธารณะ), เมนูใน logbook, final review — **ห้าม push/deploy จนเจ้าของสั่ง** (push main = deploy production)
+
+## รอบที่ 83 (2026-11-03) — เจ้าของตอบรอบ 82: "รับไว้ตามนี้" + ระบุ NCCN
+- **เจ้าของตอบ:** (ก) เคส HR+ ถูกต้อง รับตามนี้; (ข) ยอมรับข้อความ diffuse microcalcification เป็นการตัดสินของเจ้าของ ไม่ต้องหา ref เพิ่ม; เจ้าของแจ้งแหล่ง: "NCCN guideline Absolute contraindication for BCS" (ข้อ diffuse suspicious/malignant-appearing microcalcifications) — **Claude ยังไม่ได้ตรวจเวอร์ชัน/หน้า NCCN** (ต้องล็อกอิน) จึงบันทึกเป็นแหล่งที่เจ้าของระบุ ไม่ใส่ในตัวเกม
+- **เสร็จ (ยืนยันแล้ว):** e2e เต็มชุด 83 passed / 17 skipped / 0 failed (6.4 นาที); unit 236; tsc ผ่าน; อัปเดต `docs/review/hr_positive_early.md` (เฉลยใหม่ + หมายเหตุแหล่ง). **ยังไม่ได้ commit/push; ยังไม่ได้อัปเดต `docs/drafts/cases/hr_positive_early.notes.md`; ลิงก์ทดลอง v17 ยังเป็นเวอร์ชันเก่า**
+- ไม่ได้เพิ่มตัวเลือก stereotactic biopsy (เจ้าของไม่ได้ขอ)
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 83 — แทนรอบ 82)
+1. **เจ้าของ:** สั่ง commit การแก้เคส HR+ (Claude ไม่ commit เอง); ถ้าต้องการให้ทดลองเล่น → Claude สร้างลิงก์ v18
+2. **Claude (รอสั่ง):** อัปเดต notes ของเคส; push → deploy production (ต้องได้คำสั่งชัด)
+3. ค้างเดิม: ตรวจบน iPhone, สิทธิ์ textbook, เมนูใน logbook, final review

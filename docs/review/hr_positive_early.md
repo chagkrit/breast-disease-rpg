@@ -7,7 +7,7 @@
 ## เฉลย (คำตอบที่ถูกต้องของเคสนี้)
 
 - การวินิจฉัยที่ถูกต้อง: มะเร็งเต้านมชนิดลุกลาม (invasive ductal carcinoma) ระยะเริ่มต้น ชนิด ER/PR บวก HER2 ลบ (หน้า 839)
-- การรักษาที่ถูกต้อง: ผ่าตัดสงวนเต้า (BCS) + sentinel node biopsy → ฉายรังสีเต้านม + ยาต้านฮอร์โมน (หน้า 858)
+- การรักษาที่ถูกต้อง (แก้ 2026-11-03): ผ่าตัดเต้านมออกทั้งเต้า (mastectomy) + sentinel node biopsy + ยาต้านฮอร์โมน (หน้า 845) เพราะ mammogram พบ diffuse microcalcifications = ข้อห้ามของ BCS
 
 ## เรื่องราวผู้ป่วย (ข้อความที่ผู้เล่นเห็นตอนเริ่ม)
 
@@ -71,3 +71,7 @@
    - ข้อความอ้างอิงจากตำรา: "an essential standard component in the surgical care of patients with early breast cancer and clinically negative nodes"
 10. มะเร็ง ER/PR บวก HER2 ลบ ระยะ T1–2 N0–1: ผ่าตัด แล้วให้ยาต้านฮอร์โมน และพิจารณาเคมีบำบัดตามอายุ ความเสี่ยง (รวมถึงขนาดก้อน) และ Oncotype DX recurrence score (หน้า 858)
    - ข้อความอ้างอิงจากตำรา: "Adjuvant endocrine therapy, with chemotherapy based on age and risk factors (including tumor size and Oncotype Dx recurrence score)"
+
+## หมายเหตุ 2026-11-03: ตัวหลอก BCS + diffuse microcalcifications
+- ตารางตัวเลือกด้านบนเป็นเวอร์ชันเก่า (ก่อนแก้) — **ให้ดูไฟล์เคสจริง** `public/data/cases/hr_positive_early.json` เป็นหลัก: ทางถูก = `tx_mastectomy_slnb_et`; ตัวหลอก BCS = `tx_bcs_slnb_rt_et`, `tx_bcs_no_rt`; ตัวหลอกอื่น = `tx_mastectomy_alnd`, `tx_mastectomy_no_et`, `tx_et_alone`
+- **แหล่งอ้างอิงข้อห้าม:** Sabiston หน้า 845 ไม่ระบุ "diffuse microcalcifications" โดยตรง (ระบุหลัก clear margins + acceptable cosmesis); เจ้าของระบุ **NCCN Breast Cancer guideline — absolute contraindication for BCS** (diffuse suspicious/malignant-appearing microcalcifications) — **ยังไม่ได้ตรวจเวอร์ชัน/หน้าของ NCCN** (เอกสารต้องล็อกอิน) ไม่ได้ใส่ในตัวเกม (เกมอ้างเฉพาะ Sabiston); เจ้าของตัดสินรับไว้ตามนี้

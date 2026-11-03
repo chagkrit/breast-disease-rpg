@@ -92,7 +92,7 @@ async function playPath(page: Page, tx: string, check?: () => Promise<void>, hoo
   await role(page, 'summary').waitFor({ timeout: 15_000 });
 }
 
-test('hr_positive_early: correct path +100 no delay; mastectomy also +100; wrong plan -40; CNB before US out of order -20; textbook reference only in summary', async ({ page }, info) => {
+test('hr_positive_early: correct path (mastectomy, diffuse microcalcifications) +100 no delay; BCS decoy -40; BCS no RT -40; CNB before US out of order -20; textbook reference only in summary', async ({ page }, info) => {
   const p = info.project.name;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -101,7 +101,7 @@ test('hr_positive_early: correct path +100 no delay; mastectomy also +100; wrong
   await startCase(page, `02-rules-${p}`);
   await settle(page);
   await shot(page, `03-case-${p}`);
-  await playPath(page, 'tx_bcs_slnb_rt_et', () => noPageRefs(page), {
+  await playPath(page, 'tx_mastectomy_slnb_et', () => noPageRefs(page), {
     onPalpate: async () => {
       await settle(page);
       await shot(page, `04-palpation-${p}`);
@@ -115,11 +115,11 @@ test('hr_positive_early: correct path +100 no delay; mastectomy also +100; wrong
   await expect(role(page, 'textbook-ref')).toContainText('doi:10.1016/B978-0-443-12434-1.00077-X');
   await shot(page, `05-summary-${p}`);
 
-  // Run 2: mastectomy + SLNB + endocrine therapy is textbook-acceptable -> +100
+  // Run 2: owner 2026-11-03 — diffuse microcalcifications = BCS contraindicated; the BCS decoy -> reason, -40
   await restart(page);
-  await playPath(page, 'tx_mastectomy_slnb_et');
-  await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
-  await expect(role(page, 'reason')).toHaveCount(0);
+  await playPath(page, 'tx_bcs_slnb_rt_et');
+  await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]40/);
+  await expect(role(page, 'reason')).toContainText('ผ่าตัดสงวนเต้า (BCS)');
   await shot(page, `06-summary-mastectomy-${p}`);
 
   // Run 3: BCS without radiotherapy (not_indicated) -> reason, -40
@@ -142,7 +142,7 @@ test('hr_positive_early: correct path +100 no delay; mastectomy also +100; wrong
   await group(page, 'วินิจฉัย').click();
   await pick(page, 'dx_idc_hr_pos');
   await group(page, 'รักษา').click();
-  await pick(page, 'tx_bcs_slnb_rt_et');
+  await pick(page, 'tx_mastectomy_slnb_et');
   await role(page, 'summary').waitFor({ timeout: 15_000 });
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]20/);
   await expect(role(page, 'reason')).toContainText('ทำผิดลำดับ');
@@ -203,7 +203,7 @@ test('hr_positive_early on 390x844: menu never covers HUD/log; bubbles never blo
   await check();
   await settle(page);
   await shot(page, `10-mobile-case-initial-${p}`);
-  await playPath(page, 'tx_bcs_slnb_rt_et', check, {
+  await playPath(page, 'tx_mastectomy_slnb_et', check, {
     onTreatmentMenu: async () => {
       await settle(page);
       const o = await page.evaluate(() => {
