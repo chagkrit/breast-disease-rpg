@@ -677,6 +677,22 @@
 - **ผลตรวจ (ยืนยันแล้ว):** tsc ผ่าน; unit 239/239 (+3 เทสใหม่: loader, session, summary); e2e HR+ 4/4 (Chromium+WebKit). ยังไม่ได้รัน e2e เต็มชุดหลังแก้ (แก้ UI สรุป — เสี่ยงต่ำ)
 - **ข้อควรทราบ:** เลือก BCS ยังโดนโทษ delay ด้วย → หน้าสรุปแสดงทั้ง `delay` ("ลุกลามต่อมน้ำเหลือง" ตามที่เจ้าของกำหนดรอบ 79) และ `consequence` (กลับเป็นซ้ำ) ซ้อนกัน — ถามเจ้าของว่าต้องการให้ BCS แสดงเฉพาะ recurrence หรือไม่
 - ไฟล์ QA evidence png ยังเปลี่ยนค้าง (ดูรอบ 84)
-### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 85 — แทนรอบ 84)
+### [เลิกใช้ — แทนด้วยรอบ 86] ข้อเสนอแนะ (รอบที่ 85)
 1. **เจ้าของ:** ดูหน้าสรุปตอนเลือก BCS (ลองในเครื่อง/ลิงก์ v18); ตอบเรื่อง delay ซ้อน consequence; สั่ง commit/push (push main = deploy)
 2. **Claude (รอสั่ง):** รัน e2e เต็มชุด → commit+push; สร้างลิงก์ v18; อัปเดต notes
+
+## รอบที่ 86 (2026-11-03) — เจ้าของสั่ง "Commit and push" (รอบ 85) → เสร็จ (LIVE)
+- e2e เต็มชุด 83 passed / 17 skipped / 0 failed; build + check:dist OK; commit `5ece044` → push main (ใช้โทเคน gh ของ chagkrit); LIVE ยืนยัน: `/data/cases/hr_positive_early.json` มี `consequence` 2 จุด
+- ไม่ได้ commit: รูป `production/qa/evidence/*.png` (เปลี่ยนจาก e2e) และ `prototypes/playtest/fibroadenoma-playtest-artifact.html` (v17 เก่า); `handoff.md` รอบ 86 นี้ยังไม่ commit
+- ค้าง: เจ้าของยังไม่ตอบเรื่อง delay ซ้อน consequence (BCS แสดงทั้ง lymph node metastasis + recurrence); notes ของเคสยังเป็นของเดิม; NCCN ยังไม่ตรวจเวอร์ชัน/หน้า
+### [เลิกใช้ — แทนด้วยรอบ 87] ข้อเสนอแนะ (รอบที่ 86)
+1. **เจ้าของ:** ลองเลือก BCS บนเว็บจริงดูหน้าสรุป; ตอบเรื่อง delay ซ้อน consequence; ตัดสินรูป QA evidence (commit แยก/คืนค่า)
+2. **Claude (รอสั่ง):** สร้างลิงก์ทดลอง v18; อัปเดต notes; เมนูใน logbook; final review
+
+## รอบที่ 87 (2026-11-03) — เจ้าของ: "BCS แสดงเฉพาะ recurrence commit and push, deploy" → เสร็จ
+- เจ้าของตอบ (ปิดคำถามค้างรอบ 86): เลือก BCS แสดงเฉพาะผลเสีย recurrence — ซ่อนข้อความ delay ทั่วไปเมื่อมี `consequence` (`src/ui/summaryScreen.ts`; delay_steps/เสถียรภาพ/XP ยังคำนวณเหมือนเดิม); เทสใหม่ unit + e2e (`delay` count 0 ตอนเลือก BCS)
+- ผลตรวจ: tsc ผ่าน; unit 240/240; build+check:dist OK; e2e HR+ 4/4 (e2e เต็มชุดรอบก่อน 83 ผ่าน — รอบนี้แก้เฉพาะเงื่อนไข UI ที่เกิดเฉพาะเคส HR+)
+- commit+push main = deploy production (ดูผล LIVE ในข้อความตอบเจ้าของ/รอบถัดไป)
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 87 — แทนรอบ 86)
+1. **เจ้าของ:** ลองเคส HR+ บนเว็บจริง; ตัดสินรูป QA evidence (commit แยก/คืนค่า)
+2. **Claude (รอสั่ง):** ลิงก์ทดลอง v18; อัปเดต notes; เมนูใน logbook; final review; ตรวจ NCCN เวอร์ชัน/หน้า

@@ -69,6 +69,12 @@ describe('mountSummary', () => {
     expect(q('consequence')?.textContent).toContain('หน้า 845');
   });
 
+  it('hidesGenericDelayTextWhenAnOptionConsequenceIsShown', () => {
+    mountSummary(root, data(), outcome({ delay_steps: 1, delay_text_th: 'ล่าช้ามาก', consequences: [{ text_th: 'กลับเป็นซ้ำ', source_page: 845 }] }), 100, 1, () => {}, () => {});
+    expect(q('delay')).toBeNull();
+    expect(q('consequence')?.textContent).toContain('กลับเป็นซ้ำ');
+  });
+
   it('showsXpLevelAndResult', () => {
     mountSummary(root, data(), outcome({ xp_delta: 100 }), 340, 2, () => {}, () => {});
     expect(q('xp-delta')?.textContent).toContain('+100');

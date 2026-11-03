@@ -45,7 +45,8 @@ export function mountSummary(
   );
   panel.append(stats);
 
-  if (outcome.delay_steps > 0) panel.append(el('p', 'mn-delay', 'delay', outcome.delay_text_th));
+  // owner 2026-11-03: a choice with its own consequence (e.g. BCS decoy -> local recurrence) shows only that, not the generic delay text
+  if (outcome.delay_steps > 0 && outcome.consequences.length === 0) panel.append(el('p', 'mn-delay', 'delay', outcome.delay_text_th));
   for (const c of outcome.consequences) {
     const p = el('p', 'mn-delay', 'consequence');
     p.append(el('span', '', undefined, c.text_th), ' ', el('small', 'cs-page', undefined, `หน้า ${c.source_page}`));
