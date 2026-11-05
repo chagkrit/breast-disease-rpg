@@ -97,6 +97,10 @@
 /* Phones (owner 2026-11-01, iPhone screenshot): the log button sat on the patient's head — park it bottom-left, level with the menu toggle. */
 @media (max-width: 899px) { .cs-root .cs-log-btn { top: auto; right: auto; left: 12px; bottom: calc(var(--cs-bottom-h, 170px) + 8px); min-height: 40px; } }
 @media (max-width: 899px) { .cs-bottom.cs-collapsed > .cs-groups, .cs-bottom.cs-collapsed > .cs-opts { display: none !important; } }
+/* Phones (owner 2026-11-05, iPhone: options list would not scroll): the scrolling options box itself must receive touches,
+   otherwise a swipe on the gaps between buttons falls through to the canvas (touch-action:none → orbit) and iOS may not scroll
+   a pointer-events:none box at all. Only .cs-opts — .cs-bottom stays click-through so 3D drags still work above the buttons. */
+@media (max-width: 899px) { .cs-opts { pointer-events: auto; touch-action: pan-y; } }
 
 /* Wide screens (owner 2026-11-01): the whole in-case menu is a right-side panel so the patient is
    visible head to legs. Width = --cs-panel-w (set from src/scene/viewInset.ts); 900px must match WIDE_MIN_PX (unit-tested). */

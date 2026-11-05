@@ -711,3 +711,28 @@
 ### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 89 — แทนรอบ 88)
 1. **เจ้าของ:** ดูผลในเกม; สั่ง commit/push (push main = deploy); ส่งภาพ/ path หน้า NCCN เพื่อเติมรหัสหน้า
 2. **Claude (รอสั่ง):** commit+push; ลิงก์ทดลอง v18; notes; final review
+
+## รอบที่ 90 (2026-11-05) — เจ้าของแจ้ง: "iPhone ไม่สามารถเลื่อนไปดูตัวเลือกได้" → วินิจฉัยแล้ว ยังไม่แก้โค้ด
+- **งานที่ทำ (ยืนยันแล้วจากการวัด WebKit 390x844 isMobile+hasTouch, เคส hr_positive_early):** `.cs-opts` สูง 186px แต่ scrollHeight 382 (ต้องเลื่อน), `.cs-bottom` และ `.cs-opts` มี computed `pointer-events:none`; `elementFromPoint` ตรงช่องว่างระหว่างปุ่มคืน CANVAS (canvas มี `touch-action:none` + orbit ด้วย pointer events); `.cs-root` เป็น pointer-events:none และเปิด auto เฉพาะปุ่ม/.cs-result/.cs-chip/.cs-notice (`src/ui/styles.css` บรรทัด 26; บรรทัดเปิด auto ของ `.cs-bottom` มีเฉพาะ ≥900px บรรทัด 107)
+- **สมมติฐานราก (ยังไม่ยืนยันบน iPhone จริง — Playwright จำลองการสัมผัสเลื่อนของ iOS ไม่ได้):** scroll container ที่เป็น pointer-events:none ทำให้ iOS ไม่ใช้เป็นเป้าเลื่อน/ลากบนช่องว่างตกไป canvas (orbit)
+- **ข้อเสนอแก้ (ยังไม่ทำ):** ใน `@media (max-width:899px)` ให้ `.cs-bottom,.cs-opts {pointer-events:auto}` + `.cs-opts {touch-action:pan-y; overscroll-behavior:contain}`; เสี่ยงที่ต้องดู: บัง orbit ลากบริเวณเมนู
+- **เอเจนต์:** สั่ง opus ตรวจอิสระ (อ่านอย่างเดียว) — ผลจะแจ้งเมื่อเสร็จ ไม่มีไฟล์ผลลัพธ์ในโปรเจกต์ (ผลอยู่ในแชต; สร้างใหม่ได้โดยสั่งตรวจ styles.css/caseScreen.ts/examRoom.ts ซ้ำ)
+- ลบไฟล์วินิจฉัยชั่วคราว `tests/e2e/zz_diag_scroll.spec.ts` แล้ว (ไม่ได้ commit)
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 90 — แทนรอบ 89 ที่ยังค้างรอ commit/push)
+1. **Claude:** รอผล opus → แก้ CSS ตามที่ผ่านการตรวจ → เพิ่มเทส e2e (hit-test ช่องว่างใน .cs-opts ต้องไม่ใช่ CANVAS ที่ 390x844) → รัน e2e เต็มชุด
+2. **เจ้าของ:** ทดสอบบน iPhone จริงหลัง deploy; สั่ง commit/push (push main = deploy) — รอบ 89 (NCCN ref) ยังไม่ commit/push ด้วยเช่นกัน
+3. ค้างเดิม: รูป QA evidence, notes เคส, ลิงก์ทดลอง v18, เมนูใน logbook, final review
+- **สถานะ:** เจ้าของสั่งให้ใช้ opus ตรวจงาน (2026-11-05) — กำลังรอผล
+
+## รอบที่ 91 (2026-11-05) — แก้ตัวเลือกเลื่อนไม่ได้บน iPhone (แก้แล้ว ยังไม่ commit/push)
+- **ผล opus ตรวจอิสระ (เจ้าของสั่ง "use opus ตรวจงาน"):** เห็นด้วยกับสาเหตุ (ช่องว่างใน `.cs-opts` ที่เป็น pointer-events:none ตกไป canvas ที่ `touch-action:none`; อาจรวมกรณี iOS ไม่เลื่อน container ที่เป็น pointer-events:none ด้วย — ยังไม่ยืนยัน) แต่ **ค้านข้อเสนอให้ `.cs-bottom` เป็น auto** (จะบัง orbit ทั้งครึ่งล่างจอ) → แก้เฉพาะ `.cs-opts`; แนะ drop `-webkit-overflow-scrolling` และไม่ใส่ `overscroll-behavior:contain`
+- **แก้แล้ว:** `src/ui/styles.css` ท้ายกลุ่ม phone media (หลังบรรทัด ~99): `@media (max-width:899px){ .cs-opts{pointer-events:auto; touch-action:pan-y;} }` (≥900px ไม่เปลี่ยน)
+- **เทสใหม่:** `tests/e2e/optionsScrollPhone.spec.ts` (390x844 hit-test ช่องว่างใน options ต้องไม่ใช่ CANVAS + เป็น scroll container + screenshot `production/qa/evidence/phone-options-scrolled-<project>.png`); **red/green ยืนยัน:** ล้มเมื่อถอด CSS ออก ผ่านเมื่อมี
+- **ผลตรวจ (ยืนยันแล้ว):** layoutPhone + optionsScrollPhone + realCaseHrPositive ผ่าน 12/12 (chromium+webkit). ยังไม่ได้รัน e2e เต็มชุด/unit/tsc หลังแก้
+- **ยังไม่ยืนยัน:** การเลื่อนด้วยนิ้วบน iPhone จริง (Playwright จำลองไม่ได้)
+- **ข้อเสนอที่ opus ให้แต่ยังไม่ทำ (ต้องถามเจ้าของ):** ทำให้ `.cs-opts` เป็น scroll box เดียว (ลด nested scroll; `.cs-bottom` overflow4px) + แถบ fade บอกว่ามีตัวเลือกด้านล่าง (iOS ซ่อน scrollbar) — ตัวเลือก 4 จาก 7 อยู่นอกจอ ผู้เล่นอาจไม่รู้ว่าเลื่อนได้
+- **ไฟล์:** `src/ui/styles.css` (แก้), `tests/e2e/optionsScrollPhone.spec.ts` (ใหม่); handoff รอบ 90 เป็นการวินิจฉัย — ถูกแทนด้วยรอบนี้
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 91 — แทนรอบ 90)
+1. **Claude (รอสั่ง):** รัน e2e เต็มชุด + unit + tsc → commit รอบ 89 (NCCN ref) + รอบ 91 แยก commit → push (= deploy production ต้องได้คำสั่ง)
+2. **เจ้าของ:** หลัง deploy ลองเลื่อนตัวเลือกบน iPhone จริง; ตอบว่าต้องการ fade cue / scroll box เดียวหรือไม่
+3. ค้างเดิม: รูป QA evidence ที่เปลี่ยนจาก e2e (อย่า commit ปนกับงานเนื้อหา), notes เคส, ลิงก์ทดลอง v18, เมนูใน logbook, final review
