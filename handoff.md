@@ -736,3 +736,11 @@
 1. **Claude (รอสั่ง):** รัน e2e เต็มชุด + unit + tsc → commit รอบ 89 (NCCN ref) + รอบ 91 แยก commit → push (= deploy production ต้องได้คำสั่ง)
 2. **เจ้าของ:** หลัง deploy ลองเลื่อนตัวเลือกบน iPhone จริง; ตอบว่าต้องการ fade cue / scroll box เดียวหรือไม่
 3. ค้างเดิม: รูป QA evidence ที่เปลี่ยนจาก e2e (อย่า commit ปนกับงานเนื้อหา), notes เคส, ลิงก์ทดลอง v18, เมนูใน logbook, final review
+
+## รอบที่ 92 (2026-11-05) — เจ้าของสั่ง "commit and push" → เสร็จ (LIVE)
+- commit `86f0752` (styles.css, tests/e2e/optionsScrollPhone.spec.ts, handoff.md, รูป evidence `phone-options-scrolled-{chromium,webkit}.png`) → push `build/threejs-v1` → `origin main` ด้วยโทเคน gh ของ chagkrit; LIVE ยืนยัน: CSS production `/assets/index-Bn87vro_.css` มี `touch-action:pan-y`
+- ตรวจก่อน push: tsc ผ่าน; unit 242/242; build+check:dist OK; e2e phone/HR+ 12/12. **ไม่ได้รัน e2e เต็มชุด** (เจ้าของสั่ง push เลย)
+- ไม่ได้ commit (ตั้งใจ): รูป QA evidence ที่เปลี่ยนจาก e2e, `prototypes/playtest/fibroadenoma-playtest-artifact.html`
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 92 — แทนรอบ 91)
+1. **เจ้าของ:** ลองเลื่อนตัวเลือกบน iPhone จริงที่ https://breast-disease-rpg.vercel.app (ถ้ายังเลื่อนไม่ได้ แจ้ง Claude → ขั้นถัดไปคือทำ `.cs-opts` เป็น scroll box เดียว); ตอบว่าต้องการแถบ fade บอกว่ามีตัวเลือกให้เลื่อนไหม
+2. **Claude (รอสั่ง):** fade cue / scroll box เดียว; รัน e2e เต็มชุด; ค้างเดิม: จัดการรูป QA evidence, notes เคส, ลิงก์ทดลอง v18, เมนูใน logbook, final review
