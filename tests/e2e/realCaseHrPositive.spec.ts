@@ -131,7 +131,18 @@ test('hr_positive_early: correct path (mastectomy, diffuse microcalcifications) 
   await playPath(page, 'tx_bcs_no_rt');
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]40/);
   await expect(role(page, 'reason')).toHaveCount(1);
+  // owner 2026-11-05: BCS without RT shows recurrence from BOTH the diffuse calcifications and the omitted radiotherapy
+  await expect(role(page, 'consequence')).toContainText('ไม่ฉายรังสีหลัง BCS');
+  await expect(role(page, 'consequence')).toContainText('หน้า 855');
+  await expect(role(page, 'delay')).toHaveCount(0);
   await shot(page, `07-summary-wrong-plan-${p}`);
+
+  // Run 3b: mastectomy + ALND (over-treatment) shows its own consequence (lymphedema/numbness/pain), not the generic lymph-node delay (owner 2026-11-05)
+  await restart(page);
+  await playPath(page, 'tx_mastectomy_alnd');
+  await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]40/);
+  await expect(role(page, 'consequence')).toContainText('แขนบวม (lymphedema)');
+  await expect(role(page, 'delay')).toHaveCount(0);
 
   // Run 4: US-guided CNB BEFORE the ultrasound -> out-of-order message, -20, reason shown in the summary
   await restart(page);

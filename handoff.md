@@ -763,3 +763,13 @@
 1. **เจ้าของ:** ลองลิงก์ v18 + เล่นเคส HR+ เลือก BCS ดูหน้าสรุป; ตอบ (ก) จะให้ข้อความล่าช้าแสดงกับตัวหลอก ALND ไหม (แนะนำ: ให้ ALND/ไม่ให้ยาต้านฮอร์โมน มี consequence ของตัวเองแทน), (ข) เพิ่มคำว่างดฉายรังสีใน consequence ของ `tx_bcs_no_rt` ไหม
 2. **เจ้าของสั่ง push** เมื่อพร้อม (push main = deploy; มี commit ในเครื่อง 3–4 อัน: เอกสาร handoff 92/93, งานรอบ 94, รูป QA) — ก่อน push ควรรัน `npm run build && npm run check:dist`
 3. **Claude (รอสั่ง):** เมนูลิงก์ไป breast-disease-rpg.vercel.app ใน logbook (ต้องหา repo ก่อน); fade cue; แก้ข้อ (ง)(จ)(ฉ) ของ opus (เล็ก ไม่กระทบผู้เล่น); ตรวจรหัสหน้า NCCN เมื่อเจ้าของส่ง PDF
+
+## รอบที่ 95 (2026-11-05) — เจ้าของตัดสิน: "ALND: ควร, BCS เพิ่ม, Push เลย"
+- **เจ้าของตัดสิน (ตอบคำถามรอบ 94):** (ก) ตัวหลอก ALND ให้มีผลเสียของตัวเองแทนข้อความล่าช้า "ลุกลามต่อมน้ำเหลือง" — ควร; (ข) ผลเสียของ BCS ไม่ฉายรังสีให้เพิ่มเรื่องงดฉายรังสี; (ค) push เลย
+- **แก้แล้ว (`public/data/cases/hr_positive_early.json`):** `tx_mastectomy_alnd` เพิ่ม consequence "ภาวะแทรกซ้อนระยะยาวจาก ALND ที่ไม่จำเป็น: แขนบวม (lymphedema) ชา ปวดเรื้อรัง — พบน้อยลงมากเมื่อทำ SLNB แทน" หน้า 851 (ตรวจตำราด้วย pdftotext แล้ว: "Long-term morbidity, including lymphedema, numbness, and chronic pain, is greatly reduced" หลัง SLND เทียบ ALND); `tx_bcs_no_rt` consequence = recurrence จากหินปูนกระจาย (845) + จากไม่ฉายรังสีหลัง BCS (855 "adjuvant irradiation of the breast has been conclusively demonstrated to reduce the probability of a breast recurrence"); ตัวเลือกที่มี consequence ตอนนี้ 3: `tx_bcs_slnb_rt_et`, `tx_bcs_no_rt`, `tx_mastectomy_alnd`
+- **ยังแสดงข้อความล่าช้าเดิม (ยังไม่ได้ตัดสิน):** `tx_mastectomy_no_et`, `tx_et_alone` และการวินิจฉัยผิด — ถ้าเจ้าของต้องการให้มี consequence ของตัวเอง (เช่น กลับเป็นซ้ำ/แพร่กระจายเมื่อไม่ได้ยาต้านฮอร์โมน) ให้สั่ง
+- **เทส:** `tests/e2e/realCaseHrPositive.spec.ts` เพิ่ม assert Run 3 (consequence มี "ไม่ฉายรังสีหลัง BCS" + "หน้า 855", ไม่มี delay) และ Run 3b (ALND: -40, consequence "แขนบวม (lymphedema)", ไม่มี delay); ผ่าน chromium+webkit; tsc ผ่าน; unit 242/242
+- `docs/review/hr_positive_early.md` สร้างใหม่แล้ว + หมายเหตุแหล่งอ้างอิงคืนท้ายไฟล์
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 95 — แทนรอบ 94)
+1. **เจ้าของ:** ลองเลือก ALND และ BCS ไม่ฉายรังสีบนเว็บจริงดูหน้าสรุป; ตัดสินว่า `tx_mastectomy_no_et` / `tx_et_alone` ควรมี consequence ของตัวเองไหม
+2. **Claude (รอสั่ง):** ลิงก์ logbook (ต้องหา repo + ได้คำสั่ง); fade cue (เจ้าของยังไม่ตอบ); ข้อ (ง)(จ)(ฉ) ของ opus (เล็ก); ตรวจรหัสหน้า NCCN เมื่อเจ้าของส่ง PDF
