@@ -1,5 +1,13 @@
 # บันทึกสำหรับเจ้าของ: ร่างเคสมะเร็งเต้านมระยะเริ่มต้นชนิด HR+ / HER2− (`hr_positive_early`) — ฉบับแก้ 2b (เจ้าของอนุมัติ 2026-11-02)
 
+> ## ⚠ ฉบับแก้ 3 (2026-11-03 ถึง 11-05, รอบ handoff 82–89) — **ทับเนื้อหาด้านล่างที่ขัดกัน (เฉพาะ BCS/mammogram/ผลเสีย/อ้างอิง)**
+> เนื้อหาปัจจุบันอยู่ที่ `public/data/cases/hr_positive_early.json` (commit `d8b1260`, `5ece044`, `88e98c7`, `83a8fb3`); เอกสารตรวจ `docs/review/hr_positive_early.md` อัปเดตแล้ว
+> 1. **เจ้าของสั่ง:** mammogram พบ fine pleomorphic microcalcifications กระจายทั่วเต้านมขวา (diffuse) นอกจากก้อน spiculated 3 ซม. (ยัง BI-RADS 5) → เป็นข้อห้ามสัมบูรณ์ของ BCS
+> 2. **เฉลยใหม่:** `correct_treatment_id` = `tx_mastectomy_slnb_et` (required, หน้า 845); `tx_bcs_slnb_rt_et` = not_indicated (ตัวหลอกหลัก); `tx_bcs_no_rt` = not_indicated; `tx_bcs_alnd`/`tx_bcs_no_et` ถูกแทนด้วย `tx_mastectomy_alnd` (851) / `tx_mastectomy_no_et` (839) เป็น not_indicated — **ข้อ 0 ข้อ 4 และตารางด้านล่างที่ระบุ BCS = required ล้าสมัย**
+> 3. **แหล่งของข้อห้าม:** ตำรา Sabiston บทนี้ไม่มีประโยคระบุ diffuse microcalcification เป็นข้อห้าม BCS โดยตรง — เป็นการตัดสินของเจ้าของ อิง NCCN Breast Cancer Version 9.2026 (22 ต.ค. 2026) ที่เจ้าของระบุ; **ยังไม่ตรวจรหัสหน้า/ถ้อยคำต้นฉบับ NCCN** (ต้องล็อกอิน) จึงไม่ใส่เลขหน้า/quote ในเกม
+> 4. **กลไกใหม่:** `consequence {text_th, source_page}` ต่อตัวเลือก (BCS ตัวหลอกแสดง "ผลเสีย: มะเร็งกลับเป็นซ้ำที่เต้านมข้างเดิม" และซ่อนข้อความ delay ทั่วไป) และ `extra_references` ระดับเคส (แสดง ref NCCN ในหน้าสรุป)
+> 5. **ยังไม่ได้เพิ่ม:** ตัวเลือก stereotactic biopsy ยืนยันขอบเขตหินปูน (เจ้าของไม่ได้ขอ)
+
 **เจ้าของอนุมัติ 2026-11-02** — ย้ายไฟล์เคสไป `public/data/cases/hr_positive_early.json` และใส่ใน `public/data/cases/index.json` แล้ว (ไม่แก้เนื้อหาทางการแพทย์; บรรทัด "สถานะ" ด้านล่างเป็นของเดิมก่อนอนุมัติ); ไฟล์นี้เก็บเป็นบันทึกประกอบ
 
 **สถานะ:** ฉบับแก้ 2 (2026-11-02, ตามการตัดสินของเจ้าของ + ข้อเสนอของผู้ตรวจ PDF) — รอเจ้าของอนุมัติขั้นสุดท้าย; เกมยังโหลดเคสนี้ไม่ได้ (ยังไม่อยู่ใน `public/data/cases/` และ `index.json`)

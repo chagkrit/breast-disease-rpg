@@ -74,6 +74,18 @@ export function renderReviewSheet(data: CaseData): string {
     data.delay_outcomes.forEach((d, i) => L.push(`${i + 1}. ${d.text_th} (หน้า ${d.source_page})`));
   }
   L.push('');
+  // Option-specific bad outcomes and extra (non-textbook) references are shown to players in the summary, so the owner must see them here too.
+  const withConsequence = data.options.filter((o) => o.consequence !== undefined);
+  if (withConsequence.length > 0) {
+    L.push('## ผลเสียเฉพาะตัวเลือก (แสดงในหน้าสรุปแทนข้อความล่าช้าทั่วไป)', '');
+    for (const o of withConsequence) L.push(`- ${cell(o.label_th)}: ${cell(o.consequence!.text_th)} (หน้า ${o.consequence!.source_page})`);
+    L.push('');
+  }
+  if ((data.extra_references ?? []).length > 0) {
+    L.push('## แหล่งอ้างอิงเพิ่มเติม (นอกตำรา แสดงใต้อ้างอิงตำราในหน้าสรุป)', '');
+    for (const r of data.extra_references ?? []) L.push(`- ${r}`);
+    L.push('');
+  }
   L.push('## สรุปที่ผู้เล่นจะเห็น', '');
   data.summary_points.forEach((s, i) => {
     L.push(`${i + 1}. ${s.text_th} (หน้า ${s.source_page})`);

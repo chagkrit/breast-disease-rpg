@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 const EVIDENCE = fileURLToPath(new URL('../../production/qa/evidence', import.meta.url));
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-test('phone: options list receives touches in its gaps and scrolls; menu above it stays click-through', async ({ page }, info) => {
+test('phone: options list receives touches in its gaps and scrolls; .cs-bottom padding stays click-through', async ({ page }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
@@ -44,6 +44,15 @@ test('phone: options list receives touches in its gaps and scrolls; menu above i
   expect(r.gapPoints).toBeGreaterThan(0);
   expect(r.gapOnCanvas, 'gaps inside the options box must not fall through to the canvas').toBe(0);
   expect(r.touchAction).toBe('pan-y');
+
+  // .cs-bottom itself must stay click-through (3D orbit drags work over its padding); only .cs-opts catches touches
+  const bottomHit = await page.evaluate(() => {
+    const b = (document.querySelector('.cs-bottom') as HTMLElement).getBoundingClientRect();
+    const hit = document.elementFromPoint(b.left + 3, b.top + b.height / 2); // left padding strip, no child there
+    return { tag: hit?.tagName ?? 'null', cls: (hit as HTMLElement | null)?.className ?? '', bottomPe: getComputedStyle(document.querySelector('.cs-bottom')!).pointerEvents };
+  });
+  expect(bottomHit.bottomPe).toBe('none');
+  expect(bottomHit.tag, `left padding of .cs-bottom hit ${bottomHit.cls}`).toBe('CANVAS');
 
   // the list is a real scroll container (programmatic scroll; a real iOS touch swipe still needs a device check)
   const top = await page.evaluate(() => {

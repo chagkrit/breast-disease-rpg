@@ -66,7 +66,7 @@
 } }
 </script>
 <canvas id="scene"></canvas>
-<div class="banner">ทดลองเล่น: เคสที่เจ้าของอนุมัติแล้ว 5 เคส (2026-11-02) · มีตัวหลอกที่หัก XP · หน้าอ้างอิงแสดงเฉพาะหน้าสรุป</div>
+<div class="banner">ทดลองเล่น: เคสที่เจ้าของอนุมัติแล้ว 5 เคส (2026-11-05) · มีตัวหลอกที่หัก XP · หน้าอ้างอิงแสดงเฉพาะหน้าสรุป</div>
 <div id="loading">กำลังโหลดห้องตรวจ…</div>
 
 <div class="hud hidden" id="hud">
@@ -114,11 +114,13 @@
   <div class="card">
     <h2>สรุปเคส</h2>
     <p id="sumLine"></p>
+    <div id="sumConseq"></div>
     <div id="sumReasonsWrap"><b>ตัดสินใจที่ทำให้เสียคะแนน/ล่าช้า</b><ul id="sumReasons"></ul></div>
     <b>ประเด็นสำคัญจาก textbook</b>
     <ul id="sumPoints"></ul>
     <b>อ้างอิง</b>
     <p id="sumRef" class="ref"></p>
+    <div id="sumExtraRef" class="ref"></div>
     <div class="pick"><button id="replay">เล่นเคสนี้ซ้ำ</button><button id="otherCase">เลือกเคสอื่น</button></div>
   </div>
 </div>
@@ -297,7 +299,7 @@ let OPTS = CASE.options;
 const byId = (id) => OPTS.find(o => o.id === id);
 let st;
 function reset() {
-  st = { chosen:new Set(), budget:CASE.action_budget, delay:0, pen:0, reasons:[], dxOk:false, txOk:false, done:false, orderPen:new Set() };
+  st = { chosen:new Set(), budget:CASE.action_budget, delay:0, conseq:[], pen:0, reasons:[], dxOk:false, txOk:false, done:false, orderPen:new Set() };
   resetOrbitNow(); $('viewHint').classList.remove('hidden');
   markers.clear(); setResult(`<b>${CASE.vignette_th}</b>`); refreshOpts(); hud();
   st.log = []; $('dBubble').classList.add('hidden'); $('pBubble').classList.add('hidden');
@@ -324,6 +326,7 @@ function choose(o) {
   else if (o.stage === 'treatment') { st.txOk = o.id === CASE.correct_treatment_id || o.tag === 'acceptable'; if (o.tag === 'not_indicated') pen(T.wrong_tx, 'การรักษาไม่เหมาะสม: ', o); finish(); }
   else if (o.tag === 'not_indicated') pen(T.not_indicated, 'ไม่ควรทำ: ', o);
   if (!st.done && st.budget <= 0) { const tx = byId(CASE.correct_treatment_id); st.delay += 1; st.reasons.push({ text: BUDGET_OUT + (tx?.label_th ?? ''), page: tx?.source_page ?? 0 }); finish(); }
+  if (o.consequence) st.conseq.push(o.consequence);
   st.log.push(o);
   if (o.stage === 'history') {
     $('dBubble').innerHTML = '<span class="who">คุณหมอ</span>'; $('dBubble').append(o.label_th); $('dBubble').classList.remove('hidden');
@@ -369,8 +372,10 @@ function refreshOpts() {
 for (const [s, label] of GROUPS) { const b = document.createElement('button'); b.textContent = label; b.dataset.s = s; b.onclick = () => { curStage = s; refreshOpts(); }; $('groups').appendChild(b); }
 function showSummary() {
   $('sumLine').textContent = `XP ${st.xp >= 0 ? '+' : ''}${st.xp} · ล่าช้า ${st.delay} ขั้น · เสถียรภาพ ${stability()}` +
-    (st.delay ? ' · ผลของความล่าช้า: ' + ((CASE.delay_outcomes || []).length ? CASE.delay_outcomes[Math.min(st.delay, CASE.delay_outcomes.length) - 1].text_th : 'ล่าช้า') : ' · ทำได้ครบถ้วน ไม่มีความล่าช้า') +
+    (st.delay && !st.conseq.length ? ' · ผลของความล่าช้า: ' + ((CASE.delay_outcomes || []).length ? CASE.delay_outcomes[Math.min(st.delay, CASE.delay_outcomes.length) - 1].text_th : 'ล่าช้า') : (st.delay ? '' : ' · ทำได้ครบถ้วน ไม่มีความล่าช้า')) +
     ` · วินิจฉัย${st.dxOk ? 'ถูกต้อง' : 'ยังไม่ถูกต้อง'} · การรักษา${st.txOk ? 'เหมาะสม' : 'ไม่เหมาะสม/ยังไม่ได้เลือก'}`;
+  $('sumConseq').innerHTML = st.conseq.map(c => `<p style="color:var(--bad)">${c.text_th} <span class="pg">(หน้า ${c.source_page})</span></p>`).join('');
+  $('sumExtraRef').innerHTML = (CASE.extra_references || []).map(r => `<p>${r}</p>`).join('');
   $('sumReasonsWrap').classList.toggle('hidden', st.reasons.length === 0);
   $('sumReasons').innerHTML = st.reasons.map(r => `<li>${r.text} <span class="pg">(หน้า ${r.page})</span></li>`).join('');
   $('sumPoints').innerHTML = CASE.summary_points.map(p => `<li>${p.text_th} <span class="pg">(หน้า ${p.source_page})</span>${p.quote_en ? `<br><span class="q">“${p.quote_en}”</span>` : ''}</li>`).join('');
@@ -422,6 +427,6 @@ $('rulesGo').onclick = () => {
   $('rules').classList.add('hidden'); $('hud').classList.remove('hidden'); $('bottom').classList.remove('hidden');
   reset();
 };
-st = { chosen:new Set(), budget:CASE.action_budget, delay:0, log:[] };
+st = { chosen:new Set(), budget:CASE.action_budget, delay:0, conseq:[], log:[] };
 init().then(() => $('loading').classList.add('hidden')).catch(e => { $('loading').textContent = 'โหลดฉาก 3 มิติไม่สำเร็จ: ' + e; });
 </script>
