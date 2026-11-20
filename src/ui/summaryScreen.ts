@@ -5,6 +5,8 @@ import { correctSteps } from '../rules/correctSteps';
 import { TEXTBOOK_REFERENCE } from '../data/textbookRef';
 import './styles.css';
 
+const KIND_BADGE_TH = { wrong: 'ตอบผิด', out_of_order: 'ทำผิดลำดับ', missed: 'ไม่ได้ทำ' } as const;
+
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, role?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
   e.className = cls;
@@ -63,7 +65,7 @@ export function mountSummary(
     for (const r of outcome.review) {
       const li = el('li', '', 'reason');
       li.dataset.kind = r.kind;
-      li.append(el('strong', '', undefined, r.label_th), ' ', el('small', 'cs-page', undefined, `หน้า ${r.source_page}`));
+      li.append(el('span', 'mn-badge', 'kind-badge', KIND_BADGE_TH[r.kind]), ' ', el('strong', '', undefined, r.label_th), ' ', el('small', 'cs-page', undefined, `หน้า ${r.source_page}`));
       if (r.reason_th !== '') li.append(el('blockquote', 'mn-quote', undefined, r.reason_th));
       ul.append(li);
     }
@@ -73,7 +75,11 @@ export function mountSummary(
   panel.append(el('h2', 'mn-h2', undefined, 'ขั้นตอนที่ควรทำในเคสนี้'));
   const steps = el('ol', 'mn-list mn-steps', 'correct-steps');
   for (const o of correctSteps(data)) {
-    const done = outcome.chosen_ids.includes(o.id);
+    // an acceptable treatment ends the case as correct without choosing the `required` one
+    const done =
+      outcome.chosen_ids.includes(o.id) ||
+      (o.id === data.correct_treatment_id && outcome.treatment_correct) ||
+      (o.id === data.correct_diagnosis_id && outcome.diagnosis_correct);
     const li = el('li', done ? 'mn-ok' : 'mn-bad', 'step');
     li.dataset.done = String(done);
     li.append(el('span', '', undefined, `${done ? '✓' : '✗'} ${o.label_th}`), ' ', el('small', 'cs-page', undefined, `หน้า ${o.source_page}`));

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadCase } from '../../../src/data/caseLoader';
 import type { CaseData, Tag } from '../../../src/data/caseTypes';
-import { CaseSession, BUDGET_OUT_REASON_PREFIX_TH } from '../../../src/rules/caseSession';
+import { CaseSession, BUDGET_OUT_REASON_PREFIX_TH, MISSED_REASON_TH } from '../../../src/rules/caseSession';
 import { DEFAULT_TUNING, type Tuning } from '../../../src/rules/tuning';
 
 const CASE_PATH = 'tests/fixtures/case_session.json';
@@ -468,13 +468,16 @@ describe('CaseSession', () => {
       const missed = r.filter((x) => x.option_id === 'hx_1');
       expect(missed).toHaveLength(1);
       expect(missed[0]?.kind).toBe('missed');
+      expect(missed[0]?.reason_th).toBe(MISSED_REASON_TH);
       expect(new Set(r.map((x) => x.option_id)).size).toBe(r.length);
     });
 
     it('budgetOutListsTheCorrectTreatmentAsMissed', () => {
       const s = session((x) => { x.action_budget = 1; });
       run(s, ['hx_1']);
-      expect(s.outcome().review.some((x) => x.option_id === 'tx_1' && x.kind === 'missed')).toBe(true);
+      const m = s.outcome().review.find((x) => x.option_id === 'tx_1');
+      expect(m?.kind).toBe('missed');
+      expect(m?.reason_th).toBe(MISSED_REASON_TH);
     });
   });
 });

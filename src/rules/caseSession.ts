@@ -14,6 +14,7 @@ export const DEFAULT_DELAY_TEXT_TH = 'ล่าช้า';
 export const OUT_OF_ORDER_PREFIX_TH = 'ลำดับขั้นตอนไม่ถูกต้อง: ต้องทำ ';
 export const OUT_OF_ORDER_MID_TH = ' ก่อน แล้วจึงทำ ';
 export const OUT_OF_ORDER_REASON_PREFIX_TH = 'ทำผิดลำดับ: ';
+export const MISSED_REASON_TH = 'ขั้นตอนนี้จำเป็นในเคสนี้ แต่ยังไม่ได้ทำ';
 export const CHOOSE_DIAGNOSIS_TH = 'การวินิจฉัย';
 const STAGE_ORDER: readonly Stage[] = ['history', 'exam', 'order', 'diagnosis', 'treatment'];
 const REQUIRED_STAGES: readonly Stage[] = ['history', 'exam', 'order'];
@@ -31,7 +32,7 @@ export interface ReviewItem {
   option_id: string;
   kind: 'wrong' | 'out_of_order' | 'missed';
   label_th: string;
-  /** wrong/missed: the option's textbook result_th; out_of_order: which step had to come first. */
+  /** wrong: the option's textbook result_th; out_of_order: which step had to come first; missed: fixed MISSED_REASON_TH. */
   reason_th: string;
   source_page: number;
 }
@@ -144,7 +145,7 @@ export class CaseSession {
       text_th: BUDGET_OUT_REASON_PREFIX_TH + (tx?.label_th ?? ''),
       source_page: tx?.source_page ?? 0,
     });
-    if (tx !== undefined) this.addReview(tx, 'missed');
+    if (tx !== undefined) this.addReview(tx, 'missed', MISSED_REASON_TH);
     this.finish();
   }
 
@@ -199,11 +200,11 @@ export class CaseSession {
     this.addReview(opt, 'out_of_order', `ต้องทำ ${prereqLabel} ก่อน`);
   }
 
-  private penalize(opt: CaseOption, xp: number, kind: ReviewItem['kind']): void {
+  private penalize(opt: CaseOption, xp: number, kind: ReviewItem['kind'], reason?: string): void {
     this.xpPenalty += xp;
     this.delaySteps += 1;
     this.reasons.push({ text_th: opt.label_th, source_page: opt.source_page });
-    this.addReview(opt, kind);
+    this.addReview(opt, kind, reason);
   }
 
   private addReview(opt: CaseOption, kind: ReviewItem['kind'], reason?: string): void {
@@ -215,7 +216,7 @@ export class CaseSession {
     if (this.finished) return;
     for (const opt of this.data.options) {
       if (opt.tag === 'required' && REQUIRED_STAGES.includes(opt.stage) && !this.chosen.includes(opt.id)) {
-        this.penalize(opt, this.tuning.xp_penalty_missing_required, 'missed');
+        this.penalize(opt, this.tuning.xp_penalty_missing_required, 'missed', MISSED_REASON_TH);
       }
     }
     this.finished = true;

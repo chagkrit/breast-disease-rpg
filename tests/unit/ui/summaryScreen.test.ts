@@ -65,7 +65,7 @@ describe('mountSummary', () => {
   });
 
   it('alwaysShowsNumberedCorrectStepsTickedByWhatWasDone', () => {
-    mountSummary(root, data(), outcome({ chosen_ids: ['hx_1', 'dx_1'] }), 100, 1, () => {}, () => {});
+    mountSummary(root, data(), outcome({ chosen_ids: ['hx_1', 'dx_1'], treatment_correct: false }), 100, 1, () => {}, () => {});
     const list = q('correct-steps');
     expect(list?.tagName).toBe('OL');
     const steps = [...root.querySelectorAll('[data-role="step"]')] as HTMLElement[];
@@ -75,6 +75,26 @@ describe('mountSummary', () => {
     expect(steps[1]?.textContent).toContain('✗');
     expect(steps[0]?.textContent).toMatch(/หน้า \d+/);
     expect(root.textContent).toContain('ขั้นตอนที่ควรทำในเคสนี้');
+  });
+
+  it('ticksTreatmentStepWhenAnAcceptableTreatmentWasCorrect', () => {
+    mountSummary(root, data(), outcome({ treatment_correct: true, diagnosis_correct: true, chosen_ids: ['hx_1', 'ex_1', 'tx_other_acceptable'] }), 100, 1, () => {}, () => {});
+    const done = (id: string) => ([...root.querySelectorAll('[data-role="step"]')] as HTMLElement[]).map((s) => s.dataset.done);
+    expect(done('')).toEqual(['true', 'true', 'true', 'true']);
+  });
+
+  it('doesNotTickTreatmentOrDiagnosisWhenOutcomeSaysIncorrect', () => {
+    mountSummary(root, data(), outcome({ treatment_correct: false, diagnosis_correct: false, chosen_ids: [] }), 0, 1, () => {}, () => {});
+    expect([...root.querySelectorAll('[data-role="step"]')].map((s) => (s as HTMLElement).dataset.done)).toEqual(['false', 'false', 'false', 'false']);
+  });
+
+  it('showsAVisibleBadgePerReviewKind', () => {
+    const mk = (kind: 'wrong' | 'out_of_order' | 'missed') => ({ option_id: kind, kind, label_th: 'ป้าย-' + kind, reason_th: 'r', source_page: 830 });
+    mountSummary(root, data(), outcome({ review: [mk('wrong'), mk('out_of_order'), mk('missed')] }), 0, 1, () => {}, () => {});
+    const items = [...root.querySelectorAll('[data-role="reason"]')];
+    expect(items[0]?.querySelector('[data-role="kind-badge"]')?.textContent).toBe('ตอบผิด');
+    expect(items[1]?.querySelector('[data-role="kind-badge"]')?.textContent).toBe('ทำผิดลำดับ');
+    expect(items[2]?.querySelector('[data-role="kind-badge"]')?.textContent).toBe('ไม่ได้ทำ');
   });
 
   it('showsDelayTextOnlyWhenDelayed', () => {
