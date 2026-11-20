@@ -783,3 +783,14 @@
 1. Claude: เขียนแผน → ทำโค้ด+เทส → opus review → ให้เจ้าของลองเล่นดูหน้าสรุปทั้ง 5 เคส
 2. เจ้าของ: อนุมัติข้อความไทย; ตัดสินว่า `tx_mastectomy_no_et`/`tx_et_alone` ควรมี consequence ไหม (ค้างจากรอบ 95)
 3. หลังเสร็จจึง push รวม (push = deploy ต้องมีคำสั่ง); ค้างอื่น: ลิงก์ logbook, fade cue, ข้อ (ง)(จ)(ฉ) ของ opus, รหัสหน้า NCCN
+
+## รอบที่ 97 (2026-11-20) — ทำโค้ด "ข้อที่ตอบผิด + ขั้นตอนที่ควรทำ" เสร็จ (commit be5880b, fa84f9a; ยังไม่ push); opus review กำลังรัน
+- **เสร็จ (ยืนยันแล้ว):** `src/rules/correctSteps.ts` (ใหม่), `src/rules/caseSession.ts` (outcome เพิ่ม `review[]` + `chosen_ids`; ไม่แตะกติกาคะแนน), `src/ui/summaryScreen.ts` + `styles.css` (หัวข้อ "สิ่งที่คุณตอบไม่ถูกต้อง" แทน "สิ่งที่ควรทบทวน" + รายการ `<ol>` "ขั้นตอนที่ควรทำในเคสนี้" ✓/✗ แสดงทุกครั้ง), unit tests ใหม่ (correctSteps 4, session review 5, summary 3), e2e 5 เคสเพิ่มเช็กจำนวนขั้นตอน (7/7/9/9/9) และข้อความ out-of-order เปลี่ยนเป็น 'ต้องทำ'
+- **ผลทดสอบ:** tsc สะอาด; unit 204/204 (ไม่รวมเทสไฟล์โมเดล glb); e2e chromium 14/14 — **ยังไม่ได้รัน webkit และยังไม่ได้รัน unit เทสไฟล์โมเดลในโฟลเดอร์จริง**
+- **ข้อควรระวัง:** รัน vitest/playwright ในโฟลเดอร์ Google Drive ไม่ได้ (worker start timeout) → ใช้สำเนาในเครื่อง `/private/tmp/claude-501/-Users-chagkrit/f9a258e9-e927-4284-ae45-b93369779a02/scratchpad/rpg` (ชั่วคราว; สร้างใหม่: คัดลอก src tests tools public package*.json config แล้ว `npm ci --ignore-scripts`; e2e ต้องมี public/models+fonts และ production/qa/evidence); ตอนแรกไม่ได้เห็น RED จริงของเทส session (เห็นเฉพาะ import ล้มของ correctSteps/summary)
+- **ตัดสินเอง (ruling):** ส่ง `chosen_ids` ผ่าน outcome แทนพารามิเตอร์ใหม่ของ mountSummary (game.ts ไม่ต้องแก้); เหตุผลข้อ out_of_order = "ต้องทำ X ก่อน", ข้อ wrong/missed = result_th ของตัวเลือก
+- **ข้อความไทยรออนุมัติ:** "สิ่งที่คุณตอบไม่ถูกต้อง", "ขั้นตอนที่ควรทำในเคสนี้", "ไม่มีข้อที่ตอบผิด"
+### ข้อเสนอแนะล่าสุดของ Claude / ขั้นถัดไป (อัปเดตรอบที่ 97 — แทนรอบ 96)
+1. Claude: รอผล opus review → แก้เฉพาะข้อ Critical/Important → รัน webkit
+2. เจ้าของ: ลองเล่นหน้าสรุปทั้ง 5 เคส + อนุมัติข้อความไทย; ตัดสิน consequence ของ `tx_mastectomy_no_et`/`tx_et_alone`
+3. จากนั้นสั่ง push รวม (8 commit ในเครื่อง; push = deploy) — ก่อน push รัน `npm run build && npm run check:dist`
