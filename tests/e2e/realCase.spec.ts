@@ -96,6 +96,8 @@ test('real case: correct path -> +100 XP, no delay; od_mammo shows not_indicated
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
   await expect(role(page, 'xp-total')).toHaveText(/XP รวม 100/);
   await expect(role(page, 'reason')).toHaveCount(0);
+  await expect(page.locator('[data-role="step"]')).toHaveCount(7);
+  await expect(page.locator('[data-role="step"][data-done="true"]')).toHaveCount(7);
   await expect(role(page, 'delay')).toHaveCount(0);
   await expect(role(page, 'textbook-ref')).toContainText('Sabiston Textbook of Surgery');
   await expect(role(page, 'textbook-ref')).toContainText('doi:10.1016/B978-0-443-12434-1.00077-X');

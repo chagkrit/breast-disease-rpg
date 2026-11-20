@@ -100,6 +100,8 @@ test('dcis: correct path +100 no delay; od_fna reason and -20; stereo CNB before
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
   await expect(role(page, 'xp-total')).toHaveText(/XP รวม 100/);
   await expect(role(page, 'reason')).toHaveCount(0);
+  await expect(page.locator('[data-role="step"]')).toHaveCount(7);
+  await expect(page.locator('[data-role="step"][data-done="true"]')).toHaveCount(7);
   await expect(role(page, 'delay')).toHaveCount(0);
   await expect(role(page, 'textbook-ref')).toContainText('Sabiston Textbook of Surgery');
   await expect(role(page, 'textbook-ref')).toContainText('doi:10.1016/B978-0-443-12434-1.00077-X');
@@ -142,7 +144,7 @@ test('dcis: correct path +100 no delay; od_fna reason and -20; stereo CNB before
   await pick(page, 'tx_bcs_rt');
   await role(page, 'summary').waitFor({ timeout: 15_000 });
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]20/);
-  await expect(role(page, 'reason')).toContainText('ทำผิดลำดับ');
+  await expect(role(page, 'reason')).toContainText('ต้องทำ');
   await shot(page, `07-summary-out-of-order-${p}`);
 
   // Run 4: budget (10) runs out before treatment -> delay text, no XP

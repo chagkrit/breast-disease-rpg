@@ -110,6 +110,8 @@ test('hr_positive_early: correct path (mastectomy, diffuse microcalcifications) 
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
   await expect(role(page, 'xp-total')).toHaveText(/XP รวม 100/);
   await expect(role(page, 'reason')).toHaveCount(0);
+  await expect(page.locator('[data-role="step"]')).toHaveCount(9);
+  await expect(page.locator('[data-role="step"][data-done="true"]')).toHaveCount(9);
   await expect(role(page, 'delay')).toHaveCount(0);
   await expect(role(page, 'textbook-ref')).toContainText('Sabiston Textbook of Surgery');
   await expect(role(page, 'textbook-ref')).toContainText('doi:10.1016/B978-0-443-12434-1.00077-X');
@@ -160,7 +162,7 @@ test('hr_positive_early: correct path (mastectomy, diffuse microcalcifications) 
   await pick(page, 'tx_mastectomy_slnb_et');
   await role(page, 'summary').waitFor({ timeout: 15_000 });
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]20/);
-  await expect(role(page, 'reason')).toContainText('ทำผิดลำดับ');
+  await expect(role(page, 'reason')).toContainText('ต้องทำ');
   // owner 2026-11-02: delay outcome for this case = lymph node metastasis
   await expect(role(page, 'delay')).toContainText('มะเร็งลุกลามไปต่อมน้ำเหลืองรักแร้ (lymph node metastasis)');
   await shot(page, `08-summary-out-of-order-${p}`);

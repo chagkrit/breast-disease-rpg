@@ -100,6 +100,8 @@ test('papilloma: correct path +100 no delay; od_prolactin reason and -20; od_fna
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
   await expect(role(page, 'xp-total')).toHaveText(/XP รวม 100/);
   await expect(role(page, 'reason')).toHaveCount(0);
+  await expect(page.locator('[data-role="step"]')).toHaveCount(9);
+  await expect(page.locator('[data-role="step"][data-done="true"]')).toHaveCount(9);
   await expect(role(page, 'delay')).toHaveCount(0);
   await shot(page, `05-summary-${p}`);
 
@@ -143,7 +145,7 @@ test('papilloma: correct path +100 no delay; od_prolactin reason and -20; od_fna
   await pick(page, 'tx_duct_excision');
   await role(page, 'summary').waitFor({ timeout: 15_000 });
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ [-−]20/);
-  await expect(role(page, 'reason')).toContainText('ทำผิดลำดับ');
+  await expect(role(page, 'reason')).toContainText('ต้องทำ');
   await shot(page, `07-summary-out-of-order-${p}`);
   expect(errors).toEqual([]);
 });
