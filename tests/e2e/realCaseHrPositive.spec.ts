@@ -240,6 +240,15 @@ test('hr_positive_early on 390x844: menu never covers HUD/log; bubbles never blo
   });
   await expect(role(page, 'xp-delta')).toHaveText(/XP รอบนี้ \+100/);
   await expect(role(page, 'textbook-ref')).toContainText('Sabiston Textbook of Surgery');
+  // 2026-11-20: summary now lists wrong answers + numbered steps — nothing may overflow the panel sideways on a phone
+  const sum = await page.evaluate(() => {
+    const panel = document.querySelector('.mn-summary') as HTMLElement;
+    const pr = panel.getBoundingClientRect();
+    const steps = [...document.querySelectorAll<HTMLElement>('[data-role="step"]')];
+    const outside = steps.filter((e) => e.getBoundingClientRect().right > pr.right + 0.5 || e.scrollWidth > e.clientWidth + 1).length;
+    return { steps: steps.length, outside, panelOverflow: panel.scrollWidth > panel.clientWidth + 1 };
+  });
+  expect(sum).toEqual({ steps: 9, outside: 0, panelOverflow: false });
   await shot(page, `12-mobile-summary-${p}`);
   expect(errors).toEqual([]);
 });
