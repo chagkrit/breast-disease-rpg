@@ -26,6 +26,16 @@ export interface ChoiceResult {
   teammate: Teammate;
 }
 
+/** One thing the player got wrong (summary "สิ่งที่คุณตอบไม่ถูกต้อง"); one item per option id. */
+export interface ReviewItem {
+  option_id: string;
+  kind: 'wrong' | 'out_of_order' | 'missed';
+  label_th: string;
+  /** wrong/missed: the option's textbook result_th; out_of_order: which step had to come first. */
+  reason_th: string;
+  source_page: number;
+}
+
 /** xp_delta may be negative (the progress store clamps total XP). */
 export interface CaseOutcome {
   diagnosis_correct: boolean;
@@ -37,6 +47,10 @@ export interface CaseOutcome {
   reasons: PageText[];
   /** Option-specific bad outcomes of the choices made (CaseOption.consequence), in choice order. */
   consequences: PageText[];
+  /** Wrong choices, out-of-order steps and missed required steps, one per option, in order of occurrence. */
+  review: ReviewItem[];
+  /** Option ids the player chose, in order (summary ticks the correct steps they did). */
+  chosen_ids: string[];
 }
 
 export class CaseSession {
@@ -51,6 +65,7 @@ export class CaseSession {
   private treatmentCorrect = false;
   private readonly reasons: PageText[] = [];
   private readonly consequences: PageText[] = [];
+  private readonly review: ReviewItem[] = [];
   private readonly stagesOrderPenalized = new Set<Stage>();
 
   constructor(data: CaseData, tuning: Tuning) {
@@ -115,6 +130,8 @@ export class CaseSession {
       delay_text_th: this.delayText(),
       reasons: this.reasons.map((r) => ({ ...r })),
       consequences: this.consequences.map((c) => ({ ...c })),
+      review: this.review.map((r) => ({ ...r })),
+      chosen_ids: [...this.chosen],
     };
   }
 
@@ -127,6 +144,7 @@ export class CaseSession {
       text_th: BUDGET_OUT_REASON_PREFIX_TH + (tx?.label_th ?? ''),
       source_page: tx?.source_page ?? 0,
     });
+    if (tx !== undefined) this.addReview(tx, 'missed');
     this.finish();
   }
 
@@ -138,15 +156,15 @@ export class CaseSession {
           this.diagnosisCorrect = true;
           return false;
         }
-        if (wrong) this.penalize(opt, this.tuning.xp_penalty_wrong_diagnosis);
+        if (wrong) this.penalize(opt, this.tuning.xp_penalty_wrong_diagnosis, 'wrong');
         return wrong;
       case 'treatment':
         this.treatmentCorrect = opt.id === this.data.correct_treatment_id || opt.tag === 'acceptable';
-        if (wrong) this.penalize(opt, this.tuning.xp_penalty_wrong_treatment);
+        if (wrong) this.penalize(opt, this.tuning.xp_penalty_wrong_treatment, 'wrong');
         this.finish();
         return wrong;
       default:
-        if (wrong) this.penalize(opt, this.tuning.xp_penalty_not_indicated);
+        if (wrong) this.penalize(opt, this.tuning.xp_penalty_not_indicated, 'wrong');
         return wrong;
     }
   }
@@ -178,19 +196,26 @@ export class CaseSession {
     this.xpPenalty += this.tuning.xp_penalty_out_of_order;
     this.delaySteps += 1;
     this.reasons.push({ text_th: `${OUT_OF_ORDER_REASON_PREFIX_TH}${opt.label_th} (ต้องทำ ${prereqLabel} ก่อน)`, source_page: opt.source_page });
+    this.addReview(opt, 'out_of_order', `ต้องทำ ${prereqLabel} ก่อน`);
   }
 
-  private penalize(opt: CaseOption, xp: number): void {
+  private penalize(opt: CaseOption, xp: number, kind: ReviewItem['kind']): void {
     this.xpPenalty += xp;
     this.delaySteps += 1;
     this.reasons.push({ text_th: opt.label_th, source_page: opt.source_page });
+    this.addReview(opt, kind);
+  }
+
+  private addReview(opt: CaseOption, kind: ReviewItem['kind'], reason?: string): void {
+    if (this.review.some((r) => r.option_id === opt.id)) return;
+    this.review.push({ option_id: opt.id, kind, label_th: opt.label_th, reason_th: reason ?? opt.result_th, source_page: opt.source_page });
   }
 
   private finish(): void {
     if (this.finished) return;
     for (const opt of this.data.options) {
       if (opt.tag === 'required' && REQUIRED_STAGES.includes(opt.stage) && !this.chosen.includes(opt.id)) {
-        this.penalize(opt, this.tuning.xp_penalty_missing_required);
+        this.penalize(opt, this.tuning.xp_penalty_missing_required, 'missed');
       }
     }
     this.finished = true;

@@ -435,4 +435,46 @@ describe('CaseSession', () => {
     run(s2, ['od_bad', ...FULL]);
     expect(s2.outcome().consequences).toEqual([{ text_th: 'ผลเสียเฉพาะข้อ', source_page: 845 }]);
   });
+
+  describe('review items', () => {
+    it('cleanRunHasNoReview', () => {
+      const s = session();
+      run(s, FULL);
+      expect(s.outcome().review).toEqual([]);
+    });
+
+    it('wrongChoiceIsWrongWithOptionResultAsReason', () => {
+      const s = session();
+      run(s, ['hx_1', 'ex_1', 'od_bad', 'dx_1', 'tx_1']);
+      const d = data();
+      const opt = d.options.find((o) => o.id === 'od_bad')!;
+      const r = s.outcome().review;
+      expect(r).toHaveLength(1);
+      expect(r[0]).toEqual({ option_id: 'od_bad', kind: 'wrong', label_th: opt.label_th, reason_th: opt.result_th, source_page: opt.source_page });
+    });
+
+    it('outOfOrderChoiceIsListed', () => {
+      const s = session();
+      run(s, ['tx_1']);
+      const it1 = s.outcome().review.find((x) => x.option_id === 'tx_1');
+      expect(it1?.kind).toBe('out_of_order');
+      expect(it1?.reason_th).toContain('ต้องทำ');
+    });
+
+    it('missedRequiredHistoryIsListedAndNotDuplicated', () => {
+      const s = session();
+      run(s, ['ex_1', 'dx_1', 'tx_1']);
+      const r = s.outcome().review;
+      const missed = r.filter((x) => x.option_id === 'hx_1');
+      expect(missed).toHaveLength(1);
+      expect(missed[0]?.kind).toBe('missed');
+      expect(new Set(r.map((x) => x.option_id)).size).toBe(r.length);
+    });
+
+    it('budgetOutListsTheCorrectTreatmentAsMissed', () => {
+      const s = session((x) => { x.action_budget = 1; });
+      run(s, ['hx_1']);
+      expect(s.outcome().review.some((x) => x.option_id === 'tx_1' && x.kind === 'missed')).toBe(true);
+    });
+  });
 });

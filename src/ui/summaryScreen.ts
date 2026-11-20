@@ -1,6 +1,7 @@
 // End-of-case summary (Task 9). Text via textContent only.
 import type { CaseData } from '../data/caseTypes';
 import type { CaseOutcome } from '../rules/caseSession';
+import { correctSteps } from '../rules/correctSteps';
 import { TEXTBOOK_REFERENCE } from '../data/textbookRef';
 import './styles.css';
 
@@ -53,16 +54,32 @@ export function mountSummary(
     panel.append(p);
   }
 
-  if (outcome.reasons.length > 0) {
-    panel.append(el('h2', 'mn-h2', undefined, 'สิ่งที่ควรทบทวน'));
+  panel.append(el('h2', 'mn-h2', undefined, 'สิ่งที่คุณตอบไม่ถูกต้อง'));
+  if (outcome.review.length === 0) {
+    panel.append(el('p', 'mn-ok', 'review-empty', 'ไม่มีข้อที่ตอบผิด'));
+  } else {
     const ul = el('ul', 'mn-list');
-    for (const r of outcome.reasons) {
+    ul.dataset.role = 'review-wrong';
+    for (const r of outcome.review) {
       const li = el('li', '', 'reason');
-      li.append(el('span', '', undefined, r.text_th), ' ', el('small', 'cs-page', undefined, `หน้า ${r.source_page}`));
+      li.dataset.kind = r.kind;
+      li.append(el('strong', '', undefined, r.label_th), ' ', el('small', 'cs-page', undefined, `หน้า ${r.source_page}`));
+      if (r.reason_th !== '') li.append(el('blockquote', 'mn-quote', undefined, r.reason_th));
       ul.append(li);
     }
     panel.append(ul);
   }
+
+  panel.append(el('h2', 'mn-h2', undefined, 'ขั้นตอนที่ควรทำในเคสนี้'));
+  const steps = el('ol', 'mn-list mn-steps', 'correct-steps');
+  for (const o of correctSteps(data)) {
+    const done = outcome.chosen_ids.includes(o.id);
+    const li = el('li', done ? 'mn-ok' : 'mn-bad', 'step');
+    li.dataset.done = String(done);
+    li.append(el('span', '', undefined, `${done ? '✓' : '✗'} ${o.label_th}`), ' ', el('small', 'cs-page', undefined, `หน้า ${o.source_page}`));
+    steps.append(li);
+  }
+  panel.append(steps);
 
   panel.append(el('h2', 'mn-h2', undefined, 'ประเด็นสำคัญ (Sabiston Ch.68)'));
   const pts = el('ul', 'mn-list');

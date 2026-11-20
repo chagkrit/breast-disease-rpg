@@ -23,6 +23,8 @@ function outcome(over: Partial<CaseOutcome> = {}): CaseOutcome {
     delay_text_th: '',
     reasons: [],
     consequences: [],
+    review: [],
+    chosen_ids: [],
     ...over,
   };
 }
@@ -37,19 +39,42 @@ afterEach(() => root.remove());
 const q = (role: string) => root.querySelector(`[data-role="${role}"]`);
 
 describe('mountSummary', () => {
-  it('showsEveryReasonWithItsPage', () => {
-    const reasons = [
-      { text_th: 'เหตุผลหนึ่ง', source_page: 835 },
-      { text_th: 'เหตุผลสอง', source_page: 842 },
-      { text_th: 'เหตุผลสาม', source_page: 819 },
+  it('showsEveryWrongAnswerWithReasonAndPage', () => {
+    const review = [
+      { option_id: 'a', kind: 'wrong' as const, label_th: 'ข้อหนึ่ง', reason_th: 'เหตุผลหนึ่ง', source_page: 835 },
+      { option_id: 'b', kind: 'out_of_order' as const, label_th: 'ข้อสอง', reason_th: 'ต้องทำ X ก่อน', source_page: 842 },
+      { option_id: 'c', kind: 'missed' as const, label_th: 'ข้อสาม', reason_th: 'เหตุผลสาม', source_page: 819 },
     ];
-    mountSummary(root, data(), outcome({ reasons, xp_delta: -20 }), 0, 1, () => {}, () => {});
+    mountSummary(root, data(), outcome({ review, xp_delta: -20 }), 0, 1, () => {}, () => {});
     const items = [...root.querySelectorAll('[data-role="reason"]')];
     expect(items).toHaveLength(3);
-    reasons.forEach((r, i) => {
-      expect(items[i]?.textContent).toContain(r.text_th);
+    review.forEach((r, i) => {
+      expect(items[i]?.textContent).toContain(r.label_th);
+      expect(items[i]?.textContent).toContain(r.reason_th);
       expect(items[i]?.textContent).toContain(`หน้า ${r.source_page}`);
     });
+    expect(q('review-empty')).toBeNull();
+    expect(root.textContent).toContain('สิ่งที่คุณตอบไม่ถูกต้อง');
+    expect(root.textContent).not.toContain('สิ่งที่ควรทบทวน');
+  });
+
+  it('showsEmptyStateWhenNothingWrong', () => {
+    mountSummary(root, data(), outcome(), 100, 1, () => {}, () => {});
+    expect(q('review-empty')?.textContent).toBe('ไม่มีข้อที่ตอบผิด');
+    expect(root.querySelectorAll('[data-role="reason"]')).toHaveLength(0);
+  });
+
+  it('alwaysShowsNumberedCorrectStepsTickedByWhatWasDone', () => {
+    mountSummary(root, data(), outcome({ chosen_ids: ['hx_1', 'dx_1'] }), 100, 1, () => {}, () => {});
+    const list = q('correct-steps');
+    expect(list?.tagName).toBe('OL');
+    const steps = [...root.querySelectorAll('[data-role="step"]')] as HTMLElement[];
+    expect(steps).toHaveLength(4);
+    expect(steps.map((s) => s.dataset.done)).toEqual(['true', 'false', 'true', 'false']);
+    expect(steps[0]?.textContent).toContain('✓');
+    expect(steps[1]?.textContent).toContain('✗');
+    expect(steps[0]?.textContent).toMatch(/หน้า \d+/);
+    expect(root.textContent).toContain('ขั้นตอนที่ควรทำในเคสนี้');
   });
 
   it('showsDelayTextOnlyWhenDelayed', () => {
@@ -128,7 +153,7 @@ describe('mountSummary', () => {
 
   it('rendersTextAsTextNotHtml', () => {
     const evil = '<img src=x onerror=alert(1)>';
-    mountSummary(root, data(), outcome({ reasons: [{ text_th: evil, source_page: 835 }], delay_steps: 1, delay_text_th: evil }), 0, 1, () => {}, () => {});
+    mountSummary(root, data(), outcome({ review: [{ option_id: 'z', kind: 'wrong', label_th: evil, reason_th: evil, source_page: 835 }], delay_steps: 1, delay_text_th: evil }), 0, 1, () => {}, () => {});
     expect(root.querySelector('img')).toBeNull();
   });
 
