@@ -1,8 +1,11 @@
-// Case screen: Thai HTML overlay on top of the 3D exam room, wired to the rules engine (Task 8).
+// Case screen: 3D Clinical Investigation RPG overlay on top of the 3D exam room (or 2.5D SVG fallback).
+// Wired to the real CaseSession rules engine + Clue Bag + Interactive Medical Diagrams + Clinical Confrontation.
 // All text comes from case data (set via textContent, never innerHTML). The caller owns the room.
 import type { CaseData, CaseOption, SceneCue, Stage, Teammate } from '../data/caseTypes';
 import { STAGES } from '../data/caseTypes';
+import { INVESTIGATION_BY_CASE } from '../data/investigationData';
 import { CaseSession, type CaseOutcome } from '../rules/caseSession';
+import type { RpgStats } from '../rules/rpgStats';
 import type { Tuning } from '../rules/tuning';
 import type { ExamRoom } from '../scene/examRoom';
 import {
@@ -19,7 +22,10 @@ import {
   bottomInsetPx,
   panelInsetPx,
 } from '../scene/viewInset';
+import { openBreastExamModal, openOrderDiagramModal } from './diagramsModal';
+import { createFallbackScene, type FallbackFocus, type FallbackSceneHandle } from './fallbackScene';
 import { applyMenuState } from './menuToggle';
+import { sfx } from './sfx';
 import './styles.css';
 
 export const NO_3D_NOTICE_TH = 'ไม่สามารถแสดงภาพ 3 มิติได้ เล่นต่อด้วยข้อความ';
@@ -45,6 +51,7 @@ export interface HudInfo {
   xp: number;
   level: number;
   title: 'นพ.' | 'พญ.';
+  rpgStats?: RpgStats;
 }
 
 /** Orbit-view labels (owner 2026-11-01). */
@@ -60,7 +67,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, role?: s
 }
 
 /**
- * Mount the case screen into `root`. Does NOT create or dispose `room` (null = text-only play).
+ * Mount the case screen into `root`. Does NOT create or dispose `room` (null = 2.5D fallback + text).
  * `onFinished` fires exactly once after the final choice (waits for the room cue, max 2 s),
  * unless the screen was unmounted first. Returns an unmount function (removes DOM + listeners only).
  */
@@ -73,10 +80,24 @@ export function mountCaseScreen(
   hud: HudInfo = { xp: 0, level: 1, title: 'นพ.' },
 ): () => void {
   const session = new CaseSession(data, tuning);
+  const inv = INVESTIGATION_BY_CASE[data.id];
+  const rpgStats: RpgStats = hud.rpgStats ?? { empathy: 1, diagnosticEye: 1, clinicalLogic: 1 };
+
   let active: Stage = 'history';
   let mounted = true;
   let finishScheduled = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let activeModalClose: (() => void) | null = null;
+  let confrontationCleared = 0;
+
+  // Apply case-specific 3D patient look when room is present
+  if (room !== null && inv !== undefined) {
+    try {
+      room.setPatientLook(inv.patientLook);
+    } catch {
+      /* ignore broken room look setter */
+    }
+  }
 
   const screen = el('div', 'cs-root');
   screen.style.setProperty(PANEL_WIDTH_VAR, PANEL_WIDTH_CSS);
@@ -84,6 +105,15 @@ export function mountCaseScreen(
   screen.style.setProperty(PHONE_OPTS_MAX_VAR, PHONE_OPTS_MAX_CSS);
   screen.style.setProperty(PHONE_MENU_MAX_DVH_VAR, PHONE_MENU_MAX_DVH_CSS);
   screen.style.setProperty(PHONE_OPTS_MAX_DVH_VAR, PHONE_OPTS_MAX_DVH_CSS);
+
+  // 2.5D Stylized Fallback Scene when 3D WebGL room is unavailable
+  let fallback: FallbackSceneHandle | null = null;
+  if (room === null) {
+    const look = inv?.patientLook ?? { gownColor: '#7eb7d9', hairColor: '#242024', skinColor: '#f1c7a6' };
+    fallback = createFallbackScene(look);
+    screen.append(fallback.el);
+  }
+
   const top = el('div', 'cs-hud');
   const stabChip = el('div', 'cs-chip');
   stabChip.append(el('span', '', undefined, 'เสถียรภาพผู้ป่วย '));
@@ -102,18 +132,54 @@ export function mountCaseScreen(
   const title = el('b', '', 'title', hud.title);
   const level = el('span', '', 'level', `Lv ${hud.level} · XP ${hud.xp}`);
   whoChip.append(title, ' ', level);
-  top.append(stabChip, budgetChip, whoChip);
+
+  const muteBtn = el('button', 'cs-btn cs-mute-btn', 'mute-toggle', sfx.isMuted() ? '🔇' : '🔊');
+  muteBtn.type = 'button';
+  muteBtn.setAttribute('aria-label', 'เปิดหรือปิดเสียง');
+  muteBtn.addEventListener('click', () => {
+    const muted = sfx.toggleMute();
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+  });
+
+  top.append(stabChip, budgetChip, whoChip, muteBtn);
 
   const notice = el('div', 'cs-notice', 'notice', NO_3D_NOTICE_TH);
   notice.setAttribute('role', 'status');
 
   const bottom = el('div', 'cs-bottom');
-  // Collapsed (cs-empty) whenever it has no text: an empty bar is only a stray border (reviewer,
-  // Task 11d). It stays in the accessibility tree (not display:none) so aria-live keeps announcing.
   const result = el('div', 'cs-result', 'result');
   result.setAttribute('aria-live', 'polite');
   const groups = el('div', 'cs-groups', 'groups');
   const optsRow = el('div', 'cs-opts', 'options');
+
+  // Investigation RPG Action Strip (Clue Bag + Interactive Diagram + Clinical Confrontation)
+  const invBar = el('div', 'inv-toolbar', 'inv-toolbar');
+  const clueBagBtn = el('button', 'cs-btn inv-tool-btn inv-bag-btn', 'clue-bag-btn', 'เบาะแส (0)');
+  clueBagBtn.type = 'button';
+  invBar.append(clueBagBtn);
+
+  let examDiagramBtn: HTMLButtonElement | null = null;
+  if (inv !== undefined) {
+    examDiagramBtn = el('button', 'cs-btn inv-tool-btn inv-diag-btn', 'exam-diagram-btn', 'แผนภาพตรวจเต้านม');
+    examDiagramBtn.type = 'button';
+    examDiagramBtn.addEventListener('click', () => {
+      sfx.click();
+      closeActiveModal();
+      activeModalClose = openBreastExamModal(
+        screen,
+        inv.examDiagram.targetZone,
+        inv.examDiagram.zoneFindings,
+        rpgStats.diagnosticEye,
+      );
+    });
+    invBar.append(examDiagramBtn);
+
+    const confBtn = el('button', 'cs-btn inv-tool-btn inv-conf-btn', 'confrontation-btn', 'ยื่นหลักฐาน!');
+    confBtn.type = 'button';
+    confBtn.addEventListener('click', () => openConfrontationModal());
+    invBar.append(confBtn);
+  }
+
   // Phones: one button collapses the whole menu so the patient fills the screen (hidden >= 900px by CSS).
   const menuToggle = el('button', 'cs-btn cs-menu-toggle', 'menu-toggle');
   menuToggle.type = 'button';
@@ -124,16 +190,17 @@ export function mountCaseScreen(
     applyMenuState(bottom, menuToggle, menuCollapsed);
     syncInset();
   });
-  bottom.append(menuToggle, result, groups, optsRow);
+  bottom.append(menuToggle, result, invBar, groups, optsRow);
 
   // Speech bubbles (spec §18): patient bubble near the head, doctor bubble above the menu.
   const patientLive = el('div', 'cs-bubble-zone', 'bubble-zone-patient');
   patientLive.setAttribute('aria-live', 'polite');
   const doctorLive = el('div', 'cs-doctor-zone', 'bubble-zone-doctor');
   doctorLive.setAttribute('aria-live', 'polite');
-  // Both zones live in the bottom menu: narrow screens pin the patient zone near the head (fixed),
-  // wide screens stack them at the top of the right-side panel (styles.css).
   menuToggle.after(patientLive, doctorLive);
+
+  // Collected Clue Cards (auto-populated from accepted history/exam/order choices)
+  const clues: CaseOption[] = [];
 
   // Conversation log (every accepted choice, all stages).
   const logBtn = el('button', 'cs-btn cs-log-btn', 'log-button', 'ประวัติบทสนทนา');
@@ -141,6 +208,197 @@ export function mountCaseScreen(
   const logEntries: { opt: CaseOption }[] = [];
   let logPanel: HTMLElement | null = null;
   let logList: HTMLElement | null = null;
+
+  function closeActiveModal(): void {
+    activeModalClose?.();
+    activeModalClose = null;
+  }
+
+  function showToast(text: string, tone: 'clue' | 'warn' | 'gold' = 'clue'): void {
+    const t = el('div', `inv-toast inv-toast-${tone}`, undefined, text);
+    screen.append(t);
+    setTimeout(() => t.remove(), 2400);
+  }
+
+  function updateClueBagLabel(): void {
+    clueBagBtn.textContent = `เบาะแส (${clues.length})`;
+  }
+
+  function openClueBagModal(): void {
+    sfx.click();
+    closeActiveModal();
+    const backdrop = el('div', 'inv-modal-backdrop', 'clue-bag-modal');
+    const card = el('div', 'inv-modal-card');
+    const head = el('div', 'inv-modal-head');
+    const titleWrap = el('div', '');
+    titleWrap.append(
+      el('h3', 'inv-modal-title', `กระเป๋าเบาะแส (${clues.length} ใบ)`),
+      el('p', 'inv-modal-sub', 'หลักฐานที่รวบรวมจากการซักประวัติ ตรวจร่างกาย และสั่งตรวจ'),
+    );
+    const closeBtn = el('button', 'cs-btn inv-close-btn', undefined, 'ปิด');
+    closeBtn.type = 'button';
+    head.append(titleWrap, closeBtn);
+
+    const body = el('div', 'inv-clue-list');
+    if (inv !== undefined && rpgStats.empathy >= 2) {
+      const empCard = el('div', 'inv-clue-item inv-clue-empathy');
+      empCard.append(
+        el('div', 'inv-clue-tag', undefined, `Empathy Lv.${rpgStats.empathy} Insight`),
+        el('div', 'inv-clue-text', undefined, inv.empathyInsight),
+      );
+      body.append(empCard);
+    }
+
+    if (clues.length === 0) {
+      body.append(el('p', 'inv-empty', undefined, 'ยังไม่มีเบาะแส — ซักประวัติ ตรวจร่างกาย หรือสั่งตรวจเพื่อเก็บหลักฐานครับ'));
+    } else {
+      for (const c of clues) {
+        const item = el('div', 'inv-clue-item');
+        const headRow = el('div', 'inv-clue-head');
+        headRow.append(
+          el('span', `inv-clue-badge inv-cat-${c.stage}`, undefined, STAGE_LABELS_TH[c.stage]),
+          el('strong', 'inv-clue-title', undefined, c.label_th),
+        );
+        item.append(headRow, el('div', 'inv-clue-text', undefined, c.result_th));
+        const diagKind = inv?.orderDiagrams[c.id];
+        if (diagKind) {
+          const viewImg = el('button', 'cs-btn inv-mini-btn', undefined, 'ดูภาพตรวจ');
+          viewImg.type = 'button';
+          viewImg.addEventListener('click', () => {
+            closeActiveModal();
+            activeModalClose = openOrderDiagramModal(screen, diagKind, c.label_th, c.result_th, rpgStats.diagnosticEye);
+          });
+          item.append(viewImg);
+        }
+        body.append(item);
+      }
+    }
+
+    card.append(head, body);
+    backdrop.append(card);
+    screen.append(backdrop);
+
+    const close = (): void => backdrop.remove();
+    closeBtn.addEventListener('click', close);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+    activeModalClose = close;
+  }
+
+  function openConfrontationModal(): void {
+    if (!inv || inv.confrontations.length === 0) return;
+    if (clues.length < 2) {
+      sfx.warn();
+      showToast('เก็บเบาะแสอย่างน้อย 2 ใบก่อนเข้าสู่ช่วงยื่นหลักฐานครับ', 'warn');
+      return;
+    }
+    sfx.objection();
+    fallback?.setFocus('confrontation');
+    closeActiveModal();
+
+    let stepIdx = Math.min(confrontationCleared, inv.confrontations.length - 1);
+    const selected = new Set<string>();
+
+    const backdrop = el('div', 'inv-modal-backdrop', 'confrontation-modal');
+    const card = el('div', 'inv-modal-card inv-conf-card');
+    backdrop.append(card);
+    screen.append(backdrop);
+
+    const close = (): void => {
+      backdrop.remove();
+      fallback?.setFocus(active === 'history' || active === 'exam' || active === 'order' ? active : 'overview');
+    };
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+    activeModalClose = close;
+
+    function renderStep(): void {
+      card.replaceChildren();
+      const step = inv!.confrontations[stepIdx]!;
+      const head = el('div', 'inv-modal-head');
+      const titleWrap = el('div', '');
+      titleWrap.append(
+        el('h3', 'inv-modal-title inv-conf-title', `Clinical Confrontation (${stepIdx + 1}/${inv!.confrontations.length})`),
+        el('p', 'inv-modal-sub', step.speakerName),
+      );
+      const closeBtn = el('button', 'cs-btn inv-close-btn', undefined, 'ปิด');
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', close);
+      head.append(titleWrap, closeBtn);
+
+      const qBox = el('div', 'inv-conf-question', undefined, step.question);
+      const body = el('div', 'inv-conf-body');
+      body.append(qBox);
+
+      if (rpgStats.clinicalLogic >= 2) {
+        body.append(el('div', 'inv-logic-hint', undefined, `Clinical Logic Hint: ${step.hint}`));
+      }
+
+      const feedback = el('div', 'inv-conf-feedback');
+      body.append(feedback);
+
+      body.append(el('div', 'inv-conf-prompt', undefined, `แตะเลือกเบาะแส ${step.requiredOptionIds.length} ใบที่ตรงประเด็น:`));
+
+      const grid = el('div', 'inv-clue-pick-grid');
+      for (const c of clues) {
+        const isSel = selected.has(c.id);
+        const isDimmed = rpgStats.clinicalLogic >= 3 && !step.requiredOptionIds.includes(c.id);
+        const b = el('button', `cs-btn inv-pick-btn${isSel ? ' selected' : ''}${isDimmed ? ' dimmed' : ''}`, undefined, `${isSel ? '✓ ' : ''}${c.label_th}`);
+        b.type = 'button';
+        b.addEventListener('click', () => {
+          sfx.click();
+          if (selected.has(c.id)) selected.delete(c.id);
+          else {
+            if (selected.size >= step.requiredOptionIds.length) {
+              const first = selected.values().next().value;
+              if (first !== undefined) selected.delete(first);
+            }
+            selected.add(c.id);
+          }
+          renderStep();
+        });
+        grid.append(b);
+      }
+      body.append(grid);
+
+      const submitBtn = el('button', 'cs-btn inv-submit-conf', undefined, `ยื่นหลักฐาน! (${selected.size}/${step.requiredOptionIds.length})`);
+      submitBtn.type = 'button';
+      submitBtn.addEventListener('click', () => {
+        const ok = step.requiredOptionIds.every((id) => selected.has(id));
+        if (ok) {
+          sfx.success();
+          confrontationCleared = Math.max(confrontationCleared, stepIdx + 1);
+          feedback.className = 'inv-conf-feedback ok';
+          feedback.textContent = step.successText;
+          selected.clear();
+          if (stepIdx + 1 < inv!.confrontations.length) {
+            const nextBtn = el('button', 'cs-btn inv-submit-conf', undefined, 'คำถามถัดไป →');
+            nextBtn.type = 'button';
+            nextBtn.addEventListener('click', () => { stepIdx += 1; renderStep(); });
+            submitBtn.replaceWith(nextBtn);
+          } else {
+            const dxBtn = el('button', 'cs-btn inv-submit-conf', undefined, 'พร้อมสรุปการวินิจฉัยและรักษา →');
+            dxBtn.type = 'button';
+            dxBtn.addEventListener('click', () => {
+              close();
+              active = 'diagnosis';
+              renderGroups();
+              renderOptions();
+            });
+            submitBtn.replaceWith(dxBtn);
+          }
+        } else {
+          sfx.warn();
+          feedback.className = 'inv-conf-feedback bad';
+          feedback.textContent = step.failureText;
+        }
+      });
+      body.append(submitBtn);
+      card.append(head, body);
+    }
+
+    renderStep();
+  }
+
+  clueBagBtn.addEventListener('click', openClueBagModal);
 
   function appendLogEntry(o: CaseOption, list: HTMLElement): void {
     const li = el('li', 'cs-log-entry', 'log-entry');
@@ -153,7 +411,10 @@ export function mountCaseScreen(
     list.append(li);
   }
   function onKeydown(e: KeyboardEvent): void {
-    if (e.key === 'Escape') closeLog();
+    if (e.key === 'Escape') {
+      closeLog();
+      closeActiveModal();
+    }
   }
   let bottomObserver: ResizeObserver | undefined;
   function syncBottom(): void {
@@ -203,7 +464,6 @@ export function mountCaseScreen(
   }
 
   screen.append(top, logBtn);
-  // Orbit view (owner 2026-11-01): a hint until the player first drags, then a button back to the doctor's view.
   if (room !== null) {
     const viewBtn = el('button', 'cs-btn cs-view-btn', 'view-reset', VIEW_RESET_TH);
     viewBtn.type = 'button';
@@ -234,7 +494,10 @@ export function mountCaseScreen(
     const b = el('button', 'cs-btn cs-group', 'group', STAGE_LABELS_TH[s]);
     b.type = 'button';
     b.addEventListener('click', () => {
+      sfx.click();
       active = s;
+      const focus: FallbackFocus = s === 'history' || s === 'exam' || s === 'order' ? s : 'overview';
+      fallback?.setFocus(focus);
       renderGroups();
       renderOptions();
     });
@@ -248,7 +511,18 @@ export function mountCaseScreen(
     result.append(el('span', 'cs-result-text', undefined, text));
     // Page references are shown only on the end-of-case summary (owner 2026-11-01).
     if (opt !== null && opt.teammate !== '') result.append(' ', el('b', 'cs-team', undefined, `${TEAMMATE_NAMES_TH[opt.teammate]}`));
-    // History answers live in the speech bubbles, so the bar would otherwise render empty.
+    // Quick diagram trigger when an appropriate imaging/biopsy order has a visual diagram
+    const diagKind = opt !== null && !penalized ? inv?.orderDiagrams[opt.id] : undefined;
+    if (diagKind && opt !== null) {
+      const openImg = el('button', 'cs-btn inv-inline-diag-btn', 'open-order-diagram', 'เปิดดูภาพตรวจ');
+      openImg.type = 'button';
+      openImg.addEventListener('click', () => {
+        sfx.click();
+        closeActiveModal();
+        activeModalClose = openOrderDiagramModal(screen, diagKind, opt.label_th, opt.result_th, rpgStats.diagnosticEye);
+      });
+      result.append(' ', openImg);
+    }
     result.classList.toggle('cs-empty', (result.textContent ?? '').trim() === '');
   }
 
@@ -260,10 +534,14 @@ export function mountCaseScreen(
     const pct = tuning.stability_start > 0 ? Math.max(0, Math.min(100, (st / tuning.stability_start) * 100)) : 0;
     fill.style.width = `${pct}%`;
     budgetText.textContent = String(session.remainingBudget());
+    fallback?.setStability(st);
   }
 
   function renderGroups(): void {
     for (const [s, b] of groupBtns) b.setAttribute('aria-pressed', String(s === active));
+    if (examDiagramBtn !== null) {
+      examDiagramBtn.classList.toggle('inv-highlight', active === 'exam');
+    }
   }
 
   function renderOptions(): void {
@@ -286,13 +564,31 @@ export function mountCaseScreen(
     if (!mounted || session.isFinished()) return;
     if (session.chosenIds().includes(o.id)) return;
     const r = session.choose(o.id);
+
+    // Collect Clue Card for valid investigation findings (history/exam/order)
+    if (!r.penalized && (o.stage === 'history' || o.stage === 'exam' || o.stage === 'order') && o.tag !== 'not_indicated') {
+      if (!clues.some((c) => c.id === o.id)) {
+        clues.push(o);
+        updateClueBagLabel();
+        sfx.clue();
+        showToast(`เก็บเบาะแสใหม่ (${STAGE_LABELS_TH[o.stage]})`, 'clue');
+      }
+    } else if (r.penalized) {
+      sfx.warn();
+    } else {
+      sfx.click();
+    }
+
     if (o.stage === 'history') {
       showBubbles(o, r.result_th);
-      showResult('', o, r.penalized); // the bubble carries the answer; the result line stays empty
-    } else showResult(r.result_th, o, r.penalized);
+      showResult('', o, r.penalized);
+    } else {
+      showResult(r.result_th, o, r.penalized);
+    }
     logEntries.push({ opt: o });
     if (logList !== null) appendLogEntry(o, logList);
     renderHud();
+
     let cueDone: Promise<void> | void = undefined;
     if (room !== null) {
       try {
@@ -301,7 +597,7 @@ export function mountCaseScreen(
         if (MARKER_CUES.includes(r.scene_cue)) room.showMarker(r.scene_cue, side);
         cueDone = room.playCue(r.scene_cue, side);
       } catch {
-        cueDone = undefined; // a broken room must never strand the case
+        cueDone = undefined;
       }
     }
     renderOptions();
@@ -325,9 +621,8 @@ export function mountCaseScreen(
   showResult(data.vignette_th, null, false);
   root.append(screen);
 
-  // Wide screens: the menu is a right-side panel, so tell the room to centre the patient in the free area.
   const syncInset = (): void => {
-    screen.style.setProperty('--cs-bottom-h', `${bottom.offsetHeight}px`); // phones: log button sits just above the menu
+    screen.style.setProperty('--cs-bottom-h', `${bottom.offsetHeight}px`);
     try {
       room?.setViewInset(panelInsetPx(window.innerWidth));
       room?.setBottomInset(bottomInsetPx(bottom.offsetHeight, window.innerWidth, window.innerHeight));
@@ -337,7 +632,6 @@ export function mountCaseScreen(
   };
   syncInset();
   window.addEventListener('resize', syncInset);
-  // The menu's height changes with its content (results, options, collapse): re-frame the patient.
   let insetObserver: ResizeObserver | undefined;
   if (typeof ResizeObserver !== 'undefined') {
     insetObserver = new ResizeObserver(syncInset);
@@ -349,11 +643,12 @@ export function mountCaseScreen(
     mounted = false;
     window.removeEventListener('resize', syncInset);
     insetObserver?.disconnect();
+    closeActiveModal();
     try {
       room?.setViewInset(0);
       room?.setBottomInset(0);
-      room?.onOrbitChange(() => {}); // the screen's button is gone
-      room?.resetOrbit(); // the next case starts from the doctor's view
+      room?.onOrbitChange(() => {});
+      room?.resetOrbit();
     } catch {
       /* ignore */
     }

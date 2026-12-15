@@ -1,9 +1,10 @@
-// Full game flow (Task 9): gender -> case list -> case -> summary -> list / replay.
-// Dependencies are injected so the flow is unit-testable; src/main.ts supplies the real ones
-// (and owns the single safeStorage() instance and the createExamRoom/dispose lifetime).
+// Full game flow (Task 9 + 3D Clinical Investigation RPG stats & ranks):
+// gender -> case list -> rules -> case -> summary -> list / replay.
+// Dependencies are injected so the flow is unit-testable; src/main.ts supplies the real ones.
 import type { CaseData } from './data/caseTypes';
 import { ProfileStore, doctorTitle, type DoctorGender } from './rules/profile';
 import { ProgressStore, levelFor, type Progress, type StorageLike } from './rules/progress';
+import { RpgStatsStore, computeRank, type RpgProfile, type StatKey } from './rules/rpgStats';
 import { DEFAULT_TUNING, parseTuning, type Tuning } from './rules/tuning';
 import type { CaseOutcome } from './rules/caseSession';
 import type { ExamRoom } from './scene/examRoom';
@@ -30,7 +31,8 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
   const { ui } = deps;
   const progressStore = new ProgressStore(deps.storage);
   const profileStore = new ProfileStore(deps.storage);
-  // Never leave the page blank while tuning + case files are fetched.
+  const rpgStore = new RpgStatsStore(deps.storage);
+
   const boot = document.createElement('div');
   boot.className = 'mn-root mn-loading';
   boot.dataset.role = 'boot-loading';
@@ -51,9 +53,11 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
     boot.remove();
   }
   const progress: Progress = progressStore.load();
+  const rpg: RpgProfile = rpgStore.load();
+  rpgStore.syncLevel(rpg, levelFor(progress.xp, tuning.xp_per_level));
   let gender: DoctorGender | null = profileStore.loadGender();
 
-  let nav = 0; // bumped on every screen change; stale async work compares against it
+  let nav = 0;
   let unmountScreen: (() => void) | null = null;
   let room: ExamRoom | null = null;
   let warning: HTMLElement | null = null;
@@ -81,7 +85,19 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
   }
 
   function hud() {
-    return { xp: progress.xp, level: levelFor(progress.xp, tuning.xp_per_level), title: doctorTitle(gender ?? 'male') };
+    return {
+      xp: progress.xp,
+      level: levelFor(progress.xp, tuning.xp_per_level),
+      title: doctorTitle(gender ?? 'male'),
+      rpgStats: { ...rpg.stats },
+    };
+  }
+
+  function handleUpgradeStat(key: StatKey, rerender: () => void): void {
+    if (rpgStore.upgradeStat(rpg, key)) {
+      if (!rpgStore.save(rpg)) warnSave();
+      rerender();
+    }
   }
 
   function showGender(): void {
@@ -93,7 +109,6 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
         if (!profileStore.saveGender(g)) warnSave();
         showList();
       },
-      // Reopened from the case list (gender already chosen): allow going back unchanged. First run: no back.
       gender === null ? undefined : showList,
     );
   }
@@ -102,11 +117,24 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
     clearScreen();
     releaseRoom();
     if (gender === null) return showGender();
-    const entries = cases.map((c) => ({ id: c.id, title_th: c.title_th, completed: progress.completed[c.id] ?? 0 }));
-    unmountScreen = mountCaseList(ui, entries, levelFor(progress.xp, tuning.xp_per_level), progress.xp, gender, startCase, showGender);
+    const entries = cases.map((c) => ({
+      id: c.id,
+      title_th: c.title_th,
+      completed: progress.completed[c.id] ?? 0,
+      rank: rpg.ranks[c.id],
+    }));
+    unmountScreen = mountCaseList(
+      ui,
+      entries,
+      levelFor(progress.xp, tuning.xp_per_level),
+      progress.xp,
+      gender,
+      startCase,
+      showGender,
+      { rpg, onUpgradeStat: (k) => handleUpgradeStat(k, showList) },
+    );
   }
 
-  /** Owner 2026-11-01: instructions before EVERY case start (list pick and replay). No room work happens until the player confirms. */
   function startCase(id: string): void {
     const found = cases.find((c) => c.id === id);
     if (found === undefined) return;
@@ -117,7 +145,6 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
 
   function replayCase(data: CaseData): void {
     clearScreen();
-    // The room (if any) stays alive behind the rules; showList (back) releases it.
     unmountScreen = mountRules(ui, data, tuning, () => {
       room?.clearMarkers();
       play(data);
@@ -146,7 +173,7 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
     );
     function afterRoom(r: ExamRoom | null): void {
       if (stopped || token !== nav) {
-        r?.dispose(); // the player left (or the game stopped) before the room finished loading
+        r?.dispose();
         return;
       }
       room = r;
@@ -161,11 +188,8 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
     unmountScreen = mountCaseScreen(ui, data, tuning, room, (o) => finished(data, o, token), hud());
   }
 
-  function finished(data: CaseData, outcome: CaseOutcome, token: number): void {
-    if (token !== nav) return;
+  function renderSummaryScreen(data: CaseData, outcome: CaseOutcome): void {
     clearScreen();
-    progressStore.applyOutcome(progress, data.id, outcome.xp_delta);
-    if (!progressStore.save(progress)) warnSave();
     const level = levelFor(progress.xp, tuning.xp_per_level);
     unmountScreen = mountSummary(
       ui,
@@ -175,7 +199,19 @@ export async function runGame(deps: GameDeps): Promise<() => void> {
       level,
       showList,
       () => replayCase(data),
+      { rpg, onUpgradeStat: (k) => handleUpgradeStat(k, () => renderSummaryScreen(data, outcome)) },
     );
+  }
+
+  function finished(data: CaseData, outcome: CaseOutcome, token: number): void {
+    if (token !== nav) return;
+    progressStore.applyOutcome(progress, data.id, outcome.xp_delta);
+    const level = levelFor(progress.xp, tuning.xp_per_level);
+    rpgStore.syncLevel(rpg, level);
+    rpgStore.recordRank(rpg, data.id, computeRank(outcome));
+    if (!progressStore.save(progress)) warnSave();
+    rpgStore.save(rpg);
+    renderSummaryScreen(data, outcome);
   }
 
   if (gender === null) showGender();

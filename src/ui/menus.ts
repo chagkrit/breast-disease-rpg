@@ -1,18 +1,32 @@
-// Menus: gender select, case list, and the approved-case loader (Task 9).
+// Menus: gender select, case list (with RPG Clinical Stats & Rank badges), and the approved-case loader.
 // All text is set via textContent. Each mount returns an unmount function.
 import { loadCase } from '../data/caseLoader';
 import type { CaseData } from '../data/caseTypes';
 import { doctorTitle, type DoctorGender } from '../rules/profile';
+import { MAX_STAT_LEVEL, type CaseRank, type RpgProfile, type StatKey } from '../rules/rpgStats';
+import { sfx } from './sfx';
 import './styles.css';
 
 export interface CaseListEntry {
   id: string;
   title_th: string;
   completed: number;
+  rank?: CaseRank;
+}
+
+export interface RpgMenuControls {
+  rpg: RpgProfile;
+  onUpgradeStat: (key: StatKey) => void;
 }
 
 const SAFE_ID = /^[A-Za-z0-9_-]+$/;
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const STAT_META: readonly { key: StatKey; label: string; desc: string; tone: string }[] = [
+  { key: 'empathy', label: 'Empathy', desc: 'ปลดล็อก Empathy Insight ในกระเป๋าเบาะแส', tone: 'emp' },
+  { key: 'diagnosticEye', label: 'Diagnostic Eye', desc: 'ไฮไลต์จุดผิดปกติบนภาพตรวจและแผนภาพ', tone: 'eye' },
+  { key: 'clinicalLogic', label: 'Clinical Logic', desc: 'ใบ้เชื่อมโยงและตัดตัวเลือกหลอกตอนยื่นหลักฐาน', tone: 'log' },
+];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, role?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -59,7 +73,7 @@ export function mountGenderSelect(root: HTMLElement, onChosen: (g: DoctorGender)
     b.type = 'button';
     b.dataset.gender = g;
     b.append(avatar(g), el('span', '', undefined, label));
-    b.addEventListener('click', () => onChosen(g));
+    b.addEventListener('click', () => { sfx.click(); onChosen(g); });
     row.append(b);
   }
   panel.append(row);
@@ -82,6 +96,7 @@ export function mountCaseList(
   gender: DoctorGender,
   onSelect: (id: string) => void,
   onSettings: () => void,
+  rpgControls?: RpgMenuControls,
 ): () => void {
   const screen = el('div', 'mn-root', 'case-list');
   const panel = el('div', 'mn-panel');
@@ -97,7 +112,48 @@ export function mountCaseList(
   settings.type = 'button';
   settings.addEventListener('click', onSettings);
   head.append(who, settings);
-  panel.append(head, el('h1', 'mn-title', undefined, 'เลือกเคสผู้ป่วย'));
+  panel.append(head);
+
+  // RPG Clinical Stats Card
+  if (rpgControls !== undefined) {
+    const { rpg, onUpgradeStat } = rpgControls;
+    const rpgCard = el('div', 'rpg-stats-card', 'rpg-stats');
+    const rpgHead = el('div', 'rpg-stats-head');
+    rpgHead.append(el('b', 'rpg-stats-title', undefined, 'สเตตัสแพทย์สืบสวน (Clinical RPG Stats)'));
+    if (rpg.unspentPoints > 0) {
+      rpgHead.append(el('span', 'rpg-pts-badge', 'unspent-points', `แต้มอัป +${rpg.unspentPoints}`));
+    }
+    rpgCard.append(rpgHead);
+
+    const grid = el('div', 'rpg-stats-grid');
+    for (const meta of STAT_META) {
+      const val = rpg.stats[meta.key];
+      const box = el('div', 'rpg-stat-box');
+      const rowTop = el('div', 'rpg-stat-top');
+      rowTop.append(
+        el('span', `rpg-stat-name rpg-tone-${meta.tone}`, undefined, meta.label),
+        el('span', 'rpg-stat-lv', `stat-${meta.key}`, `Lv.${val}/${MAX_STAT_LEVEL}`),
+      );
+      const pips = el('div', 'rpg-pips');
+      for (let i = 1; i <= MAX_STAT_LEVEL; i++) {
+        pips.append(el('span', `rpg-pip${i <= val ? ` filled rpg-fill-${meta.tone}` : ''}`));
+      }
+      const foot = el('div', 'rpg-stat-foot');
+      foot.append(el('span', 'rpg-stat-desc', undefined, meta.desc));
+      if (rpg.unspentPoints > 0 && val < MAX_STAT_LEVEL) {
+        const up = el('button', 'mn-btn rpg-up-btn', `upgrade-${meta.key}`, '+ อัป');
+        up.type = 'button';
+        up.addEventListener('click', () => { sfx.clue(); onUpgradeStat(meta.key); });
+        foot.append(up);
+      }
+      box.append(rowTop, pips, foot);
+      grid.append(box);
+    }
+    rpgCard.append(grid);
+    panel.append(rpgCard);
+  }
+
+  panel.append(el('h1', 'mn-title', undefined, 'เลือกเคสผู้ป่วย'));
   if (entries.length === 0) {
     panel.append(el('p', 'mn-empty', 'empty', 'ยังไม่มีเคส — เคสใหม่จะเพิ่มเข้ามาเร็ว ๆ นี้'));
   } else {
@@ -106,9 +162,14 @@ export function mountCaseList(
       const b = el('button', 'mn-btn mn-case', 'case-item');
       b.type = 'button';
       b.dataset.caseId = e.id;
-      b.append(el('span', '', undefined, e.title_th));
-      if (e.completed > 0) b.append(' ', el('b', 'mn-tick', undefined, '✓'));
-      b.addEventListener('click', () => onSelect(e.id));
+      const rowInner = el('span', 'mn-case-row');
+      rowInner.append(el('span', '', undefined, e.title_th));
+      const badges = el('span', 'mn-case-badges');
+      if (e.rank !== undefined) badges.append(el('span', `rpg-rank rpg-rank-${e.rank}`, undefined, e.rank));
+      if (e.completed > 0) badges.append(el('b', 'mn-tick', undefined, '✓'));
+      rowInner.append(badges);
+      b.append(rowInner);
+      b.addEventListener('click', () => { sfx.click(); onSelect(e.id); });
       list.append(b);
     }
     panel.append(list);

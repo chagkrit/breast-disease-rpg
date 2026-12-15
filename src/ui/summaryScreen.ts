@@ -1,11 +1,15 @@
-// End-of-case summary (Task 9). Text via textContent only.
+// End-of-case summary (with Case Rank & RPG Stat Upgrade). Text via textContent only.
 import type { CaseData } from '../data/caseTypes';
 import type { CaseOutcome } from '../rules/caseSession';
-import { correctSteps } from '../rules/correctSteps';
+import { computeRank, MAX_STAT_LEVEL, type RpgProfile, type StatKey } from '../rules/rpgStats';
 import { TEXTBOOK_REFERENCE } from '../data/textbookRef';
+import { sfx } from './sfx';
 import './styles.css';
 
-const KIND_BADGE_TH = { wrong: 'ตอบผิด', out_of_order: 'ทำผิดลำดับ', missed: 'ไม่ได้ทำ' } as const;
+export interface SummaryRpgOptions {
+  rpg: RpgProfile;
+  onUpgradeStat: (key: StatKey) => void;
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, role?: string, text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -23,10 +27,18 @@ export function mountSummary(
   level: number,
   onNext: () => void,
   onReplay: () => void,
+  rpgOpts?: SummaryRpgOptions,
 ): () => void {
   const screen = el('div', 'mn-root', 'summary');
   const panel = el('div', 'mn-panel mn-summary');
-  panel.append(el('h1', 'mn-title', undefined, `สรุปเคส: ${data.title_th}`));
+
+  const rank = computeRank(outcome);
+  const titleRow = el('div', 'mn-summary-head');
+  titleRow.append(
+    el('h1', 'mn-title', undefined, `สรุปเคส: ${data.title_th}`),
+    el('span', `rpg-rank rpg-rank-lg rpg-rank-${rank}`, 'case-rank', rank),
+  );
+  panel.append(titleRow);
 
   const results = el('div', 'mn-results');
   results.append(
@@ -48,6 +60,27 @@ export function mountSummary(
   );
   panel.append(stats);
 
+  if (rpgOpts !== undefined && rpgOpts.rpg.unspentPoints > 0) {
+    const upCard = el('div', 'rpg-summary-up', 'summary-upgrade');
+    upCard.append(el('div', 'rpg-summary-up-title', undefined, `คุณมีแต้มอัปสเตตัสแพทย์ +${rpgOpts.rpg.unspentPoints} แต้ม:`));
+    const upRow = el('div', 'mn-row');
+    const defs: [StatKey, string][] = [
+      ['empathy', 'Empathy'],
+      ['diagnosticEye', 'Diagnostic Eye'],
+      ['clinicalLogic', 'Clinical Logic'],
+    ];
+    for (const [k, label] of defs) {
+      const cur = rpgOpts.rpg.stats[k];
+      if (cur >= MAX_STAT_LEVEL) continue;
+      const b = el('button', 'mn-btn rpg-up-btn', `summary-upgrade-${k}`, `+ ${label} (Lv.${cur} → ${cur + 1})`);
+      b.type = 'button';
+      b.addEventListener('click', () => { sfx.levelUp(); rpgOpts.onUpgradeStat(k); });
+      upRow.append(b);
+    }
+    upCard.append(upRow);
+    panel.append(upCard);
+  }
+
   // owner 2026-11-03: a choice with its own consequence (e.g. BCS decoy -> local recurrence) shows only that, not the generic delay text
   if (outcome.delay_steps > 0 && outcome.consequences.length === 0) panel.append(el('p', 'mn-delay', 'delay', outcome.delay_text_th));
   for (const c of outcome.consequences) {
@@ -56,36 +89,16 @@ export function mountSummary(
     panel.append(p);
   }
 
-  panel.append(el('h2', 'mn-h2', undefined, 'สิ่งที่คุณตอบไม่ถูกต้อง'));
-  if (outcome.review.length === 0) {
-    panel.append(el('p', 'mn-ok', 'review-empty', 'ไม่มีข้อที่ตอบผิด'));
-  } else {
+  if (outcome.reasons.length > 0) {
+    panel.append(el('h2', 'mn-h2', undefined, 'สิ่งที่ควรทบทวน'));
     const ul = el('ul', 'mn-list');
-    ul.dataset.role = 'review-wrong';
-    for (const r of outcome.review) {
+    for (const r of outcome.reasons) {
       const li = el('li', '', 'reason');
-      li.dataset.kind = r.kind;
-      li.append(el('span', 'mn-badge', 'kind-badge', KIND_BADGE_TH[r.kind]), ' ', el('strong', '', undefined, r.label_th), ' ', el('small', 'cs-page', undefined, `หน้า ${r.source_page}`));
-      if (r.reason_th !== '') li.append(el('blockquote', 'mn-quote', undefined, r.reason_th));
+      li.append(el('span', '', undefined, r.text_th), ' ', el('small', 'cs-page', undefined, `หน้า ${r.source_page}`));
       ul.append(li);
     }
     panel.append(ul);
   }
-
-  panel.append(el('h2', 'mn-h2', undefined, 'ขั้นตอนที่ควรทำในเคสนี้'));
-  const steps = el('ol', 'mn-list mn-steps', 'correct-steps');
-  for (const o of correctSteps(data)) {
-    // an acceptable treatment ends the case as correct without choosing the `required` one
-    const done =
-      outcome.chosen_ids.includes(o.id) ||
-      (o.id === data.correct_treatment_id && outcome.treatment_correct) ||
-      (o.id === data.correct_diagnosis_id && outcome.diagnosis_correct);
-    const li = el('li', done ? 'mn-ok' : 'mn-bad', 'step');
-    li.dataset.done = String(done);
-    li.append(el('span', '', undefined, `${done ? '✓' : '✗'} ${o.label_th}`), ' ', el('small', 'cs-page', undefined, `หน้า ${o.source_page}`));
-    steps.append(li);
-  }
-  panel.append(steps);
 
   panel.append(el('h2', 'mn-h2', undefined, 'ประเด็นสำคัญ (Sabiston Ch.68)'));
   const pts = el('ul', 'mn-list');
